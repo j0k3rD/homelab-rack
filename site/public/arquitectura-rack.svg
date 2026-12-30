@@ -1,0 +1,79 @@
+<svg viewBox="0 0 1000 740" width="100%" height="100%"
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- RACK FRAME -->
+        <rect x="120" y="40" width="260" height="640" rx="8" fill="rgba(30,41,59,0.35)" stroke="#64748b" stroke-width="2"/>
+        <text x="250" y="30" fill="#94a3b8" font-size="10" font-weight="600" text-anchor="middle">RACK 10U · 600mm · cerrado</text>
+
+        <!-- U1 pasacables -->
+        <rect x="140" y="52" width="220" height="56" rx="4" fill="rgba(30,41,59,0.5)" stroke="#94a3b8" stroke-width="1"/>
+        <text x="250" y="80" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">U1 · Pasacables</text>
+
+        <!-- U2 MikroTik -->
+        <rect x="140" y="116" width="220" height="56" rx="4" fill="rgba(136,19,55,0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="250" y="140" fill="white" font-size="11" font-weight="600" text-anchor="middle">U2 · MikroTik RB760iGS</text>
+        <text x="250" y="158" fill="#fda4af" font-size="8" text-anchor="middle">Router · 5×GbE · ~6W</text>
+
+        <!-- U3 libre -->
+        <rect x="140" y="180" width="220" height="56" rx="4" fill="transparent" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="250" y="208" fill="#64748b" font-size="10" font-weight="600" text-anchor="middle">U3 · Libre (switch 8p futuro)</text>
+
+        <!-- U4 UPS -->
+        <rect x="140" y="244" width="220" height="56" rx="4" fill="rgba(120,53,15,0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="250" y="268" fill="white" font-size="11" font-weight="600" text-anchor="middle">U4 · UPS 700-1000VA</text>
+        <text x="250" y="286" fill="#fcd34d" font-size="8" text-anchor="middle">~40 min autonomía · apagado ordenado</text>
+
+        <!-- U5+U6 Nodo 2 -->
+        <rect x="140" y="308" width="220" height="56" rx="4" fill="rgba(6,78,59,0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="250" y="332" fill="white" font-size="11" font-weight="600" text-anchor="middle">U5 · NODO 2 — Athlon 3000G</text>
+        <text x="250" y="350" fill="#a7f3d0" font-size="8" text-anchor="middle">2C/4T · 8GB DDR4 · mATX en bandeja</text>
+        <rect x="140" y="372" width="220" height="56" rx="4" fill="rgba(6,78,59,0.25)" stroke="#34d399" stroke-width="1"/>
+        <text x="250" y="396" fill="white" font-size="10" font-weight="600" text-anchor="middle">U6 · Nodo 2 — SSD 256 NVMe + PicoPSU</text>
+        <text x="250" y="414" fill="#a7f3d0" font-size="8" text-anchor="middle">~45W total · Proxmox · IP .121</text>
+
+        <!-- U7+U8 Nodo 1 -->
+        <rect x="140" y="436" width="220" height="112" rx="4" fill="rgba(76,29,149,0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="250" y="466" fill="white" font-size="11" font-weight="600" text-anchor="middle">U7-U8 · NODO 1 — i5-7400</text>
+        <text x="250" y="486" fill="#ddd6fe" font-size="8" text-anchor="middle">4C/4T · 32GB DDR4 · torre en bandeja</text>
+        <text x="250" y="502" fill="#ddd6fe" font-size="8" text-anchor="middle">ZFS 240 + SSD 480 + mirror 2×1TB</text>
+        <text x="250" y="518" fill="#ddd6fe" font-size="8" text-anchor="middle">~80W · Proxmox · IP .100</text>
+
+        <!-- U9-U10 libres -->
+        <rect x="140" y="556" width="220" height="112" rx="4" fill="transparent" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="250" y="612" fill="#64748b" font-size="10" font-weight="600" text-anchor="middle">U9-U10 · Libre</text>
+
+        <!-- Right side: connection details -->
+        <text x="470" y="70" fill="white" font-size="11" font-weight="600">Cableado</text>
+        <line x1="470" y1="88" x2="486" y2="88" stroke="#fb7185" stroke-width="2"/>
+        <text x="492" y="92" fill="#94a3b8" font-size="9">WAN: ONT (bridge) → U2 MikroTik puerto 1</text>
+        <line x1="470" y1="108" x2="486" y2="108" stroke="#22d3ee" stroke-width="2"/>
+        <text x="492" y="112" fill="#94a3b8" font-size="9">LAN: U2 puerto 2 → U7 Nodo 1 (.100)</text>
+        <line x1="470" y1="128" x2="486" y2="128" stroke="#22d3ee" stroke-width="2"/>
+        <text x="492" y="132" fill="#94a3b8" font-size="9">LAN: U2 puerto 3 → U5 Nodo 2 (.121)</text>
+        <line x1="470" y1="148" x2="486" y2="148" stroke="#34d399" stroke-width="2"/>
+        <text x="492" y="152" fill="#94a3b8" font-size="9">WiFi: U2 puerto 4 → EAP610 (inyector PoE)</text>
+        <line x1="470" y1="168" x2="486" y2="168" stroke="#fbbf24" stroke-width="2"/>
+        <text x="492" y="172" fill="#94a3b8" font-size="9">UPS: alimenta U2 + U5 + U7 (3 salidas)</text>
+
+        <text x="470" y="220" fill="white" font-size="11" font-weight="600">Consumo estimado</text>
+        <rect x="470" y="232" width="380" height="150" rx="6" fill="rgba(15,23,42,0.5)" stroke="#1e293b" stroke-width="1"/>
+        <text x="486" y="256" fill="#cbd5e1" font-size="10">• Nodo 1 (i5 + 4 discos) ....... ~80W</text>
+        <text x="486" y="278" fill="#cbd5e1" font-size="10">• Nodo 2 (Athlon + NVMe) ..... ~45W</text>
+        <text x="486" y="300" fill="#cbd5e1" font-size="10">• MikroTik ..................... ~6W</text>
+        <text x="486" y="322" fill="#cbd5e1" font-size="10">• EAP610 ...................... ~10W</text>
+        <text x="486" y="344" fill="#cbd5e1" font-size="10">• Switch (si se agrega) ........ ~5W</text>
+        <text x="486" y="370" fill="#fbbf24" font-size="10" font-weight="600">Total ≈ 145W → UPS 700VA (400W) OK</text>
+
+        <text x="470" y="420" fill="white" font-size="11" font-weight="600">Regla del rack</text>
+        <rect x="470" y="432" width="380" height="120" rx="6" fill="rgba(15,23,42,0.5)" stroke="#1e293b" stroke-width="1"/>
+        <text x="486" y="456" fill="#cbd5e1" font-size="9">• Nodo 2 primero (red crítica), Nodo 1 después</text>
+        <text x="486" y="476" fill="#cbd5e1" font-size="9">• Ventilación: frente → fondo, dejar U libres</text>
+        <text x="486" y="496" fill="#cbd5e1" font-size="9">• El ONT/módem queda AFUERA (cerca de la fibra)</text>
+        <text x="486" y="516" fill="#cbd5e1" font-size="9">• Cables por el lateral, velcro, sin cruces</text>
+        <text x="486" y="536" fill="#cbd5e1" font-size="9">• PDU/regleta con protección en la parte trasera</text>
+      </svg>

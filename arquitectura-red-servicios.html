@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homelab 2 Nodos — Topología Red y Servicios</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'JetBrains Mono', monospace; background: #020617; min-height: 100vh; padding: 2rem; color: white; }
+    .container { max-width: 1300px; margin: 0 auto; }
+    .header { margin-bottom: 2rem; }
+    .header-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+    .pulse-dot { width: 12px; height: 12px; background: #22d3ee; border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
+    .subtitle { color: #94a3b8; font-size: 0.875rem; margin-left: 1.75rem; }
+    .diagram-container { background: rgba(15, 23, 42, 0.5); border-radius: 1rem; border: 1px solid #1e293b; padding: 1.5rem; overflow-x: auto; }
+    svg { width: 100%; min-width: 1000px; display: block; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 2rem; }
+    .card { background: rgba(15, 23, 42, 0.5); border-radius: 0.75rem; border: 1px solid #1e293b; padding: 1.25rem; }
+    .card-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .card-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .card-dot.cyan { background: #22d3ee; }
+    .card-dot.emerald { background: #34d399; }
+    .card-dot.violet { background: #a78bfa; }
+    .card-dot.amber { background: #fbbf24; }
+    .card-dot.rose { background: #fb7185; }
+    .card h3 { font-size: 0.875rem; font-weight: 600; }
+    .card ul { list-style: none; color: #94a3b8; font-size: 0.75rem; }
+    .card li { margin-bottom: 0.375rem; }
+    .footer { text-align: center; margin-top: 1.5rem; color: #475569; font-size: 0.75rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-row">
+        <div class="pulse-dot"></div>
+        <h1>Homelab 2 Nodos — Red y Servicios</h1>
+      </div>
+      <p class="subtitle">WAN → MikroTik → Nodo 1 (cómputo) + Nodo 2 (red) · LAN 192.168.100.0/24</p>
+    </div>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1200 930">
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- ================= ARROWS (behind boxes) ================= -->
+        <!-- Internet -> ONT -->
+        <line x1="600" y1="85" x2="600" y2="113" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <!-- ONT -> MikroTik -->
+        <line x1="600" y1="170" x2="600" y2="203" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="612" y="190" fill="#94a3b8" font-size="9">WAN · bridge/PPPoE</text>
+        <!-- MikroTik -> EAP610 -->
+        <line x1="742" y1="242" x2="916" y2="242" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="830" y="236" fill="#94a3b8" font-size="9">LAN · PoE</text>
+        <!-- MikroTik -> Nodo 1 -->
+        <path d="M 640 280 Q 640 305 340 305 L 340 328" fill="none" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="470" y="298" fill="#94a3b8" font-size="9">LAN .100</text>
+        <!-- MikroTik -> Nodo 2 -->
+        <path d="M 700 280 Q 700 305 900 305 L 900 328" fill="none" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="815" y="298" fill="#94a3b8" font-size="9">LAN .121</text>
+        <!-- DNS: MikroTik -> AdGuard -->
+        <path d="M 730 242 Q 760 300 742 388" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="5,5" marker-end="url(#arrowhead)"/>
+        <text x="770" y="310" fill="#a78bfa" font-size="8">DNS → .116</text>
+        <!-- UptimeKuma -> Nodo 1 (monitorea) -->
+        <path d="M 668 540 Q 640 540 640 560 Q 640 580 600 580" fill="none" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="5,5" marker-end="url(#arrowhead)"/>
+        <text x="600" y="640" fill="#fb7185" font-size="8">monitorea</text>
+        <!-- cloudflared -> Internet/Cloudflare (túnel) -->
+        <path d="M 1025 388 C 1080 300, 1080 150, 724 85" fill="none" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="5,5" marker-end="url(#arrowhead)"/>
+        <text x="1085" y="240" fill="#fb7185" font-size="8" transform="rotate(90 1085 240)">túnel 443</text>
+
+        <!-- ================= WAN LAYER ================= -->
+        <!-- Internet -->
+        <rect x="480" y="30" width="240" height="55" rx="6" fill="rgba(30,41,59,0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="600" y="52" fill="white" font-size="11" font-weight="600" text-anchor="middle">Internet</text>
+        <text x="600" y="70" fill="#94a3b8" font-size="9" text-anchor="middle">Cloudflare · fibra 500/500</text>
+
+        <!-- ONT -->
+        <rect x="480" y="115" width="240" height="55" rx="6" fill="rgba(30,41,59,0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="600" y="137" fill="white" font-size="11" font-weight="600" text-anchor="middle">ONT / módem ISP</text>
+        <text x="600" y="155" fill="#94a3b8" font-size="9" text-anchor="middle">modo bridge (o PPPoE)</text>
+
+        <!-- MikroTik -->
+        <rect x="460" y="205" width="280" height="75" rx="6" fill="rgba(136,19,55,0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="600" y="228" fill="white" font-size="11" font-weight="600" text-anchor="middle">MikroTik RB760iGS · 192.168.100.1</text>
+        <text x="600" y="246" fill="#fda4af" font-size="9" text-anchor="middle">RouterOS v7 · DHCP · Firewall · VLANs · WireGuard</text>
+        <text x="600" y="262" fill="#fda4af" font-size="8" text-anchor="middle">DNS upstream → AdGuard .116 (con fallback 1.1.1.1)</text>
+
+        <!-- EAP610 -->
+        <rect x="920" y="205" width="220" height="75" rx="6" fill="rgba(8,51,68,0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="1030" y="228" fill="white" font-size="11" font-weight="600" text-anchor="middle">TP-Link EAP610</text>
+        <text x="1030" y="246" fill="#94a3b8" font-size="9" text-anchor="middle">WiFi 6 AX1800 · AP</text>
+        <text x="1030" y="262" fill="#22d3ee" font-size="8" text-anchor="middle">celus · notebooks · IoT</text>
+
+        <!-- ================= NODO 1 ================= -->
+        <rect x="40" y="330" width="560" height="460" rx="12" fill="rgba(251,191,36,0.05)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="52" y="350" fill="#fbbf24" font-size="11" font-weight="600">NODO 1 · CÓMPUTO — i5-7400 · 32GB DDR4 · Proxmox · .100</text>
+
+        <!-- truenas VM -->
+        <rect x="70" y="370" width="210" height="90" rx="6" fill="rgba(76,29,149,0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="175" y="392" fill="white" font-size="11" font-weight="600" text-anchor="middle">truenas VM · .101</text>
+        <text x="175" y="410" fill="#ddd6fe" font-size="9" text-anchor="middle">2c/4GB · mirror 2×1TB</text>
+        <text x="175" y="426" fill="#ddd6fe" font-size="8" text-anchor="middle">NFS: media · immich · ollama</text>
+        <text x="175" y="442" fill="#a78bfa" font-size="7" text-anchor="middle">storage de TODO el homelab</text>
+
+        <!-- arr VM -->
+        <rect x="310" y="370" width="170" height="90" rx="6" fill="rgba(6,78,59,0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="395" y="392" fill="white" font-size="11" font-weight="600" text-anchor="middle">arr VM · .110</text>
+        <text x="395" y="410" fill="#a7f3d0" font-size="9" text-anchor="middle">2c/4GB</text>
+        <text x="395" y="426" fill="#a7f3d0" font-size="8" text-anchor="middle">*arr stack</text>
+        <text x="395" y="442" fill="#a7f3d0" font-size="7" text-anchor="middle">sonarr · radarr · bazarr</text>
+
+        <!-- dokploy VM -->
+        <rect x="70" y="490" width="210" height="90" rx="6" fill="rgba(6,78,59,0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="175" y="512" fill="white" font-size="11" font-weight="600" text-anchor="middle">dokploy VM · .115</text>
+        <text x="175" y="530" fill="#a7f3d0" font-size="9" text-anchor="middle">4c/6GB · Docker swarm</text>
+        <text x="175" y="546" fill="#a7f3d0" font-size="8" text-anchor="middle">smartservices · presupuestito</text>
+        <text x="175" y="562" fill="#a7f3d0" font-size="8" text-anchor="middle">camaras · club-house</text>
+
+        <!-- LXCs group -->
+        <rect x="310" y="490" width="260" height="270" rx="8" fill="rgba(8,51,68,0.25)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="440" y="512" fill="#22d3ee" font-size="10" font-weight="600" text-anchor="middle">LXCs (11)</text>
+        <text x="440" y="538" fill="#cbd5e1" font-size="9" text-anchor="middle">jellyfin .102 · npm .103</text>
+        <text x="440" y="558" fill="#cbd5e1" font-size="9" text-anchor="middle">tailscale .104 · docmost .105</text>
+        <text x="440" y="578" fill="#cbd5e1" font-size="9" text-anchor="middle">crafty .106 · immich .108</text>
+        <text x="440" y="598" fill="#cbd5e1" font-size="9" text-anchor="middle">ollama .111 · pgmirror .112</text>
+        <text x="440" y="618" fill="#cbd5e1" font-size="9" text-anchor="middle">hermes .120 (agente)</text>
+        <text x="440" y="648" fill="#64748b" font-size="8" text-anchor="middle">consumen NFS de truenas</text>
+        <text x="440" y="664" fill="#64748b" font-size="8" text-anchor="middle">(jellyfin · immich · ollama)</text>
+        <text x="440" y="688" fill="#64748b" font-size="8" text-anchor="middle">expuestos por NPM .103</text>
+        <text x="440" y="704" fill="#64748b" font-size="8" text-anchor="middle">→ dash.aaronmoya.com.ar</text>
+
+        <!-- NFS arrow internal -->
+        <path d="M 282 430 L 380 430 L 380 488" fill="none" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#arrowhead)"/>
+        <text x="330" y="424" fill="#a78bfa" font-size="8">NFS</text>
+
+        <!-- ================= NODO 2 ================= -->
+        <rect x="640" y="330" width="520" height="460" rx="12" fill="rgba(251,113,133,0.05)" stroke="#fb7185" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="652" y="350" fill="#fb7185" font-size="11" font-weight="600">NODO 2 · RED — Athlon 3000G · 8GB DDR4 · Proxmox · .121</text>
+
+        <!-- adguard -->
+        <rect x="670" y="370" width="220" height="90" rx="6" fill="rgba(136,19,55,0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="780" y="392" fill="white" font-size="11" font-weight="600" text-anchor="middle">adguard · .116</text>
+        <text x="780" y="410" fill="#fda4af" font-size="9" text-anchor="middle">DNS blocker · toda la LAN</text>
+        <text x="780" y="426" fill="#fda4af" font-size="8" text-anchor="middle">upstream DoT 1.1.1.1/8.8.8.8</text>
+        <text x="780" y="442" fill="#fda4af" font-size="7" text-anchor="middle">si Nodo 1 cae, el DNS sigue</text>
+
+        <!-- cloudflared -->
+        <rect x="920" y="370" width="220" height="90" rx="6" fill="rgba(136,19,55,0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="1030" y="392" fill="white" font-size="11" font-weight="600" text-anchor="middle">cloudflared · .109</text>
+        <text x="1030" y="410" fill="#fda4af" font-size="9" text-anchor="middle">Cloudflare Tunnel</text>
+        <text x="1030" y="426" fill="#fda4af" font-size="8" text-anchor="middle">→ NPM .103 (Nodo 1)</text>
+        <text x="1030" y="442" fill="#fda4af" font-size="7" text-anchor="middle">mantiene el túnel ante fallos</text>
+
+        <!-- uptimekuma -->
+        <rect x="670" y="490" width="220" height="90" rx="6" fill="rgba(136,19,55,0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="780" y="512" fill="white" font-size="11" font-weight="600" text-anchor="middle">uptimekuma · .107</text>
+        <text x="780" y="530" fill="#fda4af" font-size="9" text-anchor="middle">monitoreo · alertas Telegram</text>
+        <text x="780" y="546" fill="#fda4af" font-size="8" text-anchor="middle">vigila Nodo 1 + servicios</text>
+        <text x="780" y="562" fill="#fda4af" font-size="7" text-anchor="middle">si Nodo 1 cae, alerta</text>
+
+        <!-- glance -->
+        <rect x="920" y="490" width="220" height="90" rx="6" fill="rgba(136,19,55,0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="1030" y="512" fill="white" font-size="11" font-weight="600" text-anchor="middle">glance · .113</text>
+        <text x="1030" y="530" fill="#fda4af" font-size="9" text-anchor="middle">dashboard</text>
+        <text x="1030" y="546" fill="#fda4af" font-size="8" text-anchor="middle">dash.aaronmoya.com.ar</text>
+        <text x="1030" y="562" fill="#fda4af" font-size="7" text-anchor="middle">consume speedtest .114</text>
+
+        <!-- speedtest -->
+        <rect x="670" y="610" width="220" height="80" rx="6" fill="rgba(136,19,55,0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="780" y="632" fill="white" font-size="11" font-weight="600" text-anchor="middle">speedtest · .114</text>
+        <text x="780" y="650" fill="#fda4af" font-size="9" text-anchor="middle">mide WAN real 500/500</text>
+        <text x="780" y="666" fill="#fda4af" font-size="8" text-anchor="middle">medición cada 6h</text>
+
+        <!-- opcional crafty -->
+        <rect x="920" y="610" width="220" height="80" rx="6" fill="transparent" stroke="#fb7185" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="1030" y="632" fill="#fda4af" font-size="10" font-weight="600" text-anchor="middle">crafty .106 (opcional)</text>
+        <text x="1030" y="650" fill="#94a3b8" font-size="8" text-anchor="middle">Minecraft servers → mover acá</text>
+        <text x="1030" y="666" fill="#94a3b8" font-size="8" text-anchor="middle">si no usás MC, queda en Nodo 1</text>
+
+        <!-- ================= LEGEND ================= -->
+        <text x="70" y="830" fill="white" font-size="10" font-weight="600">Legend</text>
+        <rect x="70" y="842" width="16" height="10" rx="2" fill="rgba(136,19,55,0.4)" stroke="#fb7185" stroke-width="1"/>
+        <text x="92" y="850" fill="#94a3b8" font-size="8">Router / Nodo Red</text>
+        <rect x="70" y="860" width="16" height="10" rx="2" fill="rgba(6,78,59,0.4)" stroke="#34d399" stroke-width="1"/>
+        <text x="92" y="868" fill="#94a3b8" font-size="8">VM backend</text>
+        <rect x="70" y="878" width="16" height="10" rx="2" fill="rgba(8,51,68,0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="92" y="886" fill="#94a3b8" font-size="8">LXC servicios</text>
+        <rect x="250" y="842" width="16" height="10" rx="2" fill="rgba(76,29,149,0.4)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="272" y="850" fill="#94a3b8" font-size="8">Storage / NFS</text>
+        <line x1="250" y1="864" x2="266" y2="864" stroke="#fb7185" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="272" y="868" fill="#94a3b8" font-size="8">monitoreo / túnel</text>
+        <rect x="250" y="874" width="16" height="10" rx="2" fill="transparent" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="272" y="882" fill="#94a3b8" font-size="8">Nodo boundary</text>
+      </svg>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-header"><div class="card-dot amber"></div><h3>Resiliencia</h3></div>
+        <ul>
+          <li>• Nodo 1 cae → DNS, monitoreo y túnel siguen (Nodo 2)</li>
+          <li>• Nodo 2 cae → DNS degrada a 1.1.1.1 (fallback del MikroTik)</li>
+          <li>• MikroTik cae → sin internet (punto único inevitable, UPS lo cubre)</li>
+          <li>• Cortes de luz → UPS 40 min + apagado ordenado</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-dot violet"></div><h3>DNS (flujo)</h3></div>
+        <ul>
+          <li>• DHCP entrega DNS = 192.168.100.1 (MikroTik)</li>
+          <li>• MikroTik forwardea a AdGuard .116 (bloqueo activo)</li>
+          <li>• Si AdGuard cae → MikroTik resuelve directo (no se corta)</li>
+          <li>• Rewrites *.aaronmoya.com.ar → NPM .103</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-dot rose"></div><h3>Migración a Nodo 2</h3></div>
+        <ul>
+          <li>• vzdump de cada LXC en pve → restore en Athlon</li>
+          <li>• IPs se mantienen (.107 .109 .113 .114 .116)</li>
+          <li>• Cero cambios en clientes o NPM</li>
+          <li>• Datos locales (SQLite chicos) viajan en el dump</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="footer">Homelab 2 nodos · i5-7400 32GB + Athlon 3000G 8GB · MikroTik Hex S · ago 2026</p>
+  </div>
+</body>
+</html>
