@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Homelab — Arquitectura real, Proxmox y agentes IA</title>
+  <title>Homelab · Un servidor en casa + un agente de IA 24/7</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171d'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%234f46e5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%230f766e'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%23be123c'/%3E%3C/svg%3E">
-  <meta name="description" content="Guía interactiva del homelab real de Aaron Moya: servidor Proxmox VE (i5-7400, 32 GB, RTX 3060), estación ROG Zephyrus G14 con Omarchy, 19 servicios en vivo y guía para levantar Hermes Agent con Claude.">
+  <meta name="description" content="Guía interactiva del homelab real de Aaron Moya: servidor Proxmox VE (i5-7400, 32 GB, RTX 3060), 19 servicios en vivo, Hermes Agent con Claude 24/7 y estación ROG Zephyrus G14 con Omarchy.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -22,8 +22,10 @@
       <nav class="nav-links" aria-label="Secciones principales">
         <a href="#hardware">Hardware 3D</a>
         <a href="#proxmox">Proxmox y contenedores</a>
+        <a href="#dokploy">Dokploy</a>
         <a href="#red">Red y servicios</a>
         <a href="#acceso">Cloudflare y Tailscale</a>
+        <a href="#cerebro">Cerebro Obsidian</a>
         <a href="#hermes" class="nav-cta">Guía Hermes IA</a>
       </nav>
     </div>
@@ -34,15 +36,22 @@
     <section id="hardware" class="hero-section">
       <div class="container">
         <div class="hero-header">
-          <h1 class="hero-title">Un servidor en casa + una notebook para programar.</h1>
+          <h1 class="hero-title">Un servidor en casa + un agente de IA 24/7.</h1>
           <div class="hero-intro">
             <p class="hero-lead">
-              Así funciona hoy este homelab real: una sola torre con Proxmox VE corriendo 19 servicios las 24 horas (incluida una RTX 3060 y agentes de IA) operada desde una ROG Zephyrus G14 conectada por Tailscale.
+              Así funciona hoy este homelab real: una sola torre con Proxmox VE corriendo 19 servicios (incluida una RTX 3060 y Hermes Agent con Claude) y una ROG Zephyrus G14 con Omarchy para programar, conectada por Tailscale.
             </p>
             <div class="hero-actions">
               <a href="#hermes" class="btn btn-primary">Levantar Hermes Agent</a>
               <a href="#red" class="btn btn-secondary">Ver mapa de red</a>
             </div>
+            <ul class="stack-strip" aria-label="Tecnologías principales del homelab">
+              <li><span class="logo-tile"><img src="./assets/logos/proxmox.svg" alt="" width="16" height="16"></span>Proxmox VE</li>
+              <li><span class="logo-tile"><img src="./assets/logos/cloudflare.svg" alt="" width="16" height="16"></span>Cloudflare</li>
+              <li><span class="logo-tile"><img src="./assets/logos/tailscale.svg" alt="" width="16" height="16"></span>Tailscale</li>
+              <li><span class="logo-tile"><img src="./assets/logos/claude.svg" alt="" width="16" height="16"></span>Claude</li>
+              <li><span class="logo-tile"><img src="./assets/logos/hermes.svg" alt="" width="16" height="16"></span>Hermes Agent</li>
+            </ul>
           </div>
         </div>
 
@@ -156,7 +165,10 @@
     <section id="proxmox" class="section">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title">El sistema operativo: por qué usamos Proxmox VE</h2>
+          <div class="section-title-row">
+            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/proxmox.svg" alt="" width="26" height="26"></span>
+            <h2 class="section-title">El sistema operativo: por qué usamos Proxmox VE</h2>
+          </div>
           <p class="section-lead">
             En lugar de instalar Ubuntu directo en la PC y mezclar todos los programas en el mismo disco, instalamos un hipervisor. Proxmox divide una computadora física en 19 servidores pequeños y aislados.
           </p>
@@ -222,6 +234,88 @@
                 <div id="stack-example" class="stack-example"></div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2.5 DOKPLOY: SELF-HOSTED PAAS ==================== -->
+    <section id="dokploy" class="section section-dokploy">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title-row">
+            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/dokploy.svg" alt="" width="28" height="28"></span>
+            <h2 class="section-title">Dokploy: deploy de apps web desde el navegador</h2>
+          </div>
+          <p class="section-lead">
+            Proxmox te da la máquina; Dokploy te da la plataforma para publicar aplicaciones sin pelear con Docker a mano. Es un PaaS open source que corre dentro de la VM 115 (<span class="mono">192.168.100.115</span>, 4 vCPU / 6 GB RAM, 100 GB en <span class="mono">ssd480</span>) y convierte un <span class="mono">git push</span> en una app online.
+          </p>
+        </div>
+
+        <div class="dokploy-grid">
+          <article class="dokploy-overview">
+            <h3>Qué es Dokploy y por qué va en una VM aparte</h3>
+            <p>
+              Dokploy es una alternativa self-hosted a Vercel o Heroku: panel web, deploy desde GitHub, variables de entorno, dominios, logs, backups y bases de datos, todo sobre Docker Swarm y Traefik. En este homelab vive en una VM dedicada para que tus apps no ensucien el host Proxmox y puedas hacerle snapshot o reiniciarla sin tocar AdGuard, Hermes ni el resto de la red.
+            </p>
+            <div class="dokploy-flow" role="list" aria-label="Recorrido de un deploy con Dokploy">
+              <div class="dokploy-flow-step" role="listitem">
+                <span class="flow-icon"><img src="./assets/logos/github.svg" alt="" width="18" height="18"></span>
+                <div><strong>Git push</strong><span>Repo de GitHub conectado a Dokploy</span></div>
+              </div>
+              <div class="dokploy-flow-step" role="listitem">
+                <span class="flow-icon"><img src="./assets/logos/docker.svg" alt="" width="18" height="18"></span>
+                <div><strong>Build + contenedor</strong><span>Docker Swarm arma la imagen y la corre aislada</span></div>
+              </div>
+              <div class="dokploy-flow-step" role="listitem">
+                <span class="flow-icon"><img src="./assets/logos/nginx.svg" alt="" width="18" height="18"></span>
+                <div><strong>Proxy y dominio</strong><span>Traefik + NPM enrutan el subdominio al puerto correcto</span></div>
+              </div>
+              <div class="dokploy-flow-step" role="listitem">
+                <span class="flow-icon"><img src="./assets/logos/cloudflare.svg" alt="" width="18" height="18"></span>
+                <div><strong>Online y seguro</strong><span>Cloudflare o Tailscale lo hacen accesible desde donde estés</span></div>
+              </div>
+            </div>
+          </article>
+
+          <div class="dokploy-benefits">
+            <article class="dokploy-benefit">
+              <h3>Para qué le sirve a un desarrollador</h3>
+              <ul class="reason-list">
+                <li>
+                  <strong>Deploy automático desde GitHub</strong>
+                  <span>Conectás un repo y cada push redeploya la app. También podés desplegar una imagen Docker o un compose sin entrar por SSH.</span>
+                </li>
+                <li>
+                  <strong>Entornos y variables sin tocar el servidor</strong>
+                  <span>Cargás secretos y variables de entorno desde el panel; quedan separados por app y fuera del código.</span>
+                </li>
+                <li>
+                  <strong>Logs, terminal y rollback en el navegador</strong>
+                  <span>Si un deploy falla, ves los logs, entrás a la terminal del contenedor y volvés a la versión anterior sin romper el resto.</span>
+                </li>
+                <li>
+                  <strong>Bases de datos y backups gestionados</strong>
+                  <span>Podés levantar PostgreSQL, Redis o MySQL con backup programado sin instalar nada a mano en la VM.</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="dokploy-apps">
+              <div class="dokploy-apps-head">
+                <h3>Apps reales corriendo hoy en Dokploy</h3>
+                <a class="app-link" href="https://dokploy.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">Abrir panel Dokploy</a>
+              </div>
+              <div class="dokploy-app-links">
+                <a class="dokploy-app-link" href="https://finanzas.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">Finanzas</a>
+                <a class="dokploy-app-link" href="https://camaras.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">Cámaras</a>
+                <a class="dokploy-app-link" href="https://smartservices.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">SmartServices</a>
+                <a class="dokploy-app-link" href="https://homelab.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">Esta web (homelab-site)</a>
+              </div>
+              <p class="dokploy-note">
+                Dokploy administra el ciclo de vida de cada contenedor; Nginx Proxy Manager, Cloudflare Tunnel y Tailscale se encargan de que llegues a cada app desde afuera o desde tu red privada sin abrir puertos en el router.
+              </p>
+            </article>
           </div>
         </div>
       </div>
@@ -402,6 +496,7 @@
             <strong id="topo-detail-title">LXC 120 · Hermes Agent + SearxNG</strong>
             <span id="topo-detail-ip" class="topo-detail-ip">192.168.100.120 · .121</span>
             <p id="topo-detail-desc"></p>
+            <a id="topo-detail-link" class="app-link" target="_blank" rel="noopener noreferrer" hidden></a>
           </div>
         </div>
 
@@ -427,6 +522,7 @@
                   <th>Recursos reales</th>
                   <th>IP fija</th>
                   <th>Función en pve</th>
+                  <th>Abrir app</th>
                 </tr>
               </thead>
               <tbody id="inv-tbody"></tbody>
@@ -449,7 +545,10 @@
         <div class="access-compare">
           <article class="access-panel">
             <div class="access-panel-head">
-              <h3>Cloudflare Tunnel</h3>
+              <div class="panel-title">
+                <span class="logo-tile"><img src="./assets/logos/cloudflare.svg" alt="" width="20" height="20"></span>
+                <h3>Cloudflare Tunnel</h3>
+              </div>
               <span class="access-tag is-public">Acceso público HTTPS</span>
             </div>
             <p>
@@ -476,7 +575,10 @@
 
           <article class="access-panel">
             <div class="access-panel-head">
-              <h3>Tailscale</h3>
+              <div class="panel-title">
+                <span class="logo-tile"><img src="./assets/logos/tailscale.svg" alt="" width="20" height="20"></span>
+                <h3>Tailscale</h3>
+              </div>
               <span class="access-tag is-private">Red privada WireGuard</span>
             </div>
             <p>
@@ -508,7 +610,10 @@
     <section id="hermes" class="section section-alt">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title">Cómo levantar tu propio servidor de agentes con Hermes Agent</h2>
+          <div class="section-title-row">
+            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/hermes.svg" alt="" width="30" height="30"></span>
+            <h2 class="section-title">Cómo levantar tu propio servidor de agentes con Hermes Agent</h2>
+          </div>
           <p class="section-lead">
             Un agente de IA en un chat web se apaga cuando cerrás la pestaña. En un homelab corre 24/7 en su propio LXC (<span class="mono">CT 120</span> acá), se conecta a Claude, ejecuta scripts, revisa tus finanzas por cron y te responde por Telegram.
           </p>
@@ -520,7 +625,10 @@
           <div class="step-stage" aria-live="polite">
             <div class="step-stage-head">
               <h3 id="step-title">Crear un contenedor LXC dedicado para Hermes</h3>
-              <span id="step-meta" class="step-stage-meta">Host Proxmox · ~2 minutos</span>
+              <div class="step-stage-meta-wrap">
+                <span id="step-meta" class="step-stage-meta">Host Proxmox · ~2 minutos</span>
+                <div id="step-logos" class="step-logos" aria-hidden="true"></div>
+              </div>
             </div>
 
             <p id="step-desc"></p>
@@ -542,10 +650,51 @@
           </div>
         </div>
 
+        <!-- Conversational Configuration -->
+        <div class="agent-talk-panel">
+          <div class="agent-talk-head">
+            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/hermes.svg" alt="" width="30" height="30"></span>
+            <div>
+              <h3>Configurar hablando con Hermes, sin tocar archivos</h3>
+              <p>
+                Aunque por dentro todo sean archivos de texto, no hace falta editar <span class="mono">SOUL.md</span> ni <span class="mono">config.yaml</span> a mano. Le pedís a Hermes en el chat (Telegram o terminal) que cree perfiles, reglas, skills y tareas programadas, y él escribe y mantiene los archivos por vos.
+              </p>
+            </div>
+          </div>
+
+          <ol class="agent-prompts">
+            <li class="agent-prompt">
+              <div class="agent-prompt-meta">
+                <span class="prompt-tag">Crear un perfil</span>
+                <button type="button" class="copy-prompt-btn" data-copy-target="prompt-1">Copiar</button>
+              </div>
+              <p id="prompt-1" class="prompt-text">Creá un perfil llamado finanzas con su propio SOUL.md. Registrá cada gasto en ~/finanzas/gastos.db con fecha, monto, categoría y medio de pago. No inventes saldos ni guardes datos de tarjetas. Avisame por Telegram si supero el 85% del presupuesto mensual.</p>
+            </li>
+            <li class="agent-prompt">
+              <div class="agent-prompt-meta">
+                <span class="prompt-tag">Crear un agente para proyectos</span>
+                <button type="button" class="copy-prompt-btn" data-copy-target="prompt-2">Copiar</button>
+              </div>
+              <p id="prompt-2" class="prompt-text">Creá un perfil llamado proyectos con reglas para revisar tests y PRs de ~/projects. Nunca hagas push ni merge sin mi confirmación. Respondeme por Telegram con un resumen corto de lo que encontraste.</p>
+            </li>
+            <li class="agent-prompt">
+              <div class="agent-prompt-meta">
+                <span class="prompt-tag">Programar una rutina</span>
+                <button type="button" class="copy-prompt-btn" data-copy-target="prompt-3">Copiar</button>
+              </div>
+              <p id="prompt-3" class="prompt-text">En el perfil finanzas, programá un cron todos los días a las 08:00 que revise nuevos movimientos y me mande por Telegram solo los gastos sin categorizar, con un resumen de lo que llevo gastado en el mes.</p>
+            </li>
+          </ol>
+
+          <p class="agent-talk-foot">
+            ¿Y si algo queda mal? Le hablás igual que a una persona: “mostrame qué archivos creaste”, “cambiá la regla de presupuesto al 80%” o “borrá ese cron”. Para auditar o respaldar, todo queda en <span class="mono">~/.hermes/profiles/</span>.
+          </p>
+        </div>
+
         <!-- Interactive Profile Preview -->
         <div class="profile-workbench">
           <div class="profile-header">
-            <h3>Cómo se ven dos agentes aislados corriendo en el mismo LXC</h3>
+            <h3>Cómo se ve por dentro lo que Hermes crea cuando le hablás</h3>
             <div class="profile-switcher" role="group" aria-label="Cambiar perfil de ejemplo">
               <button type="button" class="flow-btn is-active" data-profile="finanzas">Perfil: finanzas</button>
               <button type="button" class="flow-btn" data-profile="proyectos">Perfil: proyectos</button>
@@ -571,6 +720,64 @@
             </div>
           </div>
         </div>
+
+        <!-- Digital Brain: Obsidian + Hermes -->
+        <div id="cerebro" class="brain-panel">
+          <div class="brain-head">
+            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/obsidian.svg" alt="" width="26" height="26"></span>
+            <span class="brain-plus" aria-hidden="true">+</span>
+            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/hermes.svg" alt="" width="30" height="30"></span>
+            <div>
+              <h3>Cerebro digital con Obsidian + Hermes</h3>
+              <p>
+                Obsidian es la interfaz humana para escribir, leer y conectar notas; Hermes es el agente que las busca, las resume y las mantiene al día. Como todo son archivos Markdown en <span class="mono">/mnt/notes</span>, los dos trabajan sobre el mismo cerebro sin exportar ni duplicar nada.
+              </p>
+            </div>
+          </div>
+
+          <div class="brain-grid">
+            <div class="brain-flow">
+              <h4>Cómo viaja una nota en este homelab</h4>
+              <ol class="brain-steps">
+                <li>
+                  <strong>Vos escribís en Obsidian</strong>
+                  <span>En la G14 abrís el vault desde Obsidian: puede ser una copia local sincronizada o el mismo share montado desde TrueNAS.</span>
+                </li>
+                <li>
+                  <strong>TrueNAS guarda el vault</strong>
+                  <span>La carpeta <span class="mono">notes</span> vive en el pool ZFS de 2×1 TB (Seagate + Toshiba) y se exporta por NFS.</span>
+                </li>
+                <li>
+                  <strong>Hermes lo monta en su LXC</strong>
+                  <span><span class="mono">pve</span> monta ese share en <span class="mono">/mnt/pool-notes</span> y el contenedor 120 lo ve en <span class="mono">/mnt/notes</span>, donde puede leer, buscar, crear y editar Markdown.</span>
+                </li>
+                <li>
+                  <strong>Le hablás y trabaja con contexto</strong>
+                  <span>Antes de responder puede buscar en tus notas; cuando termina una tarea, guarda el resumen en la carpeta que le indiques.</span>
+                </li>
+              </ol>
+            </div>
+
+            <div class="brain-examples">
+              <h4>Pedidos reales para tu cerebro digital</h4>
+              <div class="brain-prompt">
+                <p id="brain-prompt-1">Leé /mnt/notes/10-proyectos/mi-api.md y agregá al final el resumen del último deploy con fecha y qué cambió.</p>
+                <button type="button" class="copy-prompt-btn" data-copy-target="brain-prompt-1">Copiar</button>
+              </div>
+              <div class="brain-prompt">
+                <p id="brain-prompt-2">Buscá en /mnt/notes todas las notas que mencionen “Hermes” y armame una nota nueva en 00-inbox con los pendientes que detectaste.</p>
+                <button type="button" class="copy-prompt-btn" data-copy-target="brain-prompt-2">Copiar</button>
+              </div>
+              <div class="brain-prompt">
+                <p id="brain-prompt-3">Al terminar el resumen diario de finanzas, guardalo como nota en /mnt/notes/20-finanzas/ con el formato año-mes-día.</p>
+                <button type="button" class="copy-prompt-btn" data-copy-target="brain-prompt-3">Copiar</button>
+              </div>
+              <p class="brain-note">
+                Estructura sugerida del vault: <span class="mono">00-inbox/</span>, <span class="mono">10-proyectos/</span>, <span class="mono">20-finanzas/</span>, <span class="mono">30-aprendizaje/</span>. Cada perfil de Hermes puede tener permiso solo sobre su carpeta para no mezclar contexto.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -587,7 +794,7 @@
         <div class="starter-grid">
           <article class="starter-card is-highlighted">
             <h3>Paso 1: Arrancar hoy con 1 solo nodo</h3>
-            <div class="starter-price">~USD 120 – 160</div>
+            <div class="starter-price">~ARS 200.000 – 265.000</div>
             <p>
               La misma filosofía que corre hoy en <span class="mono">pve</span>: una sola máquina con Proxmox VE, tu LXC de Hermes Agent 24/7 con Claude, AdGuard para la casa y Tailscale para operar desde tu notebook.
             </p>
@@ -595,19 +802,19 @@
               <tbody>
                 <tr>
                   <td>PC vieja reutilizada o Mini PC usada (16–32 GB RAM)</td>
-                  <td>0 – 120 USD</td>
+                  <td>ARS 0 – 200.000</td>
                 </tr>
                 <tr>
                   <td>SSD 256–512 GB para Proxmox + LXCs</td>
-                  <td>~30 USD</td>
+                  <td>~ARS 50.000</td>
                 </tr>
                 <tr>
                   <td>Proxmox VE + Tailscale + Cloudflare Tunnel</td>
-                  <td>0 USD (gratis)</td>
+                  <td>ARS 0 (gratis)</td>
                 </tr>
                 <tr>
                   <td>Saldo inicial Anthropic API para Claude</td>
-                  <td>10 USD</td>
+                  <td>~ARS 8.500 – 16.500</td>
                 </tr>
                 <tr>
                   <td>GPU opcional (solo si querés LLMs locales)</td>
@@ -619,7 +826,7 @@
 
           <article class="starter-card">
             <h3>Paso 2 (Roadmap futuro): Resiliencia y orden físico</h3>
-            <div class="starter-price">~USD 550 (planificado)</div>
+            <div class="starter-price">~ARS 910.000 (planificado)</div>
             <p>
               Lo que todavía no está armado pero es el siguiente salto lógico: separar DNS/túnel en un segundo nodo de bajo consumo para poder reiniciar <span class="mono">pve</span> sin cortar internet, más UPS y rack 10U.
             </p>
@@ -627,19 +834,19 @@
               <tbody>
                 <tr>
                   <td>UPS 700–1000 VA (~40 min autonomía ZFS)</td>
-                  <td>~100 USD</td>
+                  <td>~ARS 165.000</td>
                 </tr>
                 <tr>
                   <td>Segundo nodo liviano (Athlon / Mini PC solo red)</td>
-                  <td>~110 USD</td>
+                  <td>~ARS 182.000</td>
                 </tr>
                 <tr>
                   <td>Router dedicado (MikroTik Hex S) + AP WiFi 6</td>
-                  <td>~200 USD</td>
+                  <td>~ARS 331.000</td>
                 </tr>
                 <tr>
                   <td>Rack 10U + bandejas + pasacables</td>
-                  <td>~140 USD</td>
+                  <td>~ARS 232.000</td>
                 </tr>
                 <tr>
                   <td>Estado actual</td>
@@ -649,13 +856,14 @@
             </table>
           </article>
         </div>
+        <p class="price-note">Valores aproximados en pesos argentinos a diciembre de 2026; el precio de hardware usado y nuevos modelos varía según el mercado local.</p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>Homelab real · 1 nodo Proxmox VE 9.2 (i5-7400 · 32 GB · RTX 3060) + ROG Zephyrus G14</span>
+      <span>Homelab real · 1 nodo Proxmox VE 9.2 (i5-7400 · 32 GB · RTX 3060) + Hermes Agent 24/7</span>
       <span class="mono">homelab.aaronmoya.com.ar</span>
     </div>
   </footer>

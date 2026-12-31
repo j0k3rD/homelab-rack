@@ -24,7 +24,7 @@ const HARDWARE = {
       'Bridge de red vmbr0 (192.168.100.100/24) + salida IPv6 vía CloudflareWARP para contenedores internos.',
       '3 VMs activas: truenas (101), arr (100) y dokploy (115), más 1 VM dev (123) apagada desde que llegó la G14.',
       '16 LXCs activos cubriendo DNS (AdGuard), túnel público (cloudflared), proxy (NPM), Tailscale, media, fotos y agentes IA.',
-      '32 GB es el tope físico de esta mother H110M — suficiente hoy con ~11 GB libres.'
+      '32 GB es el tope físico de esta mother H110M, suficiente hoy con ~11 GB libres.'
     ],
     why:
       'No hace falta comprar servidores caros de rack para arrancar: una PC de escritorio con 32 GB de RAM y Proxmox corre casi veinte servicios en simultáneo sin despeinarse.'
@@ -252,7 +252,8 @@ const TOPO_NODES = {
   adguard: {
     title: 'LXC 116 · AdGuard Home (DNS)',
     ip: '192.168.100.116',
-    desc: '2 vCPU / 1 GB RAM. Bloquea publicidad y trackers en toda la LAN y resuelve *.aaronmoya.com.ar directo hacia NPM (.103).'
+    desc: '2 vCPU / 1 GB RAM. Bloquea publicidad y trackers en toda la LAN y resuelve *.aaronmoya.com.ar directo hacia NPM (.103).',
+    link: { label: 'Abrir AdGuard', url: 'https://adguard.aaronmoya.com.ar' }
   },
   cloudflared: {
     title: 'LXC 109 · cloudflared (Túnel saliente)',
@@ -262,7 +263,8 @@ const TOPO_NODES = {
   npm: {
     title: 'LXC 103 · Nginx Proxy Manager',
     ip: '192.168.100.103',
-    desc: '2 vCPU / 1 GB RAM. Reverse proxy central con más de 25 subdominios internos y públicos (pve, dokploy, hermes, immich, finanzas, jelly, etc.).'
+    desc: '2 vCPU / 1 GB RAM. Reverse proxy central con más de 25 subdominios internos y públicos (pve, dokploy, hermes, immich, finanzas, jelly, etc.).',
+    link: { label: 'Abrir NPM', url: 'https://nginx.aaronmoya.com.ar' }
   },
   tailscale: {
     title: 'LXC 104 · Tailscale (Subnet Router + Exit Node)',
@@ -272,27 +274,32 @@ const TOPO_NODES = {
   truenas: {
     title: 'VM 101 · TrueNAS Community Edition',
     ip: '192.168.100.101',
-    desc: '2 vCPU / 4 GB RAM. Controla el mirror ZFS de 2×1 TB (Seagate + Toshiba) y exporta carpetas por NFS a Jellyfin, Immich, Ollama, arr y Hermes.'
+    desc: '2 vCPU / 4 GB RAM. Controla el mirror ZFS de 2×1 TB (Seagate + Toshiba) y exporta carpetas por NFS a Jellyfin, Immich, Ollama, arr y Hermes.',
+    link: { label: 'Abrir TrueNAS', url: 'https://truenas.aaronmoya.com.ar' }
   },
   dokploy: {
     title: 'VM 115 · Dokploy (Docker Swarm + Traefik)',
     ip: '192.168.100.115',
-    desc: '4 vCPU / 6 GB RAM (100 GB en ssd480). Aloja smartservices, finanzas, planner, cámaras, jaeger, rustdesk y esta landing.'
+    desc: '4 vCPU / 6 GB RAM (100 GB en ssd480). Aloja smartservices, finanzas, planner, cámaras, jaeger, rustdesk y esta landing.',
+    link: { label: 'Abrir Dokploy', url: 'https://dokploy.aaronmoya.com.ar' }
   },
   arr: {
     title: 'VM 100 · Stack *arr',
     ip: '192.168.100.110',
-    desc: '2 vCPU / 4 GB RAM. Automatización multimedia (Sonarr, Radarr, Prowlarr, Bazarr, Jellyseerr, qBittorrent) guardando sobre el NFS de TrueNAS.'
+    desc: '2 vCPU / 4 GB RAM. Automatización multimedia (Sonarr, Radarr, Prowlarr, Bazarr, Jellyseerr, qBittorrent) guardando sobre el NFS de TrueNAS.',
+    link: { label: 'Abrir Sonarr', url: 'https://sonarr.aaronmoya.com.ar' }
   },
   hermes: {
     title: 'LXC 120 · Hermes Agent + SearxNG',
     ip: '192.168.100.120 · .121',
-    desc: '2 vCPU / 6 GB RAM / 100 GB disco + /mnt/notes. Corre los agentes IA 24/7 con Claude, Telegram, crons y búsqueda web privada vía SearxNG (.121).'
+    desc: '2 vCPU / 6 GB RAM / 100 GB disco + /mnt/notes. Corre los agentes IA 24/7 con Claude, Telegram, crons y búsqueda web privada vía SearxNG (.121).',
+    link: { label: 'Abrir Hermes', url: 'https://hermes.aaronmoya.com.ar' }
   },
   gpuapps: {
     title: 'LXCs con GPU RTX 3060 + Media + Ops',
     ip: '.102 · .108 · .111 · .107 · .113',
-    desc: 'Jellyfin (.102) y Ollama (.111) comparten la RTX 3060 12 GB por passthrough; Immich (.108) gestiona fotos; Uptime Kuma (.107), Glance (.113) y Speedtest (.114) monitorean todo.'
+    desc: 'Jellyfin (.102) y Ollama (.111) comparten la RTX 3060 12 GB por passthrough; Immich (.108) gestiona fotos; Uptime Kuma (.107), Glance (.113) y Speedtest (.114) monitorean todo.',
+    link: { label: 'Abrir Jellyfin', url: 'https://jelly.aaronmoya.com.ar' }
   }
 };
 
@@ -326,26 +333,26 @@ const FLOWS = {
 
 // ---------- 5. Inventario REAL relevado en vivo desde pve ----------
 const SERVICES = [
-  { id: '100', name: 'arr', kind: 'VM', state: 'running', ip: '192.168.100.110', spec: '2c / 4 GB · 30 GB ZFS', role: 'Sonarr, Radarr, Prowlarr, Bazarr, Jellyseerr y qBittorrent.' },
-  { id: '101', name: 'truenas', kind: 'VM', state: 'running', ip: '192.168.100.101', spec: '2c / 4 GB · 2×1 TB HDD', role: 'TrueNAS CE: storage NFS en mirror ZFS + Cloud Sync a Cloudflare R2.' },
-  { id: '115', name: 'dokploy', kind: 'VM', state: 'running', ip: '192.168.100.115', spec: '4c / 6 GB · 100 GB SSD', role: 'Docker Swarm + Traefik: smartservices, finanzas, planner, cámaras, jaeger, rustdesk, homelab-site.' },
-  { id: '123', name: 'dev', kind: 'VM', state: 'stopped', ip: '— (apagada)', spec: '4c / 12 GB · 80 GB SSD', role: 'VM dev temporal usada antes de sumar la ROG Zephyrus G14; guardada como respaldo.' },
-  { id: '102', name: 'jellyfin', kind: 'LXC', state: 'running', ip: '192.168.100.102', spec: '2c / 2 GB + RTX 3060', role: 'Media server con transcodificación por hardware + servidor llama.cpp.' },
-  { id: '103', name: 'nginxproxymanager', kind: 'LXC', state: 'running', ip: '192.168.100.103', spec: '2c / 1 GB · 8 GB ZFS', role: 'Reverse proxy central con 25+ subdominios *.aaronmoya.com.ar y SSL Let\'s Encrypt.' },
-  { id: '104', name: 'tailscale', kind: 'LXC', state: 'running', ip: '192.168.100.104', spec: '1c / 256 MB · 2 GB ZFS', role: 'Subnet router y exit node WireGuard para entrar a la LAN desde la G14 o el celu.' },
-  { id: '105', name: 'docmost', kind: 'LXC', state: 'running', ip: '192.168.100.105', spec: '2c / 1 GB · 8 GB ZFS', role: 'Wiki interna y documentación técnica (docs.aaronmoya.com.ar).' },
-  { id: '106', name: 'crafty-controller', kind: 'LXC', state: 'running', ip: '192.168.100.106', spec: '2c / 2 GB · 16 GB SSD', role: 'Panel web para levantar y administrar servidores de Minecraft.' },
-  { id: '107', name: 'uptimekuma', kind: 'LXC', state: 'running', ip: '192.168.100.107', spec: '1c / 512 MB · 4 GB ZFS', role: 'Monitoreo 24/7 de servicios y alertas automáticas (kuma.aaronmoya.com.ar).' },
-  { id: '108', name: 'immich', kind: 'LXC', state: 'running', ip: '192.168.100.108', spec: '2c / 2.5 GB · NFS', role: 'Backup self-hosted de fotos y videos con almacenamiento en TrueNAS + R2.' },
-  { id: '109', name: 'cloudflared', kind: 'LXC', state: 'running', ip: '192.168.100.109', spec: '1c / 256 MB · 2 GB ZFS', role: 'Túnel cifrado saliente hacia Cloudflare para exponer webs sin abrir puertos.' },
-  { id: '111', name: 'ollama', kind: 'LXC', state: 'running', ip: '192.168.100.111', spec: '4c / 8 GB + RTX 3060', role: 'Inferencia local de modelos LLM con 80 GB en ssd480 y modelos en NFS.' },
-  { id: '112', name: 'pgmirror', kind: 'LXC', state: 'running', ip: '192.168.100.112', spec: '1c / 384 MB · IPv6 WARP', role: 'Réplica local automática de bases de datos PostgreSQL alojadas en la nube.' },
-  { id: '113', name: 'glance', kind: 'LXC', state: 'running', ip: '192.168.100.113', spec: '1c / 256 MB · 2 GB ZFS', role: 'Dashboard unificado del homelab (dash.aaronmoya.com.ar).' },
-  { id: '114', name: 'speedtest-tracker', kind: 'LXC', state: 'running', ip: '192.168.100.114', spec: '1c / 512 MB · 4 GB ZFS', role: 'Mide velocidad real y latencia de la conexión a internet periódicamente.' },
-  { id: '116', name: 'adguard', kind: 'LXC', state: 'running', ip: '192.168.100.116', spec: '2c / 1 GB · 8 GB ZFS', role: 'DNS principal de la red: bloquea ads/trackers y resuelve dominios locales.' },
-  { id: '120', name: 'hermes', kind: 'LXC', state: 'running', ip: '192.168.100.120', spec: '2c / 6 GB · 100 GB SSD', role: 'Hermes Agent 24/7 con perfiles aislados, Claude, Telegram, crons y /mnt/notes.' },
-  { id: '121', name: 'searxng', kind: 'LXC', state: 'running', ip: '192.168.100.121', spec: '1c / 512 MB · 8 GB ZFS', role: 'Metabuscador privado que consultan los agentes IA sin rastreo ni límites.' },
-  { id: '122', name: 'blog', kind: 'LXC', state: 'running', ip: '192.168.100.122', spec: '1c / 512 MB · 8 GB ZFS', role: 'Entorno local del blog técnico (blog.aaronmoya.com.ar).' }
+  { id: '100', name: 'arr', kind: 'VM', state: 'running', ip: '192.168.100.110', spec: '2c / 4 GB · 30 GB ZFS', role: 'Sonarr, Radarr, Prowlarr, Bazarr, Jellyseerr y qBittorrent.', logo: null, links: [{ label: 'Sonarr', url: 'https://sonarr.aaronmoya.com.ar', logo: 'sonarr' }, { label: 'Radarr', url: 'https://radarr.aaronmoya.com.ar', logo: 'radarr' }, { label: 'qBit', url: 'https://qbit.aaronmoya.com.ar', logo: 'qbittorrent' }] },
+  { id: '101', name: 'truenas', kind: 'VM', state: 'running', ip: '192.168.100.101', spec: '2c / 4 GB · 2×1 TB HDD', role: 'TrueNAS CE: storage NFS en mirror ZFS + Cloud Sync a Cloudflare R2.', logo: 'truenas', links: [{ label: 'TrueNAS', url: 'https://truenas.aaronmoya.com.ar' }] },
+  { id: '115', name: 'dokploy', kind: 'VM', state: 'running', ip: '192.168.100.115', spec: '4c / 6 GB · 100 GB SSD', role: 'Docker Swarm + Traefik: smartservices, finanzas, planner, cámaras, jaeger, rustdesk, homelab-site.', logo: 'dokploy', links: [{ label: 'Dokploy', url: 'https://dokploy.aaronmoya.com.ar' }, { label: 'Finanzas', url: 'https://finanzas.aaronmoya.com.ar' }, { label: 'Cámaras', url: 'https://camaras.aaronmoya.com.ar' }, { label: 'SmartServices', url: 'https://smartservices.aaronmoya.com.ar' }] },
+  { id: '123', name: 'dev', kind: 'VM', state: 'stopped', ip: 'Sin IP (apagada)', spec: '4c / 12 GB · 80 GB SSD', role: 'VM dev temporal usada antes de sumar la ROG Zephyrus G14; guardada como respaldo.', logo: null, links: [] },
+  { id: '102', name: 'jellyfin', kind: 'LXC', state: 'running', ip: '192.168.100.102', spec: '2c / 2 GB + RTX 3060', role: 'Media server con transcodificación por hardware + servidor llama.cpp.', logo: 'jellyfin', links: [{ label: 'Jellyfin', url: 'https://jelly.aaronmoya.com.ar' }] },
+  { id: '103', name: 'nginxproxymanager', kind: 'LXC', state: 'running', ip: '192.168.100.103', spec: '2c / 1 GB · 8 GB ZFS', role: 'Reverse proxy central con 25+ subdominios *.aaronmoya.com.ar y SSL Let\'s Encrypt.', logo: 'nginx', links: [{ label: 'NPM', url: 'https://nginx.aaronmoya.com.ar' }] },
+  { id: '104', name: 'tailscale', kind: 'LXC', state: 'running', ip: '192.168.100.104', spec: '1c / 256 MB · 2 GB ZFS', role: 'Subnet router y exit node WireGuard para entrar a la LAN desde la G14 o el celu.', logo: 'tailscale', links: [] },
+  { id: '105', name: 'docmost', kind: 'LXC', state: 'running', ip: '192.168.100.105', spec: '2c / 1 GB · 8 GB ZFS', role: 'Wiki interna y documentación técnica (docs.aaronmoya.com.ar).', logo: null, links: [{ label: 'Docmost', url: 'https://docs.aaronmoya.com.ar' }] },
+  { id: '106', name: 'crafty-controller', kind: 'LXC', state: 'running', ip: '192.168.100.106', spec: '2c / 2 GB · 16 GB SSD', role: 'Panel web para levantar y administrar servidores de Minecraft.', logo: null, links: [{ label: 'Crafty', url: 'https://crafty.aaronmoya.com.ar' }] },
+  { id: '107', name: 'uptimekuma', kind: 'LXC', state: 'running', ip: '192.168.100.107', spec: '1c / 512 MB · 4 GB ZFS', role: 'Monitoreo 24/7 de servicios y alertas automáticas (kuma.aaronmoya.com.ar).', logo: 'uptimekuma', links: [{ label: 'Kuma', url: 'https://kuma.aaronmoya.com.ar' }] },
+  { id: '108', name: 'immich', kind: 'LXC', state: 'running', ip: '192.168.100.108', spec: '2c / 2.5 GB · NFS', role: 'Backup self-hosted de fotos y videos con almacenamiento en TrueNAS + R2.', logo: 'immich', links: [{ label: 'Immich', url: 'https://immich.aaronmoya.com.ar' }] },
+  { id: '109', name: 'cloudflared', kind: 'LXC', state: 'running', ip: '192.168.100.109', spec: '1c / 256 MB · 2 GB ZFS', role: 'Túnel cifrado saliente hacia Cloudflare para exponer webs sin abrir puertos.', logo: 'cloudflare', links: [] },
+  { id: '111', name: 'ollama', kind: 'LXC', state: 'running', ip: '192.168.100.111', spec: '4c / 8 GB + RTX 3060', role: 'Inferencia local de modelos LLM con 80 GB en ssd480 y modelos en NFS.', logo: 'ollama', links: [{ label: 'Ollama API', url: 'https://ollama.aaronmoya.com.ar' }] },
+  { id: '112', name: 'pgmirror', kind: 'LXC', state: 'running', ip: '192.168.100.112', spec: '1c / 384 MB · IPv6 WARP', role: 'Réplica local automática de bases de datos PostgreSQL alojadas en la nube.', logo: null, links: [] },
+  { id: '113', name: 'glance', kind: 'LXC', state: 'running', ip: '192.168.100.113', spec: '1c / 256 MB · 2 GB ZFS', role: 'Dashboard unificado del homelab (dash.aaronmoya.com.ar).', logo: null, links: [{ label: 'Glance', url: 'https://dash.aaronmoya.com.ar' }] },
+  { id: '114', name: 'speedtest-tracker', kind: 'LXC', state: 'running', ip: '192.168.100.114', spec: '1c / 512 MB · 4 GB ZFS', role: 'Mide velocidad real y latencia de la conexión a internet periódicamente.', logo: null, links: [] },
+  { id: '116', name: 'adguard', kind: 'LXC', state: 'running', ip: '192.168.100.116', spec: '2c / 1 GB · 8 GB ZFS', role: 'DNS principal de la red: bloquea ads/trackers y resuelve dominios locales.', logo: 'adguard', links: [{ label: 'AdGuard', url: 'https://adguard.aaronmoya.com.ar' }] },
+  { id: '120', name: 'hermes', kind: 'LXC', state: 'running', ip: '192.168.100.120', spec: '2c / 6 GB · 100 GB SSD', role: 'Hermes Agent 24/7 con perfiles aislados, Claude, Telegram, crons y /mnt/notes.', logo: 'hermes', links: [{ label: 'Hermes', url: 'https://hermes.aaronmoya.com.ar' }, { label: 'Studio', url: 'https://studio.aaronmoya.com.ar' }] },
+  { id: '121', name: 'searxng', kind: 'LXC', state: 'running', ip: '192.168.100.121', spec: '1c / 512 MB · 8 GB ZFS', role: 'Metabuscador privado que consultan los agentes IA sin rastreo ni límites.', logo: 'searxng', links: [] },
+  { id: '122', name: 'blog', kind: 'LXC', state: 'running', ip: '192.168.100.122', spec: '1c / 512 MB · 8 GB ZFS', role: 'Entorno local del blog técnico (blog.aaronmoya.com.ar).', logo: null, links: [{ label: 'Blog', url: 'https://blog.aaronmoya.com.ar' }] }
 ];
 
 // ---------- 6. Guía interactiva Hermes Agent (5 pasos) ----------
@@ -356,6 +363,7 @@ const HERMES_STEPS = [
     shortSub: '2 vCPU, 2–6 GB RAM, Ubuntu/Debian',
     title: 'Crear un contenedor LXC dedicado para Hermes',
     meta: 'Host Proxmox · ~2 minutos',
+    logos: ['proxmox'],
     desc: 'Para correr agentes conectados a Claude no necesitás GPU ni un servidor gigante. Podés arrancar con 2 vCPU y 2 GB de RAM (en este homelab CT 120 tiene 2 vCPU, 6 GB RAM y 100 GB de disco para alojar varios repos y scripts).',
     codeLabel: 'Consola de Proxmox (pve)',
     code: `# 1. Descargar plantilla Ubuntu 24.04 en Proxmox (si no la tenés)
@@ -379,6 +387,7 @@ pct start 120 && pct enter 120`,
     shortSub: 'Instalador oficial + wizard inicial',
     title: 'Instalar Hermes Agent dentro del contenedor',
     meta: 'LXC 120 · Usuario dedicado (no root)',
+    logos: ['hermes'],
     desc: 'Creamos un usuario normal para el agente (buena práctica de seguridad) y ejecutamos el instalador oficial de Nous Research, que prepara Python, uv y el comando hermes automáticamente.',
     codeLabel: 'Dentro del LXC hermes',
     code: `# Crear usuario dedicado y herramientas básicas
@@ -402,6 +411,7 @@ hermes setup`,
     shortSub: 'API Key vs suscripción Pro/Max',
     title: 'Conectar Claude como cerebro del agente',
     meta: 'Anthropic API · ~/.hermes/.env',
+    logos: ['claude'],
     desc: 'Para un agente 24/7 que ejecuta herramientas y tareas por cron sin cortarse, el camino oficial y estable es una API Key desde la consola de Anthropic (platform.claude.com), pagando solo por tokens consumidos.',
     codeLabel: 'Configurar proveedor Anthropic en Hermes',
     code: `# 1. Guardar la clave en ~/.hermes/.env (nunca subir a Git)
@@ -415,32 +425,30 @@ hermes model --provider anthropic --model claude-sonnet-4-6
 
 # 3. Verificar conectividad y configuración
 hermes doctor`,
-    note: '¿Y tu suscripción de Claude Pro/Max? Aunque existen flujos con tokens OAuth locales, Anthropic restringe cada vez más que apps de terceros usen la cuota plana de suscripción y suelen devolver errores 401/429. Con API Key cargás USD 5–10, ponés un tope mensual en la consola y el agente nunca se frena.'
+    note: '¿Y tu suscripción de Claude Pro/Max? Aunque existen flujos con tokens OAuth locales, Anthropic restringe cada vez más que apps de terceros usen la cuota plana de suscripción y suelen devolver errores 401/429. Con API Key cargás un saldo inicial chico (por ejemplo ARS 8.500 a 16.500), ponés un tope mensual en la consola y el agente nunca se frena.'
   },
   {
     num: '04',
-    shortTitle: 'Perfiles: Finanzas y Proyectos',
-    shortSub: 'Varios agentes aislados en 1 LXC',
-    title: 'Crear agentes separados con Perfiles aislados',
+    shortTitle: 'Perfiles hablando con Hermes',
+    shortSub: 'Sin editar archivos a mano',
+    title: 'Crear perfiles y subagentes hablándole a Hermes',
     meta: '~/.hermes/profiles/<nombre>/',
-    desc: 'No necesitás un servidor nuevo por cada agente. Hermes soporta perfiles aislados: cada uno tiene su propio SOUL.md (reglas e identidad), memoria, skills y carpetas sin mezclar tus finanzas con el código de tus proyectos.',
-    codeLabel: 'Crear perfiles finanzas y proyectos',
-    code: `# Perfil 1: Finanzas personales
+    logos: ['hermes'],
+    desc: 'No necesitás un servidor nuevo por cada agente ni editar archivos a mano. Le pedís a Hermes que cree perfiles aislados y él arma la carpeta con su SOUL.md, memoria y skills. Cada perfil queda separado para que tus finanzas no se mezclen con el código de tus proyectos.',
+    codeLabel: 'Mensajes para Hermes (Telegram o terminal)',
+    code: `# Opción 1: hablarle directo por Telegram
+"Creá un perfil llamado finanzas con su propio SOUL.md.
+Registrá cada gasto en ~/finanzas/gastos.db con fecha, monto,
+categoría y medio de pago. No inventes saldos ni guardes
+datos de tarjetas. Avisame si supero el 85% del presupuesto."
+
+# Opción 2: crear el perfil desde la terminal y configurarlo charlando
 hermes -p finanzas setup
-mkdir -p ~/finanzas && chmod 700 ~/finanzas
 
-# Definir reglas en ~/.hermes/profiles/finanzas/SOUL.md
-cat << 'EOF' > ~/.hermes/profiles/finanzas/SOUL.md
-Sos mi asistente de finanzas personales.
-- Registrá cada gasto en ~/finanzas/gastos.db (SQLite) con fecha, monto, categoría y medio.
-- Antes de cerrar el mes, compará contra el presupuesto y avisá desvíos > 15%.
-- Nunca inventes saldos ni guardes datos de tarjetas.
-EOF
-
-# Perfil 2: Proyectos y desarrollo
-hermes -p proyectos setup
-mkdir -p ~/projects`,
-    note: 'Guardar los datos en archivos Markdown, JSON o SQLite hace que tanto vos como el agente puedan auditar y versionar todo sin cajas negras.'
+# Y para el segundo agente:
+"Creá un perfil llamado proyectos con reglas para revisar
+tests y PRs de ~/projects. Nunca hagas push ni merge sin mi OK."`,
+    note: 'Si querés ver o respaldar lo que Hermes creó, los archivos quedan en ~/.hermes/profiles/<nombre>/ (SOUL.md, config.yaml, skills, memoria). Pero el día a día es conversar, no editar YAML.'
   },
   {
     num: '05',
@@ -448,6 +456,7 @@ mkdir -p ~/projects`,
     shortSub: 'Operación 24/7 desde el celular',
     title: 'Hablarle por Telegram y programar rutinas automáticas',
     meta: 'Servicio systemd + Cron nativo',
+    logos: ['telegram', 'tailscale'],
     desc: 'El paso que convierte un chat en un asistente 24/7: vinculás un bot de Telegram (creado en @BotFather), instalás el gateway como servicio del sistema y programás crons que te escriben solo cuando hay novedades.',
     codeLabel: 'Gateway 24/7 y cron de finanzas',
     code: `# 1. Vincular tu bot de Telegram (pide token de @BotFather y tu user ID)
@@ -485,7 +494,7 @@ cron:
     delivery: telegram`,
     userMsg: 'Cargá $18.400 en supermercado con débito y decime cuánto me queda del presupuesto de comida este mes.',
     botMsg:
-      'Anotado en <code>~/finanzas/gastos.db</code> (categoría: Comida · débito). Llevás $142.900 gastados sobre un tope de $220.000 — te quedan $77.100 para los próximos 11 días.'
+      'Anotado en <code>~/finanzas/gastos.db</code> (categoría: Comida · débito). Llevás $142.900 gastados sobre un tope de $220.000, te quedan $77.100 para los próximos 11 días.'
   },
   proyectos: {
     tree: `~/.hermes/profiles/proyectos/
@@ -642,6 +651,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const topoDetailTitle = document.getElementById('topo-detail-title');
   const topoDetailIp = document.getElementById('topo-detail-ip');
   const topoDetailDesc = document.getElementById('topo-detail-desc');
+  const topoDetailLink = document.getElementById('topo-detail-link');
 
   function showTopoDetail(id) {
     const info = TOPO_NODES[id];
@@ -650,6 +660,14 @@ document.addEventListener('DOMContentLoaded', () => {
     topoDetailTitle.textContent = info.title;
     topoDetailIp.textContent = info.ip;
     topoDetailDesc.textContent = info.desc;
+    if (info.link) {
+      topoDetailLink.href = info.link.url;
+      topoDetailLink.textContent = info.link.label;
+      topoDetailLink.hidden = false;
+    } else {
+      topoDetailLink.hidden = true;
+      topoDetailLink.removeAttribute('href');
+    }
   }
 
   function applyFlow(flowKey) {
@@ -717,7 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (rows.length === 0) {
       invTbody.innerHTML =
-        '<tr><td colspan="5" style="color:var(--ink-muted)">No hay servicios que coincidan con ese filtro.</td></tr>';
+        '<tr><td colspan="6" style="color:var(--ink-muted)">No hay servicios que coincidan con ese filtro.</td></tr>';
       return;
     }
 
@@ -726,12 +744,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const pillClass =
           s.state === 'stopped' ? 'kind-node2' : s.kind === 'VM' ? 'kind-vm' : 'kind-lxc';
         const stateSuffix = s.state === 'stopped' ? ' · off' : '';
+        const serviceLogo = s.logo
+          ? `<span class="service-logo"><img src="./assets/logos/${s.logo}.svg" alt="" width="18" height="18" loading="lazy"></span>`
+          : '<span class="service-logo is-empty" aria-hidden="true"></span>';
+        const appLinks = (s.links || []).length
+          ? `<div class="app-links">${s.links
+              .map((l) => {
+                const linkLogo = l.logo
+                  ? `<img src="./assets/logos/${l.logo}.svg" alt="" width="13" height="13" loading="lazy">`
+                  : '';
+                return `<a class="app-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${linkLogo}${l.label}</a>`;
+              })
+              .join('')}</div>`
+          : '<span class="app-link-empty">Sin UI web</span>';
         return `<tr>
-          <td class="mono"><strong>${s.name}</strong></td>
+          <td class="mono"><div class="service-cell">${serviceLogo}<strong>${s.name}</strong></div></td>
           <td><span class="kind-pill ${pillClass}">${s.kind} ${s.id}${stateSuffix}</span></td>
           <td class="mono">${s.spec}</td>
           <td class="mono">${s.ip}</td>
           <td>${s.role}</td>
+          <td>${appLinks}</td>
         </tr>`;
       })
       .join('');
@@ -755,6 +787,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const stepCodeLabel = document.getElementById('step-code-label');
   const stepCode = document.getElementById('step-code');
   const stepNote = document.getElementById('step-note');
+  const stepLogos = document.getElementById('step-logos');
   const stepPrev = document.getElementById('step-prev');
   const stepNext = document.getElementById('step-next');
   const copyStepBtn = document.getElementById('copy-step-btn');
@@ -781,6 +814,9 @@ document.addEventListener('DOMContentLoaded', () => {
     stepCodeLabel.textContent = st.codeLabel;
     stepCode.textContent = st.code;
     stepNote.innerHTML = `<strong>Dato práctico:</strong> ${st.note}`;
+    stepLogos.innerHTML = (st.logos || [])
+      .map((name) => `<span class="step-logo"><img src="./assets/logos/${name}.svg" alt="" width="18" height="18"></span>`)
+      .join('');
 
     stepPrev.disabled = currentStep === 0;
     stepNext.disabled = currentStep === HERMES_STEPS.length - 1;
@@ -806,6 +842,23 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   renderStep(0);
+
+  // 6.5 Copy conversational configuration prompts
+  document.querySelectorAll('.copy-prompt-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const target = document.getElementById(btn.dataset.copyTarget);
+      if (!target) return;
+      try {
+        await navigator.clipboard.writeText(target.textContent.trim());
+        btn.textContent = 'Copiado';
+        setTimeout(() => {
+          btn.textContent = 'Copiar';
+        }, 1800);
+      } catch (_) {
+        btn.textContent = 'Seleccioná y copiá';
+      }
+    });
+  });
 
   // 7. Hermes Profile Switcher (Finanzas vs Proyectos)
   const profileBtns = document.querySelectorAll('[data-profile]');

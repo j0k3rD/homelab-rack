@@ -761,6 +761,10 @@ function createRackWorkbench(options) {
     renderer.setSize(w, h, false);
   }
   window.addEventListener('resize', handleResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(parent);
+  }
 
   selectUnit('pve-cpu', false);
 
