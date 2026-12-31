@@ -87,10 +87,7 @@ function createRackWorkbench(options) {
   };
 
   const PRESETS = {
-    iso: { theta: 0.36, phi: 1.24, radius: 9.2 },
-    tower: { theta: -0.05, phi: 1.38, radius: 6.2 },
-    g14: { theta: 0.85, phi: 1.18, radius: 6.8 },
-    rear: { theta: 2.65, phi: 1.22, radius: 9.2 }
+    iso: { theta: 0.36, phi: 1.24, radius: 9.2 }
   };
 
   // Studio hardware lighting

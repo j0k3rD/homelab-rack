@@ -6,6 +6,19 @@
   <title>Homelab · Un servidor en casa + un agente de IA 24/7</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171d'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%234f46e5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%230f766e'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%23be123c'/%3E%3C/svg%3E">
   <meta name="description" content="Guía interactiva del homelab real de Aaron Moya: servidor Proxmox VE (i5-7400, 32 GB, RTX 3060), 19 servicios en vivo, Hermes Agent con Claude 24/7 y estación ROG Zephyrus G14 con Omarchy.">
+  <meta name="theme-color" content="#f4f5f3">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('homelab-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = stored === 'dark' || stored === 'light' ? stored : (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e1117' : '#f4f5f3');
+      } catch (_) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,16 +32,34 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <span>homelab.aaronmoya.com.ar</span>
       </a>
-      <nav class="nav-links" aria-label="Secciones principales">
-        <a href="#hardware">Hardware 3D</a>
-        <a href="#proxmox">Proxmox</a>
-        <a href="#dokploy">Dokploy</a>
-        <a href="#red">Red y servicios</a>
-        <a href="#acceso">Cloudflare y Tailscale</a>
-        <a href="#cerebro">Obsidian</a>
-        <a href="#armalo">Armalo en tu PC</a>
-        <a href="#hermes" class="nav-cta">Guía Hermes IA</a>
-      </nav>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Secciones principales">
+          <a href="#hardware">Hardware 3D</a>
+          <a href="#proxmox">Proxmox</a>
+          <a href="#dokploy">Dokploy</a>
+          <a href="#red">Red y servicios</a>
+          <a href="#acceso">Cloudflare y Tailscale</a>
+          <a href="#cerebro">Obsidian</a>
+          <a href="#armalo">Armalo en tu PC</a>
+          <a href="#hermes" class="nav-cta">Guía Hermes IA</a>
+        </nav>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-label="Activar modo oscuro"
+          aria-pressed="false"
+          title="Cambiar tema claro/oscuro"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -63,11 +94,8 @@
           <div class="stage-column">
             <div class="stage-toolbar">
               <span class="stage-hint">Arrastrá para rotar, rueda para acercar y hacé clic en cada pieza física.</span>
-              <div class="stage-controls" role="group" aria-label="Vistas de cámara">
+              <div class="stage-controls" role="group" aria-label="Vista de cámara">
                 <button type="button" class="stage-btn is-active" data-cam="iso">Vista general</button>
-                <button type="button" class="stage-btn" data-cam="tower">Interior PVE</button>
-                <button type="button" class="stage-btn" data-cam="g14">Estación G14</button>
-                <button type="button" class="stage-btn" data-cam="rear">Cableado</button>
               </div>
             </div>
 
@@ -150,15 +178,15 @@
             </div>
             <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.65rem">
               <div class="power-meter" style="margin-bottom:0" aria-hidden="true">
-                <div id="seg-ram" class="power-seg" style="width:64%;background:#4338ca"></div>
+                <div id="seg-ram" class="power-seg is-ram" style="width:64%"></div>
               </div>
               <div class="power-meter" style="margin-bottom:0" aria-hidden="true">
-                <div id="seg-vram" class="power-seg" style="width:69%;background:#0f766e"></div>
+                <div id="seg-vram" class="power-seg is-vram" style="width:69%"></div>
               </div>
             </div>
             <div class="power-legend">
-              <span><i style="background:#4338ca"></i>RAM 32 GB DDR4</span>
-              <span><i style="background:#0f766e"></i>VRAM RTX 3060 12 GB</span>
+              <span><i class="swatch-ram"></i>RAM 32 GB DDR4</span>
+              <span><i class="swatch-vram"></i>VRAM RTX 3060 12 GB</span>
             </div>
           </div>
         </div>
@@ -357,146 +385,146 @@
           <svg class="topology-svg" viewBox="0 0 1120 650" role="img" aria-label="Diagrama interactivo de la red real del homelab">
             <defs>
               <marker id="arr-gray" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                <polygon points="0 0, 8 3, 0 6" fill="#64748b" />
+                <polygon class="topo-arrow-gray" points="0 0, 8 3, 0 6" />
               </marker>
               <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                <polygon points="0 0, 8 3, 0 6" fill="#1d4ed8" />
+                <polygon class="topo-arrow-blue" points="0 0, 8 3, 0 6" />
               </marker>
               <marker id="arr-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                <polygon points="0 0, 8 3, 0 6" fill="#be123c" />
+                <polygon class="topo-arrow-red" points="0 0, 8 3, 0 6" />
               </marker>
               <marker id="arr-teal" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                <polygon points="0 0, 8 3, 0 6" fill="#0f766e" />
+                <polygon class="topo-arrow-teal" points="0 0, 8 3, 0 6" />
               </marker>
               <marker id="arr-ind" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                <polygon points="0 0, 8 3, 0 6" fill="#3730a3" />
+                <polygon class="topo-arrow-ind" points="0 0, 8 3, 0 6" />
               </marker>
             </defs>
 
             <!-- Single Real Node Boundary (PVE) -->
-            <rect x="28" y="218" width="760" height="412" rx="10" fill="#f8f9fb" stroke="#3730a3" stroke-width="1.3" stroke-dasharray="6 4" />
-            <rect x="42" y="207" width="522" height="22" rx="4" fill="#ecebfe" />
-            <text x="52" y="222" fill="#3730a3" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">NODO ÚNICO pve · Proxmox VE 9.2 (.100 · i5-7400 · 32 GB · RTX 3060)</text>
+            <rect class="topo-zone topo-zone-pve" x="28" y="218" width="760" height="412" rx="10" stroke-width="1.3" stroke-dasharray="6 4" />
+            <rect class="topo-badge-pve" x="42" y="207" width="522" height="22" rx="4" />
+            <text class="topo-badge-text-pve" x="52" y="222" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">NODO ÚNICO pve · Proxmox VE 9.2 (.100 · i5-7400 · 32 GB · RTX 3060)</text>
 
             <!-- External Dev Station Boundary (G14) -->
-            <rect x="816" y="218" width="276" height="214" rx="10" fill="#f2f6fe" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="6 4" />
-            <rect x="828" y="207" width="218" height="22" rx="4" fill="#e8eefc" />
-            <text x="838" y="222" fill="#1d4ed8" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">ESTACIÓN DEV · Omarchy Linux</text>
+            <rect class="topo-zone topo-zone-g14" x="816" y="218" width="276" height="214" rx="10" stroke-width="1.3" stroke-dasharray="6 4" />
+            <rect class="topo-badge-g14" x="828" y="207" width="218" height="22" rx="4" />
+            <text class="topo-badge-text-g14" x="838" y="222" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">ESTACIÓN DEV · Omarchy Linux</text>
 
             <!-- Links -->
             <g fill="none" stroke-width="1.75">
               <!-- Internet -> Router -->
-              <line id="l-inet-rt" class="topo-link" x1="408" y1="70" x2="408" y2="112" stroke="#64748b" marker-end="url(#arr-gray)" />
+              <line id="l-inet-rt" class="topo-link link-gray" x1="408" y1="70" x2="408" y2="112" marker-end="url(#arr-gray)" />
 
               <!-- Router -> AdGuard -->
-              <path id="l-rt-adg" class="topo-link" d="M 320 172 L 320 192 L 138 192 L 138 250" stroke="#0f766e" stroke-dasharray="5 4" marker-end="url(#arr-teal)" />
+              <path id="l-rt-adg" class="topo-link link-teal" d="M 320 172 L 320 192 L 138 192 L 138 250" stroke-dasharray="5 4" marker-end="url(#arr-teal)" />
 
               <!-- AdGuard -> NPM -->
-              <path id="l-adg-npm" class="topo-link" d="M 224 292 L 260 292" stroke="#0f766e" stroke-dasharray="5 4" marker-end="url(#arr-teal)" />
+              <path id="l-adg-npm" class="topo-link link-teal" d="M 224 292 L 260 292" stroke-dasharray="5 4" marker-end="url(#arr-teal)" />
 
               <!-- Cloudflare Tunnel: cloudflared -> Internet & cloudflared -> NPM -> Dokploy -->
-              <path id="l-cf-inet" class="topo-link" d="M 656 254 C 656 105, 645 45, 558 45" stroke="#be123c" stroke-dasharray="5 4" marker-end="url(#arr-red)" />
-              <path id="l-cf-npm" class="topo-link" d="M 556 292 L 456 292" stroke="#be123c" marker-end="url(#arr-red)" />
-              <path id="l-npm-dok" class="topo-link" d="M 358 330 L 358 386" stroke="#be123c" marker-end="url(#arr-red)" />
+              <path id="l-cf-inet" class="topo-link link-red" d="M 656 254 C 656 105, 645 45, 558 45" stroke-dasharray="5 4" marker-end="url(#arr-red)" />
+              <path id="l-cf-npm" class="topo-link link-red" d="M 556 292 L 456 292" marker-end="url(#arr-red)" />
+              <path id="l-npm-dok" class="topo-link link-red" d="M 358 330 L 358 386" marker-end="url(#arr-red)" />
 
               <!-- G14 -> Tailscale -> Hermes & Dokploy -->
-              <path id="l-g14-ts" class="topo-link" d="M 840 364 L 774 364 L 774 426 L 752 426" stroke="#1d4ed8" stroke-dasharray="5 4" marker-end="url(#arr-blue)" />
-              <path id="l-ts-hermes" class="topo-link" d="M 656 462 L 656 516" stroke="#1d4ed8" marker-end="url(#arr-blue)" />
-              <path id="l-ts-dok" class="topo-link" d="M 556 426 L 458 426" stroke="#1d4ed8" marker-end="url(#arr-blue)" />
+              <path id="l-g14-ts" class="topo-link link-blue" d="M 840 364 L 774 364 L 774 426 L 752 426" stroke-dasharray="5 4" marker-end="url(#arr-blue)" />
+              <path id="l-ts-hermes" class="topo-link link-blue" d="M 656 462 L 656 516" marker-end="url(#arr-blue)" />
+              <path id="l-ts-dok" class="topo-link link-blue" d="M 556 426 L 458 426" marker-end="url(#arr-blue)" />
 
               <!-- NFS: TrueNAS -> Arr, GPU/Media & Hermes -->
-              <path id="l-nfs-arr" class="topo-link" d="M 138 466 L 138 516" stroke="#3730a3" stroke-dasharray="4 3" marker-end="url(#arr-ind)" />
-              <path id="l-nfs-gpu" class="topo-link" d="M 192 466 L 192 492 L 358 492 L 358 516" stroke="#3730a3" stroke-dasharray="4 3" marker-end="url(#arr-ind)" />
-              <path id="l-nfs-hermes" class="topo-link" d="M 218 466 L 218 480 L 620 480 L 620 516" stroke="#3730a3" stroke-dasharray="4 3" marker-end="url(#arr-ind)" />
+              <path id="l-nfs-arr" class="topo-link link-ind" d="M 138 466 L 138 516" stroke-dasharray="4 3" marker-end="url(#arr-ind)" />
+              <path id="l-nfs-gpu" class="topo-link link-ind" d="M 192 466 L 192 492 L 358 492 L 358 516" stroke-dasharray="4 3" marker-end="url(#arr-ind)" />
+              <path id="l-nfs-hermes" class="topo-link link-ind" d="M 218 466 L 218 480 L 620 480 L 620 516" stroke-dasharray="4 3" marker-end="url(#arr-ind)" />
             </g>
 
             <!-- Top Layer: Internet + Router -->
             <g class="topo-node" data-node="internet" tabindex="0" role="button">
-              <rect class="node-box" x="262" y="20" width="292" height="50" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.5" />
-              <text x="408" y="42" text-anchor="middle" fill="#14171c" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">Internet + Cloudflare Edge</text>
-              <text x="408" y="59" text-anchor="middle" fill="#5d6775" font-family="IBM Plex Mono, monospace" font-size="10.5">*.aaronmoya.com.ar · HTTPS</text>
+              <rect class="node-box node-neutral" x="262" y="20" width="292" height="50" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="408" y="42" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">Internet + Cloudflare Edge</text>
+              <text class="node-muted" x="408" y="59" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">*.aaronmoya.com.ar · HTTPS</text>
             </g>
 
             <g class="topo-node" data-node="router" tabindex="0" role="button">
-              <rect class="node-box" x="262" y="114" width="292" height="58" rx="6" fill="#fdecef" stroke="#be123c" stroke-width="1.5" />
-              <text x="408" y="138" text-anchor="middle" fill="#14171c" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">Router LAN · 192.168.100.1</text>
-              <text x="408" y="156" text-anchor="middle" fill="#881337" font-family="IBM Plex Mono, monospace" font-size="10.5">0 puertos abiertos · DNS → .116</text>
+              <rect class="node-box node-wan-soft" x="262" y="114" width="292" height="58" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="408" y="138" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">Router LAN · 192.168.100.1</text>
+              <text class="node-meta-wan" x="408" y="156" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">0 puertos abiertos · DNS → .116</text>
             </g>
 
             <!-- Row 1 inside PVE: Network Entry LXCs -->
             <g class="topo-node" data-node="adguard" tabindex="0" role="button">
-              <rect class="node-box" x="52" y="254" width="172" height="76" rx="6" fill="#e6f5f3" stroke="#0f766e" stroke-width="1.5" />
-              <text x="138" y="280" text-anchor="middle" fill="#14171c" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC adguard · .116</text>
-              <text x="138" y="299" text-anchor="middle" fill="#0f766e" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/1 GB · DNS LAN</text>
-              <text x="138" y="317" text-anchor="middle" fill="#525b68" font-family="Space Grotesk, sans-serif" font-size="11">Bloquea ads + rewrites</text>
+              <rect class="node-box node-net-soft" x="52" y="254" width="172" height="76" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="138" y="280" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC adguard · .116</text>
+              <text class="node-meta-net" x="138" y="299" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/1 GB · DNS LAN</text>
+              <text class="node-sub" x="138" y="317" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Bloquea ads + rewrites</text>
             </g>
 
             <g class="topo-node" data-node="npm" tabindex="0" role="button">
-              <rect class="node-box" x="264" y="254" width="188" height="76" rx="6" fill="#ffffff" stroke="#be123c" stroke-width="1.5" />
-              <text x="358" y="280" text-anchor="middle" fill="#14171c" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC NPM · .103</text>
-              <text x="358" y="299" text-anchor="middle" fill="#881337" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/1 GB · Reverse Proxy</text>
-              <text x="358" y="317" text-anchor="middle" fill="#525b68" font-family="Space Grotesk, sans-serif" font-size="11">25+ subdominios internos</text>
+              <rect class="node-box node-wan" x="264" y="254" width="188" height="76" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="358" y="280" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC NPM · .103</text>
+              <text class="node-meta-wan" x="358" y="299" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/1 GB · Reverse Proxy</text>
+              <text class="node-sub" x="358" y="317" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">25+ subdominios internos</text>
             </g>
 
             <g class="topo-node" data-node="cloudflared" tabindex="0" role="button">
-              <rect class="node-box" x="556" y="254" width="192" height="76" rx="6" fill="#fdecef" stroke="#be123c" stroke-width="1.5" />
-              <text x="652" y="280" text-anchor="middle" fill="#14171c" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC cloudflared · .109</text>
-              <text x="652" y="299" text-anchor="middle" fill="#881337" font-family="IBM Plex Mono, monospace" font-size="10.5">1c/256 MB · Túnel 443</text>
-              <text x="652" y="317" text-anchor="middle" fill="#525b68" font-family="Space Grotesk, sans-serif" font-size="11">Publica sin abrir puertos</text>
+              <rect class="node-box node-wan-soft" x="556" y="254" width="192" height="76" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="652" y="280" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC cloudflared · .109</text>
+              <text class="node-meta-wan" x="652" y="299" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">1c/256 MB · Túnel 443</text>
+              <text class="node-sub" x="652" y="317" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Publica sin abrir puertos</text>
             </g>
 
             <!-- Row 2 inside PVE: Storage VM, Dokploy VM, Tailscale LXC -->
             <g class="topo-node" data-node="truenas" tabindex="0" role="button">
-              <rect class="node-box" x="52" y="390" width="172" height="76" rx="6" fill="#ecebfe" stroke="#3730a3" stroke-width="1.5" />
-              <text x="138" y="416" text-anchor="middle" fill="#14171c" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">VM truenas · .101</text>
-              <text x="138" y="435" text-anchor="middle" fill="#3730a3" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/4 GB · 2×1 TB ZFS</text>
-              <text x="138" y="453" text-anchor="middle" fill="#525b68" font-family="Space Grotesk, sans-serif" font-size="11">NFS + Cloud Sync R2</text>
+              <rect class="node-box node-compute-soft" x="52" y="390" width="172" height="76" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="138" y="416" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">VM truenas · .101</text>
+              <text class="node-meta-compute" x="138" y="435" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/4 GB · 2×1 TB ZFS</text>
+              <text class="node-sub" x="138" y="453" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">NFS + Cloud Sync R2</text>
             </g>
 
             <g class="topo-node" data-node="dokploy" tabindex="0" role="button">
-              <rect class="node-box" x="264" y="390" width="188" height="76" rx="6" fill="#ffffff" stroke="#3730a3" stroke-width="1.5" />
-              <text x="358" y="416" text-anchor="middle" fill="#14171c" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">VM dokploy · .115</text>
-              <text x="358" y="435" text-anchor="middle" fill="#3730a3" font-family="IBM Plex Mono, monospace" font-size="10.5">4c/6 GB · Docker Swarm</text>
-              <text x="358" y="453" text-anchor="middle" fill="#525b68" font-family="Space Grotesk, sans-serif" font-size="11">Apps web + RustDesk</text>
+              <rect class="node-box node-compute" x="264" y="390" width="188" height="76" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="358" y="416" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">VM dokploy · .115</text>
+              <text class="node-meta-compute" x="358" y="435" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">4c/6 GB · Docker Swarm</text>
+              <text class="node-sub" x="358" y="453" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Apps web + RustDesk</text>
             </g>
 
             <g class="topo-node" data-node="tailscale" tabindex="0" role="button">
-              <rect class="node-box" x="556" y="390" width="192" height="72" rx="6" fill="#e8eefc" stroke="#1d4ed8" stroke-width="1.5" />
-              <text x="652" y="416" text-anchor="middle" fill="#14171c" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC tailscale · .104</text>
-              <text x="652" y="435" text-anchor="middle" fill="#1e3a8a" font-family="IBM Plex Mono, monospace" font-size="10.5">1c/256 MB · WireGuard</text>
-              <text x="652" y="451" text-anchor="middle" fill="#525b68" font-family="Space Grotesk, sans-serif" font-size="11">Subnet router a la LAN</text>
+              <rect class="node-box node-signal-soft" x="556" y="390" width="192" height="72" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="652" y="416" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC tailscale · .104</text>
+              <text class="node-meta-signal" x="652" y="435" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">1c/256 MB · WireGuard</text>
+              <text class="node-sub" x="652" y="451" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Subnet router a la LAN</text>
             </g>
 
             <!-- Row 3 inside PVE: Arr VM, GPU/Media/Obs LXCs, Hermes AI LXC -->
             <g class="topo-node" data-node="arr" tabindex="0" role="button">
-              <rect class="node-box" x="52" y="520" width="172" height="86" rx="6" fill="#ffffff" stroke="#3730a3" stroke-width="1.5" />
-              <text x="138" y="547" text-anchor="middle" fill="#14171c" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">VM arr · .110</text>
-              <text x="138" y="566" text-anchor="middle" fill="#3730a3" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/4 GB · VM 100</text>
-              <text x="138" y="585" text-anchor="middle" fill="#525b68" font-family="Space Grotesk, sans-serif" font-size="11">Sonarr · Radarr · qBit</text>
+              <rect class="node-box node-compute" x="52" y="520" width="172" height="86" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="138" y="547" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">VM arr · .110</text>
+              <text class="node-meta-compute" x="138" y="566" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/4 GB · VM 100</text>
+              <text class="node-sub" x="138" y="585" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Sonarr · Radarr · qBit</text>
             </g>
 
             <g class="topo-node" data-node="gpuapps" tabindex="0" role="button">
-              <rect class="node-box" x="242" y="520" width="268" height="86" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" />
-              <text x="376" y="547" text-anchor="middle" fill="#14171c" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">GPU, Media y Observabilidad</text>
-              <text x="376" y="566" text-anchor="middle" fill="#0f766e" font-family="IBM Plex Mono, monospace" font-size="10.5">Jellyfin .102 · Ollama .111 · Immich .108</text>
-              <text x="376" y="585" text-anchor="middle" fill="#525b68" font-family="Space Grotesk, sans-serif" font-size="11">Kuma .107 · Glance .113 · Speedtest .114</text>
+              <rect class="node-box node-net" x="242" y="520" width="268" height="86" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="376" y="547" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">GPU, Media y Observabilidad</text>
+              <text class="node-meta-net" x="376" y="566" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">Jellyfin .102 · Ollama .111 · Immich .108</text>
+              <text class="node-sub" x="376" y="585" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Kuma .107 · Glance .113 · Speedtest .114</text>
             </g>
 
             <g class="topo-node" data-node="hermes" tabindex="0" role="button">
-              <rect class="node-box" x="530" y="520" width="218" height="86" rx="6" fill="#14171d" stroke="#1d4ed8" stroke-width="2" />
-              <text x="639" y="547" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC hermes · .120</text>
-              <text x="639" y="566" text-anchor="middle" fill="#93b4f6" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/6 GB · Claude + SearxNG .121</text>
-              <text x="639" y="585" text-anchor="middle" fill="#cbd5e1" font-family="Space Grotesk, sans-serif" font-size="11">Telegram · Crons · /mnt/notes</text>
+              <rect class="node-box node-hermes" x="530" y="520" width="218" height="86" rx="6" stroke-width="2" />
+              <text class="node-hermes-title" x="639" y="547" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC hermes · .120</text>
+              <text class="node-hermes-meta" x="639" y="566" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/6 GB · Claude + SearxNG .121</text>
+              <text class="node-hermes-sub" x="639" y="585" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Telegram · Crons · /mnt/notes</text>
             </g>
 
             <!-- External: ROG Zephyrus G14 -->
             <g class="topo-node" data-node="g14" tabindex="0" role="button">
-              <rect class="node-box" x="840" y="254" width="228" height="154" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8" />
-              <text x="954" y="286" text-anchor="middle" fill="#14171c" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700">ROG Zephyrus G14</text>
-              <text x="954" y="308" text-anchor="middle" fill="#1d4ed8" font-family="IBM Plex Mono, monospace" font-size="11">Tailscale · 100.82.58.68</text>
-              <text x="954" y="334" text-anchor="middle" fill="#525b68" font-family="Space Grotesk, sans-serif" font-size="11.5">Ryzen 7 5800HS · 16 GB · 1 TB</text>
-              <text x="954" y="356" text-anchor="middle" fill="#525b68" font-family="Space Grotesk, sans-serif" font-size="11.5">Agentes de código + SSH + Deploys</text>
-              <text x="954" y="384" text-anchor="middle" fill="#1d4ed8" font-family="IBM Plex Mono, monospace" font-size="10">Opera pve, hermes y dokploy</text>
+              <rect class="node-box node-signal" x="840" y="254" width="228" height="154" rx="8" stroke-width="1.8" />
+              <text class="node-title" x="954" y="286" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700">ROG Zephyrus G14</text>
+              <text class="node-meta-signal" x="954" y="308" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11">Tailscale · 100.82.58.68</text>
+              <text class="node-sub" x="954" y="334" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11.5">Ryzen 7 5800HS · 16 GB · 1 TB</text>
+              <text class="node-sub" x="954" y="356" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11.5">Agentes de código + SSH + Deploys</text>
+              <text class="node-meta-signal" x="954" y="384" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10">Opera pve, hermes y dokploy</text>
             </g>
           </svg>
 
@@ -623,7 +651,7 @@
             <h2 class="section-title">Cómo levantar tu propio servidor de agentes con Hermes Agent</h2>
           </div>
           <p class="section-lead">
-            Un agente de IA en un chat web se apaga cuando cerrás la pestaña. En un homelab corre 24/7 en su propio LXC (<span class="mono">CT 120</span> acá), se conecta a Claude, ejecuta scripts, revisa tus finanzas por cron y te responde por Telegram.
+            Un agente de IA en un chat web se apaga cuando cerrás la pestaña. En un homelab corre 24/7 en su propio LXC (<span class="mono">CT 120</span> acá), se conecta al modelo que prefieras (OpenAI, Claude, Gemini, OpenCode, OpenRouter u Ollama local), ejecuta scripts y te responde por Telegram.
           </p>
         </div>
 
@@ -656,6 +684,102 @@
               <button type="button" id="step-next" class="btn btn-primary">Siguiente paso</button>
             </div>
           </div>
+        </div>
+
+        <!-- Providers & Subscriptions Comparison -->
+        <div class="providers-panel">
+          <div class="providers-head">
+            <div>
+              <h3>¿Hace falta usar Claude y pagar API sí o sí? No.</h3>
+              <p>
+                Hermes Agent soporta más de 25 proveedores: podés usar tu suscripción mensual actual por OAuth en algunos casos, empezar gratis con Gemini/Qwen/Ollama, o cargar saldo prepago por API. Además, cada perfil puede usar un proveedor distinto y cambiás de modelo en segundos con <span class="mono">hermes model</span>.
+              </p>
+            </div>
+          </div>
+
+          <div class="inventory-table-wrap providers-table-wrap">
+            <table class="inventory-table providers-table">
+              <thead>
+                <tr>
+                  <th>Proveedor / Suscripción</th>
+                  <th>Acceso en Hermes</th>
+                  <th>¿Sirve suscripción (~ARS 33.000/mes) o pide API?</th>
+                  <th>Cuándo conviene</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="service-cell">
+                      <span class="service-logo"><img src="./assets/logos/openai.svg" alt="" width="17" height="17" loading="lazy"></span>
+                      <a href="https://chatgpt.com/codex" target="_blank" rel="noopener noreferrer"><strong>OpenAI Codex (ChatGPT Plus/Pro)</strong></a>
+                    </div>
+                  </td>
+                  <td><span class="kind-pill kind-lxc">OAuth · suscripción</span></td>
+                  <td><strong>Sí funciona con tu suscripción.</strong> Iniciás sesión con <span class="mono">hermes login --provider openai-codex</span> sin pagar tokens aparte.</td>
+                  <td>Ideal si ya pagás ChatGPT Plus y querés un agente 24/7 sin gastar extra.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="service-cell">
+                      <span class="service-logo"><img src="./assets/logos/opencode.svg" alt="" width="17" height="17" loading="lazy"></span>
+                      <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer"><strong>OpenCode Go / Zen</strong></a>
+                    </div>
+                  </td>
+                  <td><span class="kind-pill kind-vm">Plan Go / Créditos</span></td>
+                  <td><strong>Soportado nativamente</strong> (<span class="mono">opencode-go</span> y <span class="mono">opencode-zen</span>). Pegás tu clave de OpenCode y accedés a varios modelos (Claude, GPT, Gemini y open-weight).</td>
+                  <td>Si ya usás OpenCode y querés centralizar modelos y facturación en un solo lugar.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="service-cell">
+                      <span class="service-logo"><img src="./assets/logos/claude.svg" alt="" width="17" height="17" loading="lazy"></span>
+                      <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer"><strong>Claude (Anthropic)</strong></a>
+                    </div>
+                  </td>
+                  <td><span class="kind-pill kind-node2">Requiere API Key</span></td>
+                  <td><strong>Requiere API Key por consumo.</strong> Anthropic restringe el uso del login OAuth de Claude Pro / Claude Code en apps de terceros (devuelve errores 401/429).</td>
+                  <td>Máxima calidad de razonamiento cargando saldo prepago con tope mensual fijo.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="service-cell">
+                      <span class="service-logo"><img src="./assets/logos/gemini.svg" alt="" width="17" height="17" loading="lazy"></span>
+                      <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer"><strong>Google Gemini / Antigravity</strong></a>
+                    </div>
+                  </td>
+                  <td><span class="kind-pill kind-lxc">API gratis · Ultra OAuth</span></td>
+                  <td><strong>Gemini API tiene capa gratuita</strong> en AI Studio (y OAuth nativo en el plan Google AI Ultra). <strong>Antigravity</strong> es un entorno de código local, no un backend OAuth de Hermes.</td>
+                  <td>Arrancar a costo cero, resúmenes diarios y tareas rápidas por cron.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="service-cell">
+                      <span class="service-logo is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="28" height="28" loading="lazy"></span>
+                      <a href="https://portal.nousresearch.com" target="_blank" rel="noopener noreferrer"><strong>Nous Portal · Qwen · SuperGrok</strong></a>
+                    </div>
+                  </td>
+                  <td><span class="kind-pill kind-lxc">OAuth nativo</span></td>
+                  <td><strong>Sí, login OAuth directo</strong> (<span class="mono">nous</span>, <span class="mono">qwen-oauth</span>, <span class="mono">xai-oauth</span>, <span class="mono">minimax-oauth</span>). Qwen y Nous incluyen cuota inicial sin tarjeta.</td>
+                  <td>Probar Hermes en 2 minutos antes de decidir qué proveedor pagar.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="service-cell">
+                      <span class="service-logo"><img src="./assets/logos/ollama.svg" alt="" width="17" height="17" loading="lazy"></span>
+                      <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer"><strong>OpenRouter · Ollama / LM Studio</strong></a>
+                    </div>
+                  </td>
+                  <td><span class="kind-pill kind-vm">Prepago o Gratis</span></td>
+                  <td><strong>OpenRouter</strong> reúne cientos de modelos (Claude, GPT, DeepSeek, Gemini) con una sola API key; <strong>Ollama / LM Studio</strong> corren 100% gratis en tu propia PC/GPU.</td>
+                  <td>Flexibilidad total para elegir el modelo más barato o privado según cada tarea.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="providers-foot">
+            <strong>Resumen honesto sobre las suscripciones mensuales (~ARS 33.000/mes):</strong> hoy podés loguearte con tu suscripción sin pagar API aparte en <strong>ChatGPT Plus (OpenAI Codex)</strong>, <strong>SuperGrok</strong>, <strong>OpenCode Go</strong> y <strong>Google AI Ultra</strong>. En cambio, las suscripciones de <strong>Claude Code / Claude Pro</strong> y apps de escritorio como <strong>Antigravity</strong> están acotadas a sus clientes oficiales; para usar Claude o Gemini en un agente 24/7 en el servidor conviene API Key (con tope mensual) o pasar por OpenCode / OpenRouter.
+          </p>
         </div>
 
         <!-- Conversational Configuration -->
@@ -905,8 +1029,8 @@
                   <td>ARS 0 (gratis)</td>
                 </tr>
                 <tr>
-                  <td>Saldo inicial Anthropic API para Claude</td>
-                  <td>~ARS 8.500 – 16.500</td>
+                  <td>Modelos IA (Gemini gratis / Qwen / ChatGPT Plus / API)</td>
+                  <td>ARS 0 – 16.500</td>
                 </tr>
                 <tr>
                   <td>GPU opcional (solo si querés LLMs locales)</td>

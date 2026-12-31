@@ -411,25 +411,24 @@ hermes setup`,
   },
   {
     num: '03',
-    shortTitle: 'Conectar tu cuenta de Claude',
-    shortSub: 'API Key vs suscripción Pro/Max',
-    title: 'Conectar Claude como cerebro del agente',
-    meta: 'Anthropic API · ~/.hermes/.env',
-    logos: ['claude'],
-    desc: 'Para un agente 24/7 que ejecuta herramientas y tareas por cron sin cortarse, el camino oficial y estable es una API Key desde la consola de Anthropic (platform.claude.com), pagando solo por tokens consumidos.',
-    codeLabel: 'Configurar proveedor Anthropic en Hermes',
-    code: `# 1. Guardar la clave en ~/.hermes/.env (nunca subir a Git)
-cat << 'EOF' >> ~/.hermes/.env
-ANTHROPIC_API_KEY=sk-ant-api03-TU_CLAVE_AQUI
-EOF
-chmod 600 ~/.hermes/.env
+    shortTitle: 'Conectar el modelo (OAuth o API)',
+    shortSub: 'OpenAI, Claude, Gemini, OpenCode o local',
+    title: 'Elegir el cerebro: suscripción por OAuth, API Key o local',
+    meta: '25+ proveedores · hermes login / model',
+    logos: ['openai', 'claude', 'gemini', 'opencode'],
+    desc: 'No hace falta usar Claude ni pagar API obligatoriamente. Hermes soporta login OAuth con suscripciones (como ChatGPT Plus vía OpenAI Codex, Qwen, Nous Portal o SuperGrok), planes como OpenCode Go/Zen, API keys con capa gratis (Gemini AI Studio), OpenRouter o modelos locales en Ollama.',
+    codeLabel: 'Elegí la opción que tengas hoy en Hermes',
+    code: `# Opción A: Usar tu suscripción de ChatGPT Plus/Pro (OAuth sin pagar API)
+hermes login --provider openai-codex
 
-# 2. Seleccionar Claude como modelo por defecto
-hermes model --provider anthropic --model claude-sonnet-4-6
+# Opción B: Probar gratis sin tarjeta (Nous Portal o Qwen OAuth)
+hermes login --provider nous        # o --provider qwen-oauth
 
-# 3. Verificar conectividad y configuración
-hermes doctor`,
-    note: '¿Y tu suscripción de Claude Pro/Max? Aunque existen flujos con tokens OAuth locales, Anthropic restringe cada vez más que apps de terceros usen la cuota plana de suscripción y suelen devolver errores 401/429. Con API Key cargás un saldo inicial chico (por ejemplo ARS 8.500 a 16.500), ponés un tope mensual en la consola y el agente nunca se frena.'
+# Opción C: API Key (Claude, Gemini con capa gratis, OpenCode o OpenRouter)
+# Guardá la que uses en ~/.hermes/.env (chmod 600) y elegí el modelo:
+hermes model                        # menú interactivo de proveedor y modelo
+hermes doctor                       # verifica que el proveedor responda OK`,
+    note: 'Claude Pro / Claude Code (~ARS 33.000/mes) y Antigravity están limitados a sus clientes oficiales (Anthropic suele bloquear OAuth de terceros con 401/429). Si querés Claude 24/7 en Hermes, usá Anthropic API Key con tope mensual, OpenCode Go/Zen o OpenRouter; si ya pagás ChatGPT Plus, openai-codex entra directo por OAuth.'
   },
   {
     num: '04',
@@ -640,16 +639,16 @@ docker ps --format "table {{.Names}}\t{{.Status}}"`,
   },
   {
     num: '06',
-    shortTitle: 'Levantar Hermes Agent + Claude',
+    shortTitle: 'Levantar Hermes Agent + IA',
     shortSub: 'Tu agente 24/7 en Telegram (~15 min)',
-    title: 'Instalar Hermes Agent y hablarle por Telegram',
+    title: 'Instalar Hermes Agent, elegir proveedor y hablarle por Telegram',
     meta: 'Fase 6 de 7 · ~15 minutos · LXC dedicado',
-    logos: ['hermes', 'claude', 'telegram'],
+    logos: ['hermes', 'openai', 'claude', 'telegram'],
     summary:
-      'Acá armás el corazón de tus agentes de IA: un LXC limpio con Hermes Agent conectado a tu cuenta de Claude y a tu bot privado de Telegram, listo para crear perfiles de finanzas y proyectos conversando.',
+      'Acá armás el corazón de tus agentes de IA: un LXC limpio con Hermes Agent conectado al proveedor que elijas (ChatGPT Plus por OAuth, OpenCode, Gemini gratis, Claude por API u Ollama local) y a tu bot privado de Telegram.',
     actions: [
       'Creá un LXC Ubuntu 24.04 (2 vCPU, 2–4 GB RAM, 20+ GB disco) con usuario dedicado <code>hermes</code> (los comandos exactos están en la <a href="#hermes">Guía Hermes IA</a> arriba).',
-      'Ejecutá el instalador oficial de <a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener noreferrer"><strong>Hermes Agent</strong></a> y cargá tu <code>ANTHROPIC_API_KEY</code> (con tope mensual en <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer">platform.claude.com</a>).',
+      'Ejecutá el instalador oficial de <a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener noreferrer"><strong>Hermes Agent</strong></a> y conectá tu proveedor con <code>hermes login</code> (ej. <code>openai-codex</code> con ChatGPT Plus, o <code>qwen-oauth</code> gratis) o tu API key (<a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer">Gemini</a>, <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer">OpenCode</a>, <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer">Claude</a> u <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">OpenRouter</a>).',
       'Creá un bot en Telegram con <code>@BotFather</code>, vinculalo con <code>hermes gateway setup</code> e instalalo como servicio con <code>hermes gateway install</code>.',
       'Escribile desde Telegram para que cree tus perfiles de <strong>finanzas</strong> y <strong>proyectos</strong> y programe tus crons sin editar archivos.'
     ],
@@ -657,7 +656,8 @@ docker ps --format "table {{.Names}}\t{{.Status}}"`,
     code: `curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash
 source ~/.bashrc
 hermes setup
-hermes model --provider anthropic --model claude-sonnet-4-6
+# Elegí tu modelo (OAuth suscripción, API key o local)
+hermes model
 hermes gateway setup && hermes gateway install`,
     verify:
       'Listo cuando le mandás "hola, chequeá tu estado" por Telegram desde el celular y Hermes te responde en segundos.'
@@ -693,6 +693,72 @@ ls -lh /var/lib/vz/dump/`,
 // ========================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
+  // 0. Theme Toggle (Light / Dark with system preference + persistence)
+  const THEME_STORAGE_KEY = 'homelab-theme';
+  const themeToggleBtn = document.getElementById('theme-toggle');
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  const colorSchemeMedia = window.matchMedia
+    ? window.matchMedia('(prefers-color-scheme: dark)')
+    : null;
+
+  function getStoredTheme() {
+    try {
+      const value = localStorage.getItem(THEME_STORAGE_KEY);
+      return value === 'dark' || value === 'light' ? value : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function applyTheme(theme) {
+    const resolved = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = resolved;
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', resolved === 'dark' ? '#0e1117' : '#f4f5f3');
+    }
+    if (themeToggleBtn) {
+      const isDark = resolved === 'dark';
+      themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+      themeToggleBtn.setAttribute(
+        'aria-label',
+        isDark ? 'Activar modo claro' : 'Activar modo oscuro'
+      );
+      themeToggleBtn.setAttribute(
+        'title',
+        isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+      );
+    }
+  }
+
+  const initialTheme =
+    document.documentElement.dataset.theme ||
+    getStoredTheme() ||
+    (colorSchemeMedia && colorSchemeMedia.matches ? 'dark' : 'light');
+  applyTheme(initialTheme);
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch (_) {}
+      applyTheme(next);
+    });
+  }
+
+  if (colorSchemeMedia) {
+    const onSystemChange = (event) => {
+      if (!getStoredTheme()) {
+        applyTheme(event.matches ? 'dark' : 'light');
+      }
+    };
+    if (typeof colorSchemeMedia.addEventListener === 'function') {
+      colorSchemeMedia.addEventListener('change', onSystemChange);
+    } else if (typeof colorSchemeMedia.addListener === 'function') {
+      colorSchemeMedia.addListener(onSystemChange);
+    }
+  }
+
   // 1. Hardware Inspector + 3D Workbench
   const unitChips = document.querySelectorAll('.unit-chip');
   const inspectorSlot = document.getElementById('ins-slot');
