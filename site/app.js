@@ -1,0 +1,833 @@
+/* ==========================================================================
+   Homelab Interactive Guide — Live Verified PVE + G14 Data & Controllers
+   Relevado directo desde pve (Proxmox VE 9.2.3), dok (Dokploy) y g14 (Omarchy)
+   ========================================================================== */
+
+import { createRackWorkbench } from './rack3d.js';
+
+// ---------- 1. Hardware Real (verificado en vivo en pve y g14) ----------
+const HARDWARE = {
+  'pve-cpu': {
+    slot: 'Servidor · pve',
+    status: 'Online · 192.168.100.100 · +100 días uptime',
+    title: 'Nodo único Proxmox VE (i5-7400 + 32 GB)',
+    summary:
+      'Toda la infraestructura corre hoy en una sola PC de escritorio reciclada con Proxmox VE 9.2.3 (kernel 7.0). Aloja 3 VMs activas y 16 contenedores LXC encendidos las 24 horas.',
+    specs: [
+      { label: 'Procesador', value: 'Intel i5-7400 (4C / 4T)' },
+      { label: 'Motherboard', value: 'ASRock H110M-HDV R3.0' },
+      { label: 'Memoria RAM', value: '32 GB DDR4 (~20 GB en uso)' },
+      { label: 'Sistema', value: 'Proxmox VE 9.2.3' }
+    ],
+    detailsTitle: 'Qué coordina este nodo hoy',
+    details: [
+      'Bridge de red vmbr0 (192.168.100.100/24) + salida IPv6 vía CloudflareWARP para contenedores internos.',
+      '3 VMs activas: truenas (101), arr (100) y dokploy (115), más 1 VM dev (123) apagada desde que llegó la G14.',
+      '16 LXCs activos cubriendo DNS (AdGuard), túnel público (cloudflared), proxy (NPM), Tailscale, media, fotos y agentes IA.',
+      '32 GB es el tope físico de esta mother H110M — suficiente hoy con ~11 GB libres.'
+    ],
+    why:
+      'No hace falta comprar servidores caros de rack para arrancar: una PC de escritorio con 32 GB de RAM y Proxmox corre casi veinte servicios en simultáneo sin despeinarse.'
+  },
+  'pve-gpu': {
+    slot: 'GPU · PCIe',
+    status: 'Passthrough a CT 102 y CT 111',
+    title: 'NVIDIA GeForce RTX 3060 (12 GB VRAM)',
+    summary:
+      'Placa de video dedicada instalada en el servidor pve y compartida por device passthrough (/dev/nvidia*) con los contenedores Linux de IA local y multimedia.',
+    specs: [
+      { label: 'Modelo', value: 'GeForce RTX 3060 (GA106)' },
+      { label: 'VRAM total', value: '12 GB GDDR6 (~8.4 GB en uso)' },
+      { label: 'Carga actual', value: 'llama-server (llama.cpp)' },
+      { label: 'Consumo reposo', value: '~11 W · 61 °C' }
+    ],
+    detailsTitle: 'Quién usa la GPU en el homelab',
+    details: [
+      'CT 111 (Ollama): corre modelos LLM locales sin internet ni costo por token.',
+      'CT 102 (Jellyfin): transcodificación por hardware NVENC para streaming fluido + servidor llama.cpp.',
+      'Al usar device passthrough hacia LXCs (en lugar de bloquearla en una sola VM), varios contenedores pueden aprovechar la misma placa.'
+    ],
+    why:
+      'Para correr agentes conectados a Claude no necesitás GPU; la RTX 3060 está pensada para sumar modelos locales privados y acelerar video en Jellyfin.'
+  },
+  'pve-ssd240': {
+    slot: 'Disco 1 · ZFS',
+    status: 'rpool · 32% usado (71 / 220 GB)',
+    title: 'Kingston SA400 240 GB (Sistema + ZFS)',
+    summary:
+      'SSD SATA formateado como pool ZFS (rpool). Contiene Proxmox VE, las VMs livianas de sistema y todos los contenedores LXC de red y monitoreo.',
+    specs: [
+      { label: 'Modelo', value: 'KINGSTON SA400S37240G' },
+      { label: 'Sistema archivos', value: 'ZFS (rpool · ONLINE)' },
+      { label: 'Uso real', value: '71.2 GB / 220 GB (32%)' },
+      { label: 'Rol', value: 'Proxmox + LXCs base' }
+    ],
+    detailsTitle: 'Qué vive en este SSD',
+    details: [
+      'Proxmox VE 9.2 y las imágenes base de los contenedores.',
+      'VM arr (30 GB) y disco de sistema de VM truenas (16 GB).',
+      'LXCs críticos de red: AdGuard, NPM, Tailscale, cloudflared, Uptime Kuma, Glance, Speedtest, Docmost, SearxNG y Jellyfin.'
+    ],
+    why:
+      'Usar ZFS en el disco principal permite sacar snapshots instantáneos antes de actualizar cualquier contenedor y restaurar en segundos si algo falla.'
+  },
+  'pve-ssd480': {
+    slot: 'Disco 2 · ext4',
+    status: 'ssd480 · 76% usado (349 / 460 GB)',
+    title: 'Kingston SA400 480 GB (Apps e IA)',
+    summary:
+      'Segundo SSD SATA dedicado a los volúmenes grandes que escriben seguido: contenedores Docker de Dokploy, el espacio de trabajo de Hermes Agent y modelos de Ollama.',
+    specs: [
+      { label: 'Modelo', value: 'KINGSTON SA400S37480G' },
+      { label: 'Sistema archivos', value: 'ext4 (/mnt/ssd480)' },
+      { label: 'Uso real', value: '349 GB / 460 GB (76%)' },
+      { label: 'Rol', value: 'Dokploy, Hermes, Ollama' }
+    ],
+    detailsTitle: 'Volúmenes asignados hoy',
+    details: [
+      'CT 120 Hermes Agent (100 GB): repositorios, scripts, memoria y perfiles aislados.',
+      'VM 115 Dokploy (100 GB): contenedores Docker de producción y bases PostgreSQL/Redis.',
+      'CT 111 Ollama (80 GB), CT 108 Immich (20 GB), CT 106 Crafty (16 GB), CT 112 pgmirror (10 GB) y cache de transcode.'
+    ],
+    why:
+      'Separar las escrituras pesadas de Docker y agentes en otro SSD evita desgastar o llenar el disco donde bootea Proxmox.'
+  },
+  'pve-hdd': {
+    slot: 'Discos 3 y 4 · Mirror',
+    status: 'Passthrough a VM 101 TrueNAS',
+    title: '2× 1 TB HDD en Mirror ZFS (TrueNAS)',
+    summary:
+      'Dos discos mecánicos de 1 TB (Seagate ST1000VM002 + Toshiba DT01ACA100) pasados por ID directo a la VM TrueNAS en espejo (RAID-1 ZFS): si muere uno, los datos siguen intactos.',
+    specs: [
+      { label: 'Discos', value: 'Seagate 1 TB + Toshiba 1 TB' },
+      { label: 'Redundancia', value: 'ZFS Mirror (tolera 1 fallo)' },
+      { label: 'Protocolo', value: 'NFS en red interna (.101)' },
+      { label: 'Backup externo', value: 'Cloud Sync → Cloudflare R2' }
+    ],
+    detailsTitle: 'Carpetas exportadas por NFS',
+    details: [
+      '/mnt/pool-media → montada en Jellyfin (.102) y el stack *arr (.110).',
+      '/mnt/immich-nfs → fotos y videos de Immich (.108), sincronizadas también a Cloudflare R2.',
+      '/mnt/pool-notes → vault de notas montado directo dentro de Hermes (.120).',
+      '/mnt/ollama → almacén compartido de modelos grandes.'
+    ],
+    why:
+      'Centralizar los datos en TrueNAS separa el almacenamiento del cómputo: podés recrear un contenedor LXC de cero y volver a montar sus archivos en segundos.'
+  },
+  g14: {
+    slot: 'Estación Dev · g14',
+    status: 'Online · Tailscale 100.82.58.68',
+    title: 'ASUS ROG Zephyrus G14 (Programación)',
+    summary:
+      'Tu máquina diaria de desarrollo corriendo Omarchy Linux. Acá programás, corrés agentes de código (T3 Code, Claude Code) y operás el servidor por SSH sobre Tailscale desde cualquier lugar.',
+    specs: [
+      { label: 'Procesador', value: 'Ryzen 7 5800HS (8C / 16T)' },
+      { label: 'Memoria RAM', value: '16 GB (+ 7.5 GB zram)' },
+      { label: 'Almacenamiento', value: 'NVMe 1 TB' },
+      { label: 'Sistema', value: 'Omarchy Linux' }
+    ],
+    detailsTitle: 'Cómo trabaja junto al servidor pve',
+    details: [
+      'Conectada a la red privada Tailscale (100.82.58.68) con acceso directo a Hermes (100.101.52.8), Dokploy y AdGuard.',
+      'Reemplazó a la VM 123 (dev) de 12 GB en Proxmox, liberando esa RAM para el servidor.',
+      'El código se edita y prueba en la G14; los agentes 24/7, bases de datos y apps web viven en pve.'
+    ],
+    why:
+      'Dividir roles es clave: la notebook te da potencia interactiva y movilidad para programar; el servidor en casa queda encendido 24/7 ejecutando crons, servicios y bots.'
+  },
+  router: {
+    slot: 'Red · Gateway',
+    status: 'LAN 192.168.100.0/24',
+    title: 'Router de casa (192.168.100.1)',
+    summary:
+      'Puerta de enlace actual de la red local conectada a la fibra óptica. No tiene puertos entrantes abiertos: toda la publicación segura se resuelve por túneles salientes desde Proxmox.',
+    specs: [
+      { label: 'Gateway LAN', value: '192.168.100.1' },
+      { label: 'Subred', value: '192.168.100.0/24' },
+      { label: 'DNS activo', value: 'AdGuard Home (.116)' },
+      { label: 'Puertos abiertos', value: 'Ninguno (0 port-forward)' }
+    ],
+    detailsTitle: 'Cómo delega inteligencia al homelab',
+    details: [
+      'El servidor pve entra por cable Ethernet fijo (192.168.100.100) y centraliza DNS en AdGuard (.116).',
+      'Cloudflare Tunnel (.109) publica sitios *.aaronmoya.com.ar sin tocar el firewall del router.',
+      'Tailscale (.104) permite entrar a toda la LAN desde la G14 o el celular aunque estés en 4G o en la oficina.'
+    ],
+    why:
+      'Incluso con el router estándar del proveedor podés montar un homelab completo y seguro: Cloudflare Tunnel y Tailscale eliminan la necesidad de abrir puertos o pedir IP fija.'
+  }
+};
+
+// ---------- 2. Escenarios reales de operación (1 nodo + G14) ----------
+const SCENARIOS = {
+  normal: {
+    text: 'Operación normal hoy: un solo servidor pve (103 días sin reinicios) sostiene los 19 servicios en ~20 GB de los 31 GB de RAM, con la RTX 3060 en reposo (~11 W) manteniendo llama-server cargado en 8.4 GB de VRAM.',
+    ramPct: 64,
+    vramPct: 69,
+    readout: 'RAM 20 / 31 GiB (64%) · VRAM 8.4 / 12 GB'
+  },
+  dev: {
+    text: 'Programando desde la G14: editás código localmente en Omarchy con tus agentes de desarrollo y te conectás por Tailscale (100.82.58.68 → 100.101.52.8) para revisar logs en Hermes, consultar pve o desplegar contenedores en Dokploy (.115).',
+    ramPct: 66,
+    vramPct: 69,
+    readout: 'G14 ↔ Tailscale ↔ pve · Latencia directa en LAN'
+  },
+  ai: {
+    text: 'Inferencia IA en vivo: los agentes en Hermes (.120) combinan Claude vía API para razonamiento complejo con modelos locales en Ollama (.111) y llama-server (.102) sobre la RTX 3060 12 GB sin pagar tokens extra.',
+    ramPct: 76,
+    vramPct: 86,
+    readout: 'RTX 3060 activa · Claude API + LLM local'
+  },
+  reboot: {
+    text: 'Punto honesto de tener 1 solo nodo: si reiniciás pve por mantenimiento o se corta la luz, se pausan todos los servicios locales (incluido AdGuard y el túnel). Por eso el paso evolutivo natural a futuro es sumar una UPS y un segundo mini nodo solo para red.',
+    ramPct: 0,
+    vramPct: 0,
+    readout: 'pve reiniciando · 0 / 19 servicios activos (1 nodo)'
+  }
+};
+
+// ---------- 3. Comparador VM vs LXC vs Docker ----------
+const STACKS = {
+  vm: {
+    title: 'Máquina Virtual (KVM)',
+    copy: 'Emula una computadora entera con su propio kernel y discos virtuales. Da el máximo aislamiento y permite pasar discos SATA físicos directo sin intermediarios.',
+    overhead: '10–15% CPU/RAM',
+    boot: '20–45 segundos',
+    layers: [
+      { cls: 'is-app', name: 'Sistema operativo completo + apps', meta: 'TrueNAS / Debian' },
+      { cls: 'is-isolation', name: 'Kernel propio + hardware emulado (KVM)', meta: 'Aislamiento total' },
+      { cls: 'is-hypervisor', name: 'Proxmox VE 9.2 (Hipervisor)', meta: 'Debian + QEMU' },
+      { cls: 'is-hw', name: 'Hardware físico pve (i5-7400 · 32 GB)', meta: 'Bare-metal' }
+    ],
+    example:
+      'Hoy corren 3 VMs en pve: truenas (101, 2c/4 GB con los 2×1 TB passthrough), dokploy (115, 4c/6 GB para Docker Swarm) y arr (100, 2c/4 GB). Hay una 4ta VM dev (123) apagada desde que llegó la G14.'
+  },
+  lxc: {
+    title: 'Contenedor Linux (LXC)',
+    copy: 'Comparte el kernel Linux de Proxmox pero funciona como un servidor propio con IP fija, sistema de archivos, systemd y límites de RAM. Permite además compartir la GPU RTX 3060 entre varios contenedores.',
+    overhead: '2–5% CPU/RAM',
+    boot: '2–4 segundos',
+    layers: [
+      { cls: 'is-app', name: 'Servicio o agente con IP fija (.120)', meta: 'Debian / Ubuntu rootfs' },
+      { cls: 'is-isolation', name: 'Namespaces + cgroups (+ /dev/nvidia*)', meta: 'Sin emulación' },
+      { cls: 'is-hypervisor', name: 'Proxmox VE 9.2 (Kernel 7.0)', meta: 'Kernel compartido' },
+      { cls: 'is-hw', name: 'Hardware físico pve (i5-7400 + RTX 3060)', meta: 'Bare-metal' }
+    ],
+    example:
+      'Es la base de casi todo el homelab: 16 LXCs activos hoy (Hermes .120, AdGuard .116, NPM .103, Tailscale .104, cloudflared .109, Jellyfin .102, Immich .108, Ollama .111, SearxNG .121 y más).'
+  },
+  docker: {
+    title: 'Contenedor Docker (en Dokploy)',
+    copy: 'Empaqueta cada app web y sus dependencias en una imagen reproducible con deploy automático desde GitHub. Corre adentro de la VM Dokploy para no ensuciar el host Proxmox.',
+    overhead: '< 2% sobre la VM',
+    boot: '< 1 segundo',
+    layers: [
+      { cls: 'is-app', name: 'Apps web + Postgres + Redis + RustDesk', meta: 'Imágenes inmutables' },
+      { cls: 'is-isolation', name: 'Docker Swarm + Traefik v3.6 (Dokploy)', meta: 'Deploy vía Git push' },
+      { cls: 'is-hypervisor', name: 'VM 115 dokploy (4 vCPU · 6 GB RAM)', meta: '192.168.100.115' },
+      { cls: 'is-hw', name: 'Hardware físico pve (SSD 480 GB)', meta: 'Bare-metal' }
+    ],
+    example:
+      'En dok (.115) corren hoy smartservices, finanzas, planner, cámaras, jaeger, rustdesk (hbbs/hbbr) y esta misma web (homelab-site).'
+  }
+};
+
+// ---------- 4. Topología interactiva real ----------
+const TOPO_NODES = {
+  internet: {
+    title: 'Internet + Cloudflare Edge',
+    ip: 'WAN pública',
+    desc: 'Borde público de Cloudflare: gestiona HTTPS, oculta la IP de casa y recibe el tráfico de los subdominios *.aaronmoya.com.ar.'
+  },
+  router: {
+    title: 'Router de casa (Gateway LAN)',
+    ip: '192.168.100.1',
+    desc: 'Enruta la red local 192.168.100.0/24 sin abrir puertos hacia internet. Todo el DNS local se resuelve contra AdGuard (.116).'
+  },
+  g14: {
+    title: 'ROG Zephyrus G14 (Estación de programación)',
+    ip: 'Tailscale 100.82.58.68',
+    desc: 'Notebook Linux (Omarchy, Ryzen 7 5800HS, 16 GB RAM). Se conecta por Tailscale directo a Hermes (.120), Dokploy (.115) y pve (.100) para programar y desplegar.'
+  },
+  adguard: {
+    title: 'LXC 116 · AdGuard Home (DNS)',
+    ip: '192.168.100.116',
+    desc: '2 vCPU / 1 GB RAM. Bloquea publicidad y trackers en toda la LAN y resuelve *.aaronmoya.com.ar directo hacia NPM (.103).'
+  },
+  cloudflared: {
+    title: 'LXC 109 · cloudflared (Túnel saliente)',
+    ip: '192.168.100.109',
+    desc: '1 vCPU / 256 MB RAM. Mantiene el túnel HTTPS cifrado hacia Cloudflare sin abrir ningún puerto en el router.'
+  },
+  npm: {
+    title: 'LXC 103 · Nginx Proxy Manager',
+    ip: '192.168.100.103',
+    desc: '2 vCPU / 1 GB RAM. Reverse proxy central con más de 25 subdominios internos y públicos (pve, dokploy, hermes, immich, finanzas, jelly, etc.).'
+  },
+  tailscale: {
+    title: 'LXC 104 · Tailscale (Subnet Router + Exit Node)',
+    ip: '192.168.100.104',
+    desc: '1 vCPU / 256 MB RAM. Puerta privada WireGuard (100.82.12.96) que expone la red 192.168.100.0/24 a la G14 y el celular estés donde estés.'
+  },
+  truenas: {
+    title: 'VM 101 · TrueNAS Community Edition',
+    ip: '192.168.100.101',
+    desc: '2 vCPU / 4 GB RAM. Controla el mirror ZFS de 2×1 TB (Seagate + Toshiba) y exporta carpetas por NFS a Jellyfin, Immich, Ollama, arr y Hermes.'
+  },
+  dokploy: {
+    title: 'VM 115 · Dokploy (Docker Swarm + Traefik)',
+    ip: '192.168.100.115',
+    desc: '4 vCPU / 6 GB RAM (100 GB en ssd480). Aloja smartservices, finanzas, planner, cámaras, jaeger, rustdesk y esta landing.'
+  },
+  arr: {
+    title: 'VM 100 · Stack *arr',
+    ip: '192.168.100.110',
+    desc: '2 vCPU / 4 GB RAM. Automatización multimedia (Sonarr, Radarr, Prowlarr, Bazarr, Jellyseerr, qBittorrent) guardando sobre el NFS de TrueNAS.'
+  },
+  hermes: {
+    title: 'LXC 120 · Hermes Agent + SearxNG',
+    ip: '192.168.100.120 · .121',
+    desc: '2 vCPU / 6 GB RAM / 100 GB disco + /mnt/notes. Corre los agentes IA 24/7 con Claude, Telegram, crons y búsqueda web privada vía SearxNG (.121).'
+  },
+  gpuapps: {
+    title: 'LXCs con GPU RTX 3060 + Media + Ops',
+    ip: '.102 · .108 · .111 · .107 · .113',
+    desc: 'Jellyfin (.102) y Ollama (.111) comparten la RTX 3060 12 GB por passthrough; Immich (.108) gestiona fotos; Uptime Kuma (.107), Glance (.113) y Speedtest (.114) monitorean todo.'
+  }
+};
+
+const FLOWS = {
+  all: {
+    caption: 'Arquitectura real en vivo hoy: un servidor Proxmox (pve · 192.168.100.100) con los 19 servicios + tu estación ROG Zephyrus G14 conectada por Tailscale.',
+    nodes: null,
+    links: null
+  },
+  public: {
+    caption: 'Tráfico público sin puertos abiertos: entra por Cloudflare, baja por el túnel saliente a cloudflared (.109), pasa por Nginx Proxy Manager (.103) y llega a Dokploy (.115) o al servicio publicado.',
+    nodes: ['internet', 'router', 'cloudflared', 'npm', 'dokploy'],
+    links: ['l-inet-rt', 'l-cf-inet', 'l-cf-npm', 'l-npm-dok']
+  },
+  dev: {
+    caption: 'Flujo diario de programación: desde la ROG Zephyrus G14 (Omarchy) abrís túnel WireGuard vía Tailscale (.104 / directo) hacia Hermes (.120), Dokploy (.115) o la consola de Proxmox sin exponer nada a internet.',
+    nodes: ['g14', 'tailscale', 'hermes', 'dokploy'],
+    links: ['l-g14-ts', 'l-ts-hermes', 'l-ts-dok']
+  },
+  dns: {
+    caption: 'DNS local con AdGuard: cualquier dispositivo de la casa consulta a AdGuard (.116) para bloquear trackers y resolver *.aaronmoya.com.ar directo hacia NPM (.103) sin dar la vuelta por internet.',
+    nodes: ['router', 'adguard', 'npm'],
+    links: ['l-rt-adg', 'l-adg-npm']
+  },
+  nfs: {
+    caption: 'Storage compartido NFS: TrueNAS (.101) administra el mirror 2×1 TB y sirve carpetas por red interna a arr (.110), Jellyfin/Immich/Ollama y las notas montadas en Hermes (.120).',
+    nodes: ['truenas', 'arr', 'gpuapps', 'hermes'],
+    links: ['l-nfs-arr', 'l-nfs-gpu', 'l-nfs-hermes']
+  }
+};
+
+// ---------- 5. Inventario REAL relevado en vivo desde pve ----------
+const SERVICES = [
+  { id: '100', name: 'arr', kind: 'VM', state: 'running', ip: '192.168.100.110', spec: '2c / 4 GB · 30 GB ZFS', role: 'Sonarr, Radarr, Prowlarr, Bazarr, Jellyseerr y qBittorrent.' },
+  { id: '101', name: 'truenas', kind: 'VM', state: 'running', ip: '192.168.100.101', spec: '2c / 4 GB · 2×1 TB HDD', role: 'TrueNAS CE: storage NFS en mirror ZFS + Cloud Sync a Cloudflare R2.' },
+  { id: '115', name: 'dokploy', kind: 'VM', state: 'running', ip: '192.168.100.115', spec: '4c / 6 GB · 100 GB SSD', role: 'Docker Swarm + Traefik: smartservices, finanzas, planner, cámaras, jaeger, rustdesk, homelab-site.' },
+  { id: '123', name: 'dev', kind: 'VM', state: 'stopped', ip: '— (apagada)', spec: '4c / 12 GB · 80 GB SSD', role: 'VM dev temporal usada antes de sumar la ROG Zephyrus G14; guardada como respaldo.' },
+  { id: '102', name: 'jellyfin', kind: 'LXC', state: 'running', ip: '192.168.100.102', spec: '2c / 2 GB + RTX 3060', role: 'Media server con transcodificación por hardware + servidor llama.cpp.' },
+  { id: '103', name: 'nginxproxymanager', kind: 'LXC', state: 'running', ip: '192.168.100.103', spec: '2c / 1 GB · 8 GB ZFS', role: 'Reverse proxy central con 25+ subdominios *.aaronmoya.com.ar y SSL Let\'s Encrypt.' },
+  { id: '104', name: 'tailscale', kind: 'LXC', state: 'running', ip: '192.168.100.104', spec: '1c / 256 MB · 2 GB ZFS', role: 'Subnet router y exit node WireGuard para entrar a la LAN desde la G14 o el celu.' },
+  { id: '105', name: 'docmost', kind: 'LXC', state: 'running', ip: '192.168.100.105', spec: '2c / 1 GB · 8 GB ZFS', role: 'Wiki interna y documentación técnica (docs.aaronmoya.com.ar).' },
+  { id: '106', name: 'crafty-controller', kind: 'LXC', state: 'running', ip: '192.168.100.106', spec: '2c / 2 GB · 16 GB SSD', role: 'Panel web para levantar y administrar servidores de Minecraft.' },
+  { id: '107', name: 'uptimekuma', kind: 'LXC', state: 'running', ip: '192.168.100.107', spec: '1c / 512 MB · 4 GB ZFS', role: 'Monitoreo 24/7 de servicios y alertas automáticas (kuma.aaronmoya.com.ar).' },
+  { id: '108', name: 'immich', kind: 'LXC', state: 'running', ip: '192.168.100.108', spec: '2c / 2.5 GB · NFS', role: 'Backup self-hosted de fotos y videos con almacenamiento en TrueNAS + R2.' },
+  { id: '109', name: 'cloudflared', kind: 'LXC', state: 'running', ip: '192.168.100.109', spec: '1c / 256 MB · 2 GB ZFS', role: 'Túnel cifrado saliente hacia Cloudflare para exponer webs sin abrir puertos.' },
+  { id: '111', name: 'ollama', kind: 'LXC', state: 'running', ip: '192.168.100.111', spec: '4c / 8 GB + RTX 3060', role: 'Inferencia local de modelos LLM con 80 GB en ssd480 y modelos en NFS.' },
+  { id: '112', name: 'pgmirror', kind: 'LXC', state: 'running', ip: '192.168.100.112', spec: '1c / 384 MB · IPv6 WARP', role: 'Réplica local automática de bases de datos PostgreSQL alojadas en la nube.' },
+  { id: '113', name: 'glance', kind: 'LXC', state: 'running', ip: '192.168.100.113', spec: '1c / 256 MB · 2 GB ZFS', role: 'Dashboard unificado del homelab (dash.aaronmoya.com.ar).' },
+  { id: '114', name: 'speedtest-tracker', kind: 'LXC', state: 'running', ip: '192.168.100.114', spec: '1c / 512 MB · 4 GB ZFS', role: 'Mide velocidad real y latencia de la conexión a internet periódicamente.' },
+  { id: '116', name: 'adguard', kind: 'LXC', state: 'running', ip: '192.168.100.116', spec: '2c / 1 GB · 8 GB ZFS', role: 'DNS principal de la red: bloquea ads/trackers y resuelve dominios locales.' },
+  { id: '120', name: 'hermes', kind: 'LXC', state: 'running', ip: '192.168.100.120', spec: '2c / 6 GB · 100 GB SSD', role: 'Hermes Agent 24/7 con perfiles aislados, Claude, Telegram, crons y /mnt/notes.' },
+  { id: '121', name: 'searxng', kind: 'LXC', state: 'running', ip: '192.168.100.121', spec: '1c / 512 MB · 8 GB ZFS', role: 'Metabuscador privado que consultan los agentes IA sin rastreo ni límites.' },
+  { id: '122', name: 'blog', kind: 'LXC', state: 'running', ip: '192.168.100.122', spec: '1c / 512 MB · 8 GB ZFS', role: 'Entorno local del blog técnico (blog.aaronmoya.com.ar).' }
+];
+
+// ---------- 6. Guía interactiva Hermes Agent (5 pasos) ----------
+const HERMES_STEPS = [
+  {
+    num: '01',
+    shortTitle: 'Crear el LXC en Proxmox',
+    shortSub: '2 vCPU, 2–6 GB RAM, Ubuntu/Debian',
+    title: 'Crear un contenedor LXC dedicado para Hermes',
+    meta: 'Host Proxmox · ~2 minutos',
+    desc: 'Para correr agentes conectados a Claude no necesitás GPU ni un servidor gigante. Podés arrancar con 2 vCPU y 2 GB de RAM (en este homelab CT 120 tiene 2 vCPU, 6 GB RAM y 100 GB de disco para alojar varios repos y scripts).',
+    codeLabel: 'Consola de Proxmox (pve)',
+    code: `# 1. Descargar plantilla Ubuntu 24.04 en Proxmox (si no la tenés)
+pveam update
+pveam download local ubuntu-24.04-standard_24.04-2_amd64.tar.zst
+
+# 2. Crear el contenedor LXC 120 con IP fija en tu LAN
+pct create 120 local:vztmpl/ubuntu-24.04-standard_24.04-2_amd64.tar.zst \\
+  --hostname hermes --cores 2 --memory 2048 --swap 512 \\
+  --rootfs local-zfs:20 \\
+  --net0 name=eth0,bridge=vmbr0,ip=192.168.100.120/24,gw=192.168.100.1 \\
+  --unprivileged 1 --features nesting=1 --onboot 1
+
+# 3. Arrancarlo y entrar a su terminal
+pct start 120 && pct enter 120`,
+    note: 'Si todavía no tenés Proxmox, podés saltear este paso y correr los pasos 2 a 5 directo en una Mini PC con Ubuntu Server, una notebook vieja o un VPS económico.'
+  },
+  {
+    num: '02',
+    shortTitle: 'Instalar Hermes Agent',
+    shortSub: 'Instalador oficial + wizard inicial',
+    title: 'Instalar Hermes Agent dentro del contenedor',
+    meta: 'LXC 120 · Usuario dedicado (no root)',
+    desc: 'Creamos un usuario normal para el agente (buena práctica de seguridad) y ejecutamos el instalador oficial de Nous Research, que prepara Python, uv y el comando hermes automáticamente.',
+    codeLabel: 'Dentro del LXC hermes',
+    code: `# Crear usuario dedicado y herramientas básicas
+apt update && apt install -y curl git sudo sqlite3
+adduser --disabled-password --gecos "" hermes
+usermod -aG sudo hermes
+su - hermes
+
+# Instalar Hermes Agent
+curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash
+source ~/.bashrc
+
+# Verificar instalación y correr el asistente inicial
+hermes --version
+hermes setup`,
+    note: 'Toda la configuración y skills de Hermes viven en archivos de texto plano dentro de ~/.hermes/. Eso hace que respaldarlos en un repo privado de GitHub sea trivial.'
+  },
+  {
+    num: '03',
+    shortTitle: 'Conectar tu cuenta de Claude',
+    shortSub: 'API Key vs suscripción Pro/Max',
+    title: 'Conectar Claude como cerebro del agente',
+    meta: 'Anthropic API · ~/.hermes/.env',
+    desc: 'Para un agente 24/7 que ejecuta herramientas y tareas por cron sin cortarse, el camino oficial y estable es una API Key desde la consola de Anthropic (platform.claude.com), pagando solo por tokens consumidos.',
+    codeLabel: 'Configurar proveedor Anthropic en Hermes',
+    code: `# 1. Guardar la clave en ~/.hermes/.env (nunca subir a Git)
+cat << 'EOF' >> ~/.hermes/.env
+ANTHROPIC_API_KEY=sk-ant-api03-TU_CLAVE_AQUI
+EOF
+chmod 600 ~/.hermes/.env
+
+# 2. Seleccionar Claude como modelo por defecto
+hermes model --provider anthropic --model claude-sonnet-4-6
+
+# 3. Verificar conectividad y configuración
+hermes doctor`,
+    note: '¿Y tu suscripción de Claude Pro/Max? Aunque existen flujos con tokens OAuth locales, Anthropic restringe cada vez más que apps de terceros usen la cuota plana de suscripción y suelen devolver errores 401/429. Con API Key cargás USD 5–10, ponés un tope mensual en la consola y el agente nunca se frena.'
+  },
+  {
+    num: '04',
+    shortTitle: 'Perfiles: Finanzas y Proyectos',
+    shortSub: 'Varios agentes aislados en 1 LXC',
+    title: 'Crear agentes separados con Perfiles aislados',
+    meta: '~/.hermes/profiles/<nombre>/',
+    desc: 'No necesitás un servidor nuevo por cada agente. Hermes soporta perfiles aislados: cada uno tiene su propio SOUL.md (reglas e identidad), memoria, skills y carpetas sin mezclar tus finanzas con el código de tus proyectos.',
+    codeLabel: 'Crear perfiles finanzas y proyectos',
+    code: `# Perfil 1: Finanzas personales
+hermes -p finanzas setup
+mkdir -p ~/finanzas && chmod 700 ~/finanzas
+
+# Definir reglas en ~/.hermes/profiles/finanzas/SOUL.md
+cat << 'EOF' > ~/.hermes/profiles/finanzas/SOUL.md
+Sos mi asistente de finanzas personales.
+- Registrá cada gasto en ~/finanzas/gastos.db (SQLite) con fecha, monto, categoría y medio.
+- Antes de cerrar el mes, compará contra el presupuesto y avisá desvíos > 15%.
+- Nunca inventes saldos ni guardes datos de tarjetas.
+EOF
+
+# Perfil 2: Proyectos y desarrollo
+hermes -p proyectos setup
+mkdir -p ~/projects`,
+    note: 'Guardar los datos en archivos Markdown, JSON o SQLite hace que tanto vos como el agente puedan auditar y versionar todo sin cajas negras.'
+  },
+  {
+    num: '05',
+    shortTitle: 'Telegram + Cron + Tailscale',
+    shortSub: 'Operación 24/7 desde el celular',
+    title: 'Hablarle por Telegram y programar rutinas automáticas',
+    meta: 'Servicio systemd + Cron nativo',
+    desc: 'El paso que convierte un chat en un asistente 24/7: vinculás un bot de Telegram (creado en @BotFather), instalás el gateway como servicio del sistema y programás crons que te escriben solo cuando hay novedades.',
+    codeLabel: 'Gateway 24/7 y cron de finanzas',
+    code: `# 1. Vincular tu bot de Telegram (pide token de @BotFather y tu user ID)
+hermes gateway setup
+
+# 2. Instalar el gateway como servicio persistente (sobrevive a reinicios)
+hermes gateway install
+
+# 3. Programar chequeo diario de gastos a las 08:00
+hermes -p finanzas cron add "resumen-gastos" \\
+  --schedule "0 8 * * *" \\
+  --prompt "Revisá nuevos movimientos en ~/finanzas. Si hay gastos sin etiquetar, enviame un resumen corto por Telegram para categorizarlos."
+
+# 4. Listar crons activos
+hermes -p finanzas cron list`,
+    note: 'Con Tailscale instalado en tu homelab y en tu notebook (como la G14 acá), entrás por SSH al contenedor desde la oficina o desde 4G sin abrir un solo puerto en tu router.'
+  }
+];
+
+// ---------- 7. Ejemplos de Perfiles Hermes ----------
+const PROFILES = {
+  finanzas: {
+    tree: `~/.hermes/profiles/finanzas/
+├── config.yaml      # modelo: claude-sonnet-4-6
+├── SOUL.md          # reglas de categorización y alertas
+├── skills/
+│   └── gastos-sync/ # script Python para leer movimientos
+└── memory/          # presupuestos y categorías recurrentes`,
+    config: `model:
+  provider: anthropic
+  default: claude-sonnet-4-6
+cron:
+  - name: sync-movimientos-diario
+    schedule: "0 8 * * *"
+    delivery: telegram`,
+    userMsg: 'Cargá $18.400 en supermercado con débito y decime cuánto me queda del presupuesto de comida este mes.',
+    botMsg:
+      'Anotado en <code>~/finanzas/gastos.db</code> (categoría: Comida · débito). Llevás $142.900 gastados sobre un tope de $220.000 — te quedan $77.100 para los próximos 11 días.'
+  },
+  proyectos: {
+    tree: `~/.hermes/profiles/proyectos/
+├── config.yaml      # modelo: claude-sonnet-4-6
+├── SOUL.md          # convenciones git, tests, no pushear sin ok
+├── skills/
+│   └── deploy-check/# verifica sitio en vivo tras deploy
+└── memory/          # mapa de repos en ~/projects`,
+    config: `model:
+  provider: anthropic
+  default: claude-sonnet-4-6
+cron:
+  - name: backup-config-github
+    schedule: "0 10 * * *"
+    delivery: telegram`,
+    userMsg: '@proyectos revisá si los tests de ~/projects/mi-api pasan en main y preparame un resumen de los PRs abiertos.',
+    botMsg:
+      'Corrí <code>pytest</code> en <code>~/projects/mi-api</code>: 42/42 OK (1.8 s). Tenés 1 PR abierto (#14 refactor auth) pendiente de review. No hice push ni merge; avisame si querés que revise el diff.'
+  }
+};
+
+// ========================================================================
+// DOM Wiring
+// ========================================================================
+
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. Hardware Inspector + 3D Workbench
+  const unitChips = document.querySelectorAll('.unit-chip');
+  const inspectorSlot = document.getElementById('ins-slot');
+  const inspectorStatus = document.getElementById('ins-status');
+  const inspectorTitle = document.getElementById('ins-title');
+  const inspectorSummary = document.getElementById('ins-summary');
+  const inspectorSpecs = document.getElementById('ins-specs');
+  const inspectorListTitle = document.getElementById('ins-list-title');
+  const inspectorList = document.getElementById('ins-list');
+  const inspectorWhy = document.getElementById('ins-why');
+
+  function renderInspector(id) {
+    const item = HARDWARE[id];
+    if (!item) return;
+
+    inspectorSlot.textContent = item.slot;
+    inspectorStatus.textContent = item.status;
+    inspectorTitle.textContent = item.title;
+    inspectorSummary.textContent = item.summary;
+
+    inspectorSpecs.innerHTML = item.specs
+      .map(
+        (s) =>
+          `<div class="spec-cell"><span class="spec-label">${s.label}</span><span class="spec-value">${s.value}</span></div>`
+      )
+      .join('');
+
+    inspectorListTitle.textContent = item.detailsTitle;
+    inspectorList.innerHTML = item.details.map((d) => `<li>${d}</li>`).join('');
+    inspectorWhy.innerHTML = `<strong>Por qué está armado así:</strong> ${item.why}`;
+
+    unitChips.forEach((chip) => {
+      chip.classList.toggle('is-selected', chip.dataset.unit === id);
+    });
+  }
+
+  const rack3d = createRackWorkbench({
+    canvas: document.getElementById('rack-canvas'),
+    fallback: document.getElementById('rack-fallback'),
+    badge: document.getElementById('stage-badge'),
+    onSelect: (id) => renderInspector(id)
+  });
+
+  renderInspector('pve-cpu');
+
+  unitChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const id = chip.dataset.unit;
+      renderInspector(id);
+      if (rack3d) rack3d.selectUnit(id, false);
+    });
+  });
+
+  const camBtns = document.querySelectorAll('[data-cam]');
+  camBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      camBtns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      if (rack3d) rack3d.setCameraPreset(btn.dataset.cam);
+    });
+  });
+
+  // 2. Real Operation Scenarios + RAM/VRAM Telemetry
+  const faultBtns = document.querySelectorAll('.fault-btn');
+  const faultReadout = document.getElementById('fault-readout');
+  const resourceTotalEl = document.getElementById('power-total');
+  const segRam = document.getElementById('seg-ram');
+  const segVram = document.getElementById('seg-vram');
+
+  function setScenario(mode) {
+    const data = SCENARIOS[mode] || SCENARIOS.normal;
+    faultBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.fault === mode));
+    faultReadout.textContent = data.text;
+    resourceTotalEl.textContent = data.readout;
+    segRam.style.width = `${data.ramPct}%`;
+    segVram.style.width = `${data.vramPct}%`;
+
+    if (rack3d) rack3d.setFaultMode(mode);
+    if (mode === 'dev') renderInspector('g14');
+    if (mode === 'ai') renderInspector('pve-gpu');
+  }
+
+  faultBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setScenario(btn.dataset.fault));
+  });
+  setScenario('normal');
+
+  // 3. Virtualization Stack Explorer
+  const stackTabs = document.querySelectorAll('.stack-tab');
+  const stackLayers = document.getElementById('stack-layers');
+  const stackTitle = document.getElementById('stack-title');
+  const stackCopy = document.getElementById('stack-copy');
+  const stackOverhead = document.getElementById('stack-overhead');
+  const stackBoot = document.getElementById('stack-boot');
+  const stackExample = document.getElementById('stack-example');
+
+  function renderStack(key) {
+    const s = STACKS[key];
+    if (!s) return;
+    stackTabs.forEach((t) => {
+      const active = t.dataset.stack === key;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
+    stackTitle.textContent = s.title;
+    stackCopy.textContent = s.copy;
+    stackOverhead.textContent = s.overhead;
+    stackBoot.textContent = s.boot;
+    stackExample.innerHTML = `<strong>En este homelab hoy:</strong> ${s.example}`;
+    stackLayers.innerHTML = s.layers
+      .map(
+        (l) =>
+          `<div class="layer-box ${l.cls}"><span>${l.name}</span><small>${l.meta}</small></div>`
+      )
+      .join('');
+  }
+
+  stackTabs.forEach((tab) => {
+    tab.addEventListener('click', () => renderStack(tab.dataset.stack));
+  });
+  renderStack('lxc');
+
+  // 4. Interactive Network Topology & Flow Tracer
+  const flowBtns = document.querySelectorAll('.flow-btn[data-flow]');
+  const flowCaption = document.getElementById('flow-caption');
+  const topoNodes = document.querySelectorAll('.topo-node');
+  const topoLinks = document.querySelectorAll('.topo-link');
+  const topoDetailTitle = document.getElementById('topo-detail-title');
+  const topoDetailIp = document.getElementById('topo-detail-ip');
+  const topoDetailDesc = document.getElementById('topo-detail-desc');
+
+  function showTopoDetail(id) {
+    const info = TOPO_NODES[id];
+    if (!info) return;
+    topoNodes.forEach((n) => n.classList.toggle('is-selected', n.dataset.node === id));
+    topoDetailTitle.textContent = info.title;
+    topoDetailIp.textContent = info.ip;
+    topoDetailDesc.textContent = info.desc;
+  }
+
+  function applyFlow(flowKey) {
+    const flow = FLOWS[flowKey] || FLOWS.all;
+    flowBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.flow === flowKey));
+    flowCaption.textContent = flow.caption;
+
+    topoNodes.forEach((n) => {
+      if (!flow.nodes) {
+        n.classList.remove('is-dimmed');
+      } else {
+        n.classList.toggle('is-dimmed', !flow.nodes.includes(n.dataset.node));
+      }
+    });
+
+    topoLinks.forEach((l) => {
+      if (!flow.links) {
+        l.classList.remove('is-dimmed', 'is-highlighted', 'is-animated');
+      } else {
+        const hit = flow.links.includes(l.id);
+        l.classList.toggle('is-dimmed', !hit);
+        l.classList.toggle('is-highlighted', hit);
+        l.classList.toggle('is-animated', hit);
+      }
+    });
+  }
+
+  flowBtns.forEach((btn) => {
+    btn.addEventListener('click', () => applyFlow(btn.dataset.flow));
+  });
+
+  topoNodes.forEach((node) => {
+    node.addEventListener('click', () => showTopoDetail(node.dataset.node));
+    node.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        showTopoDetail(node.dataset.node);
+      }
+    });
+  });
+
+  showTopoDetail('hermes');
+
+  // 5. Searchable Service Inventory (real pve list)
+  const invTbody = document.getElementById('inv-tbody');
+  const invFilterBtns = document.querySelectorAll('[data-inv]');
+  const invSearch = document.getElementById('inv-search');
+  let invFilter = 'all';
+
+  function renderInventory() {
+    const q = (invSearch.value || '').trim().toLowerCase();
+    const rows = SERVICES.filter((s) => {
+      if (invFilter === 'vm' && s.kind !== 'VM') return false;
+      if (invFilter === 'lxc' && s.kind !== 'LXC') return false;
+      if (invFilter === 'ai' && !['120', '111', '121', '102'].includes(s.id)) return false;
+      if (!q) return true;
+      return (
+        s.name.toLowerCase().includes(q) ||
+        s.ip.toLowerCase().includes(q) ||
+        s.role.toLowerCase().includes(q) ||
+        s.spec.toLowerCase().includes(q) ||
+        s.id.includes(q)
+      );
+    });
+
+    if (rows.length === 0) {
+      invTbody.innerHTML =
+        '<tr><td colspan="5" style="color:var(--ink-muted)">No hay servicios que coincidan con ese filtro.</td></tr>';
+      return;
+    }
+
+    invTbody.innerHTML = rows
+      .map((s) => {
+        const pillClass =
+          s.state === 'stopped' ? 'kind-node2' : s.kind === 'VM' ? 'kind-vm' : 'kind-lxc';
+        const stateSuffix = s.state === 'stopped' ? ' · off' : '';
+        return `<tr>
+          <td class="mono"><strong>${s.name}</strong></td>
+          <td><span class="kind-pill ${pillClass}">${s.kind} ${s.id}${stateSuffix}</span></td>
+          <td class="mono">${s.spec}</td>
+          <td class="mono">${s.ip}</td>
+          <td>${s.role}</td>
+        </tr>`;
+      })
+      .join('');
+  }
+
+  invFilterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      invFilter = btn.dataset.inv;
+      invFilterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderInventory();
+    });
+  });
+  invSearch.addEventListener('input', renderInventory);
+  renderInventory();
+
+  // 6. Hermes 5-Step Interactive Guide
+  const stepNav = document.getElementById('hermes-step-nav');
+  const stepTitle = document.getElementById('step-title');
+  const stepMeta = document.getElementById('step-meta');
+  const stepDesc = document.getElementById('step-desc');
+  const stepCodeLabel = document.getElementById('step-code-label');
+  const stepCode = document.getElementById('step-code');
+  const stepNote = document.getElementById('step-note');
+  const stepPrev = document.getElementById('step-prev');
+  const stepNext = document.getElementById('step-next');
+  const copyStepBtn = document.getElementById('copy-step-btn');
+
+  let currentStep = 0;
+
+  stepNav.innerHTML = HERMES_STEPS.map(
+    (st, idx) => `<button type="button" class="step-item" data-step="${idx}">
+      <span class="step-index">${st.num}</span>
+      <span><strong>${st.shortTitle}</strong><small>${st.shortSub}</small></span>
+    </button>`
+  ).join('');
+
+  const stepButtons = stepNav.querySelectorAll('.step-item');
+
+  function renderStep(idx) {
+    currentStep = Math.max(0, Math.min(HERMES_STEPS.length - 1, idx));
+    const st = HERMES_STEPS[currentStep];
+
+    stepButtons.forEach((b, i) => b.classList.toggle('is-active', i === currentStep));
+    stepTitle.textContent = st.title;
+    stepMeta.textContent = st.meta;
+    stepDesc.textContent = st.desc;
+    stepCodeLabel.textContent = st.codeLabel;
+    stepCode.textContent = st.code;
+    stepNote.innerHTML = `<strong>Dato práctico:</strong> ${st.note}`;
+
+    stepPrev.disabled = currentStep === 0;
+    stepNext.disabled = currentStep === HERMES_STEPS.length - 1;
+    copyStepBtn.textContent = 'Copiar comandos';
+  }
+
+  stepButtons.forEach((btn) => {
+    btn.addEventListener('click', () => renderStep(Number(btn.dataset.step)));
+  });
+  stepPrev.addEventListener('click', () => renderStep(currentStep - 1));
+  stepNext.addEventListener('click', () => renderStep(currentStep + 1));
+
+  copyStepBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(HERMES_STEPS[currentStep].code);
+      copyStepBtn.textContent = 'Copiado';
+      setTimeout(() => {
+        copyStepBtn.textContent = 'Copiar comandos';
+      }, 1800);
+    } catch (_) {
+      copyStepBtn.textContent = 'Seleccioná y copiá';
+    }
+  });
+
+  renderStep(0);
+
+  // 7. Hermes Profile Switcher (Finanzas vs Proyectos)
+  const profileBtns = document.querySelectorAll('[data-profile]');
+  const profTree = document.getElementById('prof-tree');
+  const profConfig = document.getElementById('prof-config');
+  const profUserMsg = document.getElementById('prof-user-msg');
+  const profBotMsg = document.getElementById('prof-bot-msg');
+  const profChatMeta = document.getElementById('prof-chat-meta');
+
+  function renderProfile(key) {
+    const p = PROFILES[key];
+    if (!p) return;
+    profileBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.profile === key));
+    profTree.textContent = p.tree;
+    profConfig.textContent = p.config;
+    profChatMeta.textContent = `Telegram · Gateway activo · perfil @${key}`;
+    profUserMsg.textContent = p.userMsg;
+    profBotMsg.innerHTML = p.botMsg;
+  }
+
+  profileBtns.forEach((btn) => {
+    btn.addEventListener('click', () => renderProfile(btn.dataset.profile));
+  });
+  renderProfile('finanzas');
+});
