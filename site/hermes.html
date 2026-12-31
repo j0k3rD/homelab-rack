@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hermes Agent 24/7 y cerebro digital · Homelab</title>
-  <meta name="description" content="Guía paso a paso para instalar Hermes Agent en un LXC, comparar proveedores y suscripciones, copiar prompts, ver perfiles aislados y conectar Obsidian con Hermes sobre /mnt/notes.">
+  <meta name="description" content="Guía paso a paso para instalar Hermes Agent en un LXC, comparar proveedores y suscripciones, usar la app oficial de Android e iOS sin depender de Telegram, copiar prompts y conectar Obsidian sobre /mnt/notes.">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%23f5f5f5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%23a1a1a1'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%235c5c5c'/%3E%3C/svg%3E">
   <script src="./theme-init.js"></script>
@@ -16,8 +16,8 @@
 </head>
 <body>
   <header class="site-nav" data-site-header>
-    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>homelab.aaronmoya.com.ar</span></a>
-    <noscript><nav class="noscript-nav" aria-label="Navegación sin JavaScript"><a href="./index.html">Inicio</a><a href="./hardware.html">Hardware</a><a href="./plataforma.html">Proxmox y Dokploy</a><a href="./red.html">Red y servicios</a><a href="./hermes.html">Hermes IA</a><a href="./entorno-g14.html">Entorno G14</a><a href="./armalo.html">Armalo</a></nav></noscript>
+    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>Homelab</span></a>
+    <noscript><nav class="noscript-nav" aria-label="Navegación sin JavaScript"><a href="./index.html">Inicio</a><a href="./hardware.html">Hardware</a><a href="./plataforma.html">Proxmox y Dokploy</a><a href="./red.html">Red y servicios</a><a href="./hermes.html">Hermes IA</a><a href="./entorno-g14.html">Entorno dev</a><a href="./armalo.html">Armalo</a></nav></noscript>
   </header>
 
   <main>
@@ -25,8 +25,8 @@
       <div class="container">
         <span class="page-kicker">Agentes IA y cerebro digital</span>
         <h1 class="page-title">Hermes Agent 24/7 y tu cerebro en Obsidian.</h1>
-        <p class="page-lead">Una guía interactiva para levantar tu propio agente en un LXC, elegir proveedor sin pagar de más, hablarle por Telegram y compartir notas Markdown con Obsidian.</p>
-        <div class="page-chips"><a class="page-chip" href="#hermes">Guía Hermes</a><a class="page-chip" href="#cerebro">Obsidian + Hermes</a><a class="page-chip" href="./entorno-g14.html">Entorno G14</a></div>
+        <p class="page-lead">Una guía interactiva para levantar tu propio agente en un LXC, elegir proveedor sin pagar de más, usarlo desde la app oficial de Android e iOS (sin necesitar Telegram sí o sí) y compartir notas Markdown con Obsidian.</p>
+        <div class="page-chips"><a class="page-chip" href="#hermes">Guía Hermes</a><a class="page-chip" href="#cerebro">Obsidian + Hermes</a><a class="page-chip" href="./entorno-g14.html">Entorno dev y móvil</a></div>
       </div>
     </section>
 
@@ -38,7 +38,7 @@
             <h2 class="section-title">Cómo levantar tu propio servidor de agentes con Hermes Agent</h2>
           </div>
           <p class="section-lead">
-            Un agente de IA en un chat web se apaga cuando cerrás la pestaña; el trabajo pesado de código corre en la G14 (<a href="./entorno-g14.html">ver entorno G14</a>). En un homelab corre 24/7 en su propio LXC (<span class="mono">CT 120</span> acá), se conecta al modelo que prefieras (OpenAI, Claude, Gemini, OpenCode, OpenRouter u Ollama local), ejecuta scripts y te responde por Telegram.
+            Un agente de IA en un chat web se apaga cuando cerrás la pestaña; el trabajo pesado de código corre en tu PC con Linux o en una VM dev (<a href="./entorno-g14.html">ver entorno dev y T3 Code en celular</a>). En el homelab, Hermes corre 24/7 en su propio LXC (<span class="mono">CT 120</span> acá), se conecta al modelo que prefieras (OpenAI, Claude, Gemini, OpenCode, OpenRouter u Ollama local), ejecuta scripts y te responde desde su app oficial para Android/iOS, el navegador o Telegram (opcional).
           </p>
         </div>
 
@@ -176,7 +176,7 @@
             <div>
               <h3>Configurar hablando con Hermes, sin tocar archivos</h3>
               <p>
-                Aunque por dentro todo sean archivos de texto, no hace falta editar <span class="mono">SOUL.md</span> ni <span class="mono">config.yaml</span> a mano. Le pedís a Hermes en el chat (Telegram o terminal) que cree perfiles, reglas, skills y tareas programadas, y él escribe y mantiene los archivos por vos.
+                Aunque por dentro todo sean archivos de texto, no hace falta editar <span class="mono">SOUL.md</span> ni <span class="mono">config.yaml</span> a mano. Le pedís a Hermes desde la <strong>app móvil (Android/iOS)</strong>, el navegador, la terminal o Telegram (opcional) que cree perfiles, reglas, skills y tareas programadas, y él escribe y mantiene los archivos por vos.
               </p>
             </div>
           </div>
@@ -187,26 +187,26 @@
                 <span class="prompt-tag">Crear un perfil</span>
                 <button type="button" class="copy-prompt-btn" data-copy-target="prompt-1">Copiar</button>
               </div>
-              <p id="prompt-1" class="prompt-text">Creá un perfil llamado finanzas con su propio SOUL.md. Registrá cada gasto en ~/finanzas/gastos.db con fecha, monto, categoría y medio de pago. No inventes saldos ni guardes datos de tarjetas. Avisame por Telegram si supero el 85% del presupuesto mensual.</p>
+              <p id="prompt-1" class="prompt-text">Creá un perfil llamado finanzas con su propio SOUL.md. Registrá cada gasto en ~/finanzas/gastos.db con fecha, monto, categoría y medio de pago. No inventes saldos ni guardes datos de tarjetas. Avisame por la app o Telegram si supero el 85% del presupuesto mensual.</p>
             </li>
             <li class="agent-prompt">
               <div class="agent-prompt-meta">
                 <span class="prompt-tag">Crear un agente para proyectos</span>
                 <button type="button" class="copy-prompt-btn" data-copy-target="prompt-2">Copiar</button>
               </div>
-              <p id="prompt-2" class="prompt-text">Creá un perfil llamado proyectos con reglas para revisar tests y PRs de ~/projects. Nunca hagas push ni merge sin mi confirmación. Respondeme por Telegram con un resumen corto de lo que encontraste.</p>
+              <p id="prompt-2" class="prompt-text">Creá un perfil llamado proyectos con reglas para revisar tests y PRs de ~/projects. Nunca hagas push ni merge sin mi confirmación. Respondeme por la app o Telegram con un resumen corto de lo que encontraste.</p>
             </li>
             <li class="agent-prompt">
               <div class="agent-prompt-meta">
                 <span class="prompt-tag">Programar una rutina</span>
                 <button type="button" class="copy-prompt-btn" data-copy-target="prompt-3">Copiar</button>
               </div>
-              <p id="prompt-3" class="prompt-text">En el perfil finanzas, programá un cron todos los días a las 08:00 que revise nuevos movimientos y me mande por Telegram solo los gastos sin categorizar, con un resumen de lo que llevo gastado en el mes.</p>
+              <p id="prompt-3" class="prompt-text">En el perfil finanzas, programá un cron todos los días a las 08:00 que revise nuevos movimientos y me mande solo los gastos sin categorizar, con un resumen de lo que llevo gastado en el mes.</p>
             </li>
           </ol>
 
           <p class="agent-talk-foot">
-            ¿Y si algo queda mal? Le hablás igual que a una persona: “mostrame qué archivos creaste”, “cambiá la regla de presupuesto al 80%” o “borrá ese cron”. Para auditar o respaldar, todo queda en <span class="mono">~/.hermes/profiles/</span>.
+            <strong>Sin Telegram obligatorio:</strong> hoy podés usar la app oficial de Hermes en Android e iOS (o su web UI por Tailscale) sin crear bots ni tokens externos; Telegram queda como canal extra opcional. Para lanzar tareas de código desde el teléfono, mirá también <a href="./entorno-g14.html#t3-movil">T3 Code en el celular</a>. Y si algo queda mal, le pedís que lo corrija charlando; todo queda respaldable en <span class="mono">~/.hermes/profiles/</span>.
           </p>
         </div>
 
@@ -233,7 +233,7 @@
             </div>
 
             <div class="profile-chat-col">
-              <span id="prof-chat-meta" class="chat-meta">Telegram · Gateway activo · perfil @finanzas</span>
+              <span id="prof-chat-meta" class="chat-meta">App Hermes / Telegram · Gateway activo · perfil @finanzas</span>
               <div id="prof-user-msg" class="chat-bubble chat-user"></div>
               <div id="prof-bot-msg" class="chat-bubble chat-bot"></div>
             </div>
@@ -260,7 +260,7 @@
               <ol class="brain-steps">
                 <li>
                   <strong>Vos escribís en Obsidian</strong>
-                  <span>En la G14 abrís el vault desde Obsidian: puede ser una copia local sincronizada o el mismo share montado desde TrueNAS.</span>
+                  <span>En tu PC con Linux (o en una VM dev) abrís el vault desde Obsidian: puede ser una copia local sincronizada o el mismo share montado desde TrueNAS.</span>
                 </li>
                 <li>
                   <strong>TrueNAS guarda el vault</strong>

@@ -5,9 +5,9 @@ export const NAV_ITEMS = [
   { href: './hardware.html', label: 'Hardware' },
   { href: './plataforma.html', label: 'Proxmox y Dokploy' },
   { href: './red.html', label: 'Red y servicios' },
-  { href: './hermes.html', label: 'Hermes IA' },
-  { href: './entorno-g14.html', label: 'Entorno G14' },
-  { href: './armalo.html', label: 'Armalo' }
+  { href: './hermes.html', label: 'Hermes IA', highlight: 'hermes' },
+  { href: './entorno-g14.html', label: 'Entorno dev' },
+  { href: './armalo.html', label: 'Armalo', highlight: 'armalo' }
 ];
 
 const THEME_STORAGE_KEY = 'homelab-theme';
@@ -27,8 +27,9 @@ function currentFile() {
 
 function navLink(item, active) {
   const current = active === item.href.replace('./', '') ? ' aria-current="page"' : '';
-  const cta = item.label === 'Hermes IA' ? ' class="nav-cta"' : '';
-  return `<a href="${item.href}"${cta}${current}>${item.label}</a>`;
+  const cta = item.highlight ? ` class="nav-cta nav-cta-${item.highlight}"` : '';
+  const dot = item.highlight === 'hermes' ? '<span class="nav-cta-dot" aria-hidden="true"></span>' : '';
+  return `<a href="${item.href}"${cta}${current}>${dot}${item.label}</a>`;
 }
 
 function headerHtml() {
@@ -42,7 +43,7 @@ function headerHtml() {
     <div class="container nav-inner">
       <a href="./index.html" class="nav-brand"${active === 'index.html' ? ' aria-current="page"' : ''}>
         <span class="brand-mark" aria-hidden="true"></span>
-        <span>homelab.aaronmoya.com.ar</span>
+        <span>Homelab</span>
       </a>
       <nav class="nav-links" aria-label="Secciones principales">
         ${desktopLinks}
@@ -71,7 +72,7 @@ function footerHtml() {
           <span class="brand-mark" aria-hidden="true"></span>
           <strong>homelab.aaronmoya.com.ar</strong>
         </a>
-        <p>Un nodo Proxmox VE en casa (i5-7400 · 32 GB · RTX 3060) + estación ROG Zephyrus G14 con Omarchy. Relevamiento de hardware: 31-dic-2026.</p>
+        <p>Un nodo Proxmox VE en casa (i5-7400 · 32 GB · RTX 3060) + estación de desarrollo Linux (o VM). Relevamiento de hardware: 31-dic-2026.</p>
       </div>
       <div class="footer-col">
         <h3>Explorar</h3>
@@ -83,7 +84,7 @@ function footerHtml() {
         <h3>Infraestructura</h3>
         <a href="./red.html">Red y servicios</a>
         <a href="./hermes.html">Hermes IA</a>
-        <a href="./entorno-g14.html">Entorno G14</a>
+        <a href="./entorno-g14.html">Entorno dev</a>
       </div>
       <div class="footer-col">
         <h3>Guías</h3>

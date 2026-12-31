@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hardware real y virtualización · Homelab</title>
-  <meta name="description" content="Hardware verificado el 31-dic-2026 del homelab: pve con Proxmox VE 9.2, TrueNAS VM 101, ASUS ROG Zephyrus G14, maqueta 3D y roadmap de rack y red.">
+  <meta name="description" content="Hardware verificado el 31-dic-2026 del homelab: pve con Proxmox VE 9.2, TrueNAS VM 101, estación dev Linux o VM, maqueta 3D y roadmap de rack y red.">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%23f5f5f5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%23a1a1a1'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%235c5c5c'/%3E%3C/svg%3E">
   <script src="./theme-init.js"></script>
@@ -16,8 +16,8 @@
 </head>
 <body>
   <header class="site-nav" data-site-header>
-    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>homelab.aaronmoya.com.ar</span></a>
-    <noscript><nav class="noscript-nav" aria-label="Navegación sin JavaScript"><a href="./index.html">Inicio</a><a href="./hardware.html">Hardware</a><a href="./plataforma.html">Proxmox y Dokploy</a><a href="./red.html">Red y servicios</a><a href="./hermes.html">Hermes IA</a><a href="./entorno-g14.html">Entorno G14</a><a href="./armalo.html">Armalo</a></nav></noscript>
+    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>Homelab</span></a>
+    <noscript><nav class="noscript-nav" aria-label="Navegación sin JavaScript"><a href="./index.html">Inicio</a><a href="./hardware.html">Hardware</a><a href="./plataforma.html">Proxmox y Dokploy</a><a href="./red.html">Red y servicios</a><a href="./hermes.html">Hermes IA</a><a href="./entorno-g14.html">Entorno dev</a><a href="./armalo.html">Armalo</a></nav></noscript>
   </header>
 
   <main>
@@ -25,8 +25,8 @@
       <div class="container">
         <span class="page-kicker">Hardware · relevamiento 31-dic-2026</span>
         <h1 class="page-title">Hardware real, sin maquillaje.</h1>
-        <p class="page-lead">Un solo nodo Proxmox VE, TrueNAS en una VM, la estación G14 y el contraste entre lo que corre hoy y el roadmap de rack y red. Lo verificado está marcado aparte de lo documentado.</p>
-        <div class="page-chips"><a class="page-chip" href="#maqueta">Maqueta 3D</a><a class="page-chip" href="#specs">Fichas técnicas</a><a class="page-chip" href="#pve">pve</a><a class="page-chip" href="#truenas">TrueNAS</a><a class="page-chip" href="#g14">G14</a><a class="page-chip" href="#rack-red">Rack y red</a></div>
+        <p class="page-lead">Un solo nodo Proxmox VE, TrueNAS en una VM, tu estación de desarrollo (PC con Linux o una VM) y el contraste entre lo que corre hoy y el roadmap de rack y red. Lo verificado está marcado aparte de lo documentado.</p>
+        <div class="page-chips"><a class="page-chip" href="#maqueta">Maqueta 3D</a><a class="page-chip" href="#specs">Fichas técnicas</a><a class="page-chip" href="#pve">pve</a><a class="page-chip" href="#truenas">TrueNAS</a><a class="page-chip" href="#g14">Estación dev</a><a class="page-chip" href="#rack-red">Rack y red</a></div>
       </div>
     </section>
 
@@ -49,7 +49,7 @@
             </div>
 
             <div class="stage-viewport">
-              <canvas id="rack-canvas" aria-label="Modelo 3D del servidor pve y estación G14"></canvas>
+              <canvas id="rack-canvas" aria-label="Modelo 3D del servidor pve y estación dev"></canvas>
               <div id="stage-badge" class="stage-badge">PVE · ASRock H110M + i5-7400 + 32 GB DDR4</div>
               <div id="rack-fallback" class="stage-fallback">
                 Tu navegador desactivó WebGL. Podés recorrer cada componente físico usando los botones de abajo y ver su ficha completa a la derecha.
@@ -73,7 +73,7 @@
                 <span class="chip-swatch" style="background:#b45309"></span>2×1 TB TrueNAS
               </button>
               <button type="button" class="unit-chip" data-unit="g14">
-                <span class="chip-swatch" style="background:#1d4ed8"></span>ROG Zephyrus G14
+                <span class="chip-swatch" style="background:#1d4ed8"></span>PC Linux / VM dev
               </button>
               <button type="button" class="unit-chip" data-unit="router">
                 <span class="chip-swatch" style="background:#be123c"></span>Router (.1)
@@ -113,7 +113,7 @@
             </div>
             <div class="fault-buttons" role="group" aria-label="Seleccionar escenario de uso">
               <button type="button" class="fault-btn is-active" data-fault="normal">Uso normal hoy</button>
-              <button type="button" class="fault-btn" data-fault="dev">Programando en G14</button>
+              <button type="button" class="fault-btn" data-fault="dev">Programando (Linux/VM)</button>
               <button type="button" class="fault-btn" data-fault="ai">Inferencia IA + GPU</button>
               <button type="button" class="fault-btn" data-fault="reboot">Si se reinicia pve</button>
             </div>
@@ -192,21 +192,19 @@
 
           <article class="spec-panel reveal" id="g14">
             <div class="spec-panel-head">
-              <h3 class="spec-panel-title">ROG Zephyrus G14 · estación dev</h3>
-              <span class="spec-badge is-verified">Verificado · 31-dic-2026</span>
+              <h3 class="spec-panel-title">Estación dev · PC con Linux o VM</h3>
+              <span class="spec-badge is-verified">Flexible · 2 opciones</span>
             </div>
             <div class="spec-panel-body">
-              <p>La notebook donde se programa y se corren los threads de T3 Code. El detalle del flujo de cambios está en <a href="./entorno-g14.html">Entorno G14</a>.</p>
+              <p>La máquina donde se programa y se corren los threads de T3 Code (tanto desde escritorio como desde el celular). <strong>No hace falta una laptop específica ni una distro en particular:</strong> alcanza con cualquier PC con Linux o una VM dentro de Proxmox. El detalle está en <a href="./entorno-g14.html">Entorno dev</a>.</p>
               <div class="spec-rows">
-                <div class="spec-row"><span class="spec-k">Modelo</span><span class="spec-v">ASUS ROG Zephyrus G14 · GA401QH_GA401QH</span></div>
-                <div class="spec-row"><span class="spec-k">Procesador</span><span class="spec-v">AMD Ryzen 7 5800HS with Radeon Graphics · 8C / 16T</span></div>
-                <div class="spec-row"><span class="spec-k">Memoria</span><span class="spec-v">15 GiB visibles (16 GB nominales) · swapfile 15G · zram 7.5G</span></div>
-                <div class="spec-row"><span class="spec-k">Almacenamiento</span><span class="spec-v">NVMe NX-1TB 2280 953.9G · Linux en LUKS + btrfs de 198G · partición NTFS de 753G</span></div>
-                <div class="spec-row"><span class="spec-k">Sistema</span><span class="spec-v">Omarchy 4.6.1 sobre Arch Linux · kernel 7.3.6-17-omarchy · Hyprland 0.57.2</span></div>
-                <div class="spec-row"><span class="spec-k">Gráficos</span><span class="spec-v">AMD Radeon integrada (Cezanne) · supergfxctl en modo Integrated</span></div>
-                <div class="spec-row"><span class="spec-k">Batería</span><span class="spec-v">Límite de carga 80%</span></div>
+                <div class="spec-row"><span class="spec-k">Opción 1 · PC física</span><span class="spec-v">Cualquier PC o notebook con Linux (Ubuntu, Debian, Fedora, Arch, etc.)</span></div>
+                <div class="spec-row"><span class="spec-k">Opción 2 · VM</span><span class="spec-v">VM Linux dentro del mismo Proxmox (4 vCPU · 8–12 GB RAM · 80 GB disco)</span></div>
+                <div class="spec-row"><span class="spec-k">Ejemplo usado acá</span><span class="spec-v">Notebook Linux (Ryzen 7 · 16 GB RAM · 1 TB SSD)</span></div>
+                <div class="spec-row"><span class="spec-k">Acceso móvil</span><span class="spec-v">T3 Code desde Android/iOS sobre Tailscale hacia tu PC o VM</span></div>
+                <div class="spec-row"><span class="spec-k">Red privada</span><span class="spec-v">Tailscale hacia pve, Hermes (.120) y Dokploy (.115)</span></div>
               </div>
-              <p class="spec-note"><strong>No verificado hoy:</strong> la NVIDIA GeForce GTX 1650 es un dato conocido de la notebook, pero <span class="mono">nvidia-smi</span> no respondió y no se detectó en esta pasada. No se afirma la causa.</p>
+              <p class="spec-note"><strong>Nota:</strong> si recién empezás y no querés dejar otra PC prendida, la opción de levantar una VM Ubuntu/Debian dentro de Proxmox te resuelve todo en el mismo equipo físico.</p>
             </div>
           </article>
 

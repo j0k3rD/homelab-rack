@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Homelab en casa · Proxmox, Hermes y estación G14</title>
-  <meta name="description" content="El homelab real de Aaron Moya: un solo nodo Proxmox VE, Dokploy, Hermes Agent 24/7, TrueNAS, red privada con Tailscale y una estación ROG Zephyrus G14 con Omarchy.">
+  <title>Homelab en casa · Proxmox, Hermes y entorno dev</title>
+  <meta name="description" content="Guía real de homelab: un solo nodo Proxmox VE, Dokploy, Hermes Agent 24/7, TrueNAS, red privada con Tailscale y una PC con Linux (o VM) para programar con agentes.">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%23f5f5f5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%23a1a1a1'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%235c5c5c'/%3E%3C/svg%3E">
   <script src="./theme-init.js"></script>
@@ -35,14 +35,14 @@
 </head>
 <body>
   <header class="site-nav" data-site-header>
-    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>homelab.aaronmoya.com.ar</span></a>
+    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>Homelab</span></a>
     <noscript><nav class="noscript-nav" aria-label="Navegación sin JavaScript">
       <a href="./index.html">Inicio</a>
       <a href="./hardware.html">Hardware</a>
       <a href="./plataforma.html">Proxmox y Dokploy</a>
       <a href="./red.html">Red y servicios</a>
       <a href="./hermes.html">Hermes IA</a>
-      <a href="./entorno-g14.html">Entorno G14</a>
+      <a href="./entorno-g14.html">Entorno dev</a>
       <a href="./armalo.html">Armalo</a>
     </nav></noscript>
   </header>
@@ -53,12 +53,12 @@
         <div class="hero-inner">
           <a class="hero-pill hero-anim" style="--d:0ms" href="./hardware.html">
             <span class="status-dot" aria-hidden="true"></span>
-            Relevado 31-dic-2026 · 1 nodo pve + G14
+            Relevado 31-dic-2026 · 1 nodo Proxmox + PC Linux / VM
             <span aria-hidden="true">→</span>
           </a>
           <h1 class="hero-title hero-anim" style="--d:70ms">Un servidor en casa, todo en marcha.</h1>
           <p class="hero-lead hero-anim" style="--d:140ms">
-            Proxmox VE, Dokploy, Hermes Agent 24/7 y una ROG Zephyrus G14 con Omarchy.
+            Proxmox VE, Dokploy, Hermes Agent 24/7 y una PC con Linux (o una VM) para programar con agentes desde escritorio o celular.
             Todo documentado con datos reales, sin humo y sin puertos abiertos.
           </p>
           <div class="hero-actions hero-anim" style="--d:210ms">
@@ -84,14 +84,14 @@
                 </div>
                 <div class="hero-map-cell">
                   <img src="./assets/logos/terminal.svg" alt="" width="24" height="24">
-                  <div><strong>G14 · Omarchy</strong><span>Ryzen 7 5800HS · Hyprland · T3 Code</span></div>
+                  <div><strong>PC Linux o VM dev</strong><span>T3 Code (escritorio y celular) · Git</span></div>
                 </div>
                 <div class="hero-map-cell">
                   <img class="is-rounded" src="./assets/logos/hermes.svg" alt="" width="24" height="24">
-                  <div><strong>Hermes · CT 120</strong><span>Telegram · crons · /mnt/notes</span></div>
+                  <div><strong>Hermes · CT 120</strong><span>App Android/iOS · Telegram · crons</span></div>
                 </div>
               </div>
-              <p class="hero-map-note">Un solo servidor físico sostiene la red, las apps y los agentes; la G14 programa y despacha los cambios.</p>
+              <p class="hero-map-note">Un solo servidor físico sostiene la red, las apps y los agentes; una PC con Linux (o una VM en el mismo Proxmox) programa y despacha los cambios.</p>
             </div>
           </div>
         </div>
@@ -122,19 +122,19 @@
               <span class="logo-tile is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="22" height="22"></span>
               <h3>Agentes de IA 24/7 y cerebro digital</h3>
             </div>
-            <p>Hermes Agent en Telegram con crons y perfiles aislados (finanzas, proyectos), Obsidian compartido en /mnt/notes, búsqueda privada con SearxNG e inferencia local con Ollama.</p>
-            <span class="cap-services mono">Hermes CT 120 · Obsidian · SearxNG CT 121 · Ollama CT 111</span>
+            <p>Hermes Agent desde su app Android/iOS, web o Telegram con crons y perfiles aislados (finanzas, proyectos), Obsidian en /mnt/notes, SearxNG e inferencia local con Ollama.</p>
+            <span class="cap-services mono">Hermes CT 120 · App móvil · Obsidian · SearxNG · Ollama</span>
             <span class="cap-arrow">Ver Hermes <span aria-hidden="true">→</span></span>
           </a>
 
           <a class="cap-card" href="./entorno-g14.html">
             <div class="cap-card-head">
               <span class="logo-tile"><img src="./assets/logos/terminal.svg" alt="" width="22" height="22"></span>
-              <h3>Programar y despachar cambios desde la G14</h3>
+              <h3>Programar con agentes desde Linux, VM o celular</h3>
             </div>
-            <p>Estación ASUS ROG Zephyrus G14 con Omarchy, threads de T3 Code en background, Grok Bot orquestando por Tailscale SSH y worktrees en ~/wt.</p>
-            <span class="cap-services mono">T3 Code · Grok Bot · Tailscale SSH/scp · merge con ok de Aaron</span>
-            <span class="cap-arrow">Ver entorno G14 <span aria-hidden="true">→</span></span>
+            <p>Cualquier PC con Linux —o una VM dentro del mismo Proxmox— corriendo T3 Code como servicio persistente, accesible por Tailscale desde escritorio o celular.</p>
+            <span class="cap-services mono">PC Linux o VM · T3 Code móvil/web · Tailscale · worktrees</span>
+            <span class="cap-arrow">Ver entorno dev <span aria-hidden="true">→</span></span>
           </a>
 
           <a class="cap-card" href="./red.html?inv=media#inventario">
@@ -162,7 +162,7 @@
               <span class="logo-tile"><img src="./assets/logos/proxmox.svg" alt="" width="22" height="22"></span>
               <h3>Hardware real y virtualización</h3>
             </div>
-            <p>Un solo servidor Proxmox VE 9.2 con 20 invitados, TrueNAS, la G14 y el contraste honesto entre lo que corre hoy y el roadmap de rack y red.</p>
+            <p>Un solo servidor Proxmox VE 9.2 con 20 invitados, TrueNAS, una PC Linux (o VM) de desarrollo y el contraste honesto entre lo que corre hoy y el roadmap.</p>
             <span class="cap-services mono">i5-7400 · 31 GiB visibles · RTX 3060 · 4 VMs + 16 LXC</span>
             <span class="cap-arrow">Ver hardware <span aria-hidden="true">→</span></span>
           </a>

@@ -455,7 +455,7 @@ img.is-rounded {
 .nav-links {
   display: none;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -470,7 +470,9 @@ img.is-rounded {
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+  transition: color 180ms var(--ease-out), background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out), opacity 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 }
 
 .nav-links a[aria-current="page"] {
@@ -479,11 +481,51 @@ img.is-rounded {
 }
 
 .nav-links a.nav-cta {
-  margin-left: 4px;
-  padding: 0 12px;
+  gap: 6px;
+  min-height: 32px;
+  margin-inline: 3px;
+  padding: 0 11px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  color: var(--ink);
+  font-weight: 600;
+}
+
+.nav-cta-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.nav-links a.nav-cta-hermes {
+  background: var(--accent-signal-soft);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+  color: var(--layer-iso-ink);
+}
+
+.nav-links a.nav-cta-hermes[aria-current="page"] {
+  background: color-mix(in srgb, var(--accent) 26%, var(--surface));
+  border-color: var(--accent);
+  color: var(--layer-iso-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.nav-links a.nav-cta-armalo {
+  margin-left: 6px;
+  margin-right: 0;
+  padding: 0 13px;
+  background: var(--cta-bg);
+  border-color: var(--cta-bg);
+  color: var(--cta-fg);
+}
+
+.nav-links a.nav-cta-armalo[aria-current="page"] {
+  background: var(--cta-bg);
+  border-color: var(--cta-bg);
+  color: var(--cta-fg);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
 }
 
 .nav-actions {
@@ -556,7 +598,7 @@ img.is-rounded {
 
 .mobile-menu nav {
   display: grid;
-  gap: 2px;
+  gap: 4px;
 }
 
 .mobile-menu a {
@@ -574,6 +616,39 @@ img.is-rounded {
 .mobile-menu a[aria-current="page"] {
   color: var(--ink);
   background: var(--surface-head);
+}
+
+.mobile-menu a.nav-cta {
+  gap: 8px;
+  border: 1px solid var(--border-strong);
+  font-weight: 600;
+}
+
+.mobile-menu a.nav-cta-hermes {
+  background: var(--accent-signal-soft);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+  color: var(--layer-iso-ink);
+}
+
+.mobile-menu a.nav-cta-hermes[aria-current="page"] {
+  background: color-mix(in srgb, var(--accent) 26%, var(--surface));
+  border-color: var(--accent);
+  color: var(--layer-iso-ink);
+}
+
+.mobile-menu a.nav-cta-armalo {
+  margin-top: 4px;
+  justify-content: center;
+  background: var(--cta-bg);
+  border-color: var(--cta-bg);
+  color: var(--cta-fg);
+}
+
+.mobile-menu a.nav-cta-armalo[aria-current="page"] {
+  background: var(--cta-bg);
+  border-color: var(--cta-bg);
+  color: var(--cta-fg);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
 }
 
 /* ---------- Footer compartido ---------- */
@@ -3349,8 +3424,19 @@ img.is-rounded {
     background: var(--surface-head);
   }
 
-  .nav-links a.nav-cta:hover {
-    border-color: var(--ink);
+  .nav-links a.nav-cta-hermes:hover,
+  .mobile-menu a.nav-cta-hermes:hover {
+    background: color-mix(in srgb, var(--accent) 26%, var(--surface));
+    border-color: var(--accent);
+    color: var(--layer-iso-ink);
+  }
+
+  .nav-links a.nav-cta-armalo:hover,
+  .mobile-menu a.nav-cta-armalo:hover {
+    background: var(--cta-bg);
+    border-color: var(--cta-bg);
+    color: var(--cta-fg);
+    opacity: 0.88;
   }
 
   .theme-toggle:hover,

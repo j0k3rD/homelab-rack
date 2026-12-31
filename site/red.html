@@ -16,8 +16,8 @@
 </head>
 <body>
   <header class="site-nav" data-site-header>
-    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>homelab.aaronmoya.com.ar</span></a>
-    <noscript><nav class="noscript-nav" aria-label="Navegación sin JavaScript"><a href="./index.html">Inicio</a><a href="./hardware.html">Hardware</a><a href="./plataforma.html">Proxmox y Dokploy</a><a href="./red.html">Red y servicios</a><a href="./hermes.html">Hermes IA</a><a href="./entorno-g14.html">Entorno G14</a><a href="./armalo.html">Armalo</a></nav></noscript>
+    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>Homelab</span></a>
+    <noscript><nav class="noscript-nav" aria-label="Navegación sin JavaScript"><a href="./index.html">Inicio</a><a href="./hardware.html">Hardware</a><a href="./plataforma.html">Proxmox y Dokploy</a><a href="./red.html">Red y servicios</a><a href="./hermes.html">Hermes IA</a><a href="./entorno-g14.html">Entorno dev</a><a href="./armalo.html">Armalo</a></nav></noscript>
   </header>
 
   <main>
@@ -35,7 +35,7 @@
         <div class="section-header">
           <h2 class="section-title">Cómo viaja el tráfico en la red hoy</h2>
           <p class="section-lead">
-            Elegí un recorrido para ver cómo se conectan la red de casa (<span class="mono">192.168.100.0/24</span>), el nodo único <span class="mono">pve</span> y la estación <span class="mono">g14</span>, o hacé clic en cualquier bloque del diagrama.
+            Elegí un recorrido para ver cómo se conectan la red de casa (<span class="mono">192.168.100.0/24</span>), el nodo único <span class="mono">pve</span> y tu estación de desarrollo (PC con Linux o VM), o hacé clic en cualquier bloque del diagrama.
           </p>
         </div>
 
@@ -43,14 +43,14 @@
           <div class="flow-filters" role="group" aria-label="Filtrar recorrido de red">
             <button type="button" class="flow-btn is-active" data-flow="all">Vista completa</button>
             <button type="button" class="flow-btn" data-flow="public">Tráfico público (Cloudflare)</button>
-            <button type="button" class="flow-btn" data-flow="dev">Programando en G14 (Tailscale)</button>
+            <button type="button" class="flow-btn" data-flow="dev">Programando (Tailscale)</button>
             <button type="button" class="flow-btn" data-flow="dns">DNS local (AdGuard)</button>
             <button type="button" class="flow-btn" data-flow="nfs">Storage NFS (TrueNAS)</button>
           </div>
         </div>
 
         <p id="flow-caption" class="flow-caption">
-          Arquitectura real · relevamiento 31-dic-2026: un servidor Proxmox (pve · 192.168.100.100) con los 19 servicios + tu estación ROG Zephyrus G14 conectada por Tailscale.
+          Arquitectura real · relevamiento 31-dic-2026: un servidor Proxmox (pve · 192.168.100.100) con los 19 servicios + tu estación de desarrollo (PC con Linux o VM) conectada por Tailscale.
         </p>
 
         <div class="topology-shell">
@@ -78,10 +78,10 @@
             <rect class="topo-badge-pve" x="42" y="207" width="522" height="22" rx="4" />
             <text class="topo-badge-text-pve" x="52" y="222" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">NODO ÚNICO pve · Proxmox VE 9.2 (.100 · i5-7400 · 32 GB · RTX 3060)</text>
 
-            <!-- External Dev Station Boundary (G14) -->
+            <!-- External Dev Station Boundary (PC Linux or VM) -->
             <rect class="topo-zone topo-zone-g14" x="816" y="218" width="276" height="214" rx="10" stroke-width="1.3" stroke-dasharray="6 4" />
-            <rect class="topo-badge-g14" x="828" y="207" width="218" height="22" rx="4" />
-            <text class="topo-badge-text-g14" x="838" y="222" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">ESTACIÓN DEV · Omarchy Linux</text>
+            <rect class="topo-badge-g14" x="828" y="207" width="222" height="22" rx="4" />
+            <text class="topo-badge-text-g14" x="838" y="222" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">ESTACIÓN DEV · PC Linux o VM</text>
 
             <!-- Links -->
             <g fill="none" stroke-width="1.75">
@@ -186,16 +186,16 @@
               <rect class="node-box node-hermes" x="530" y="520" width="218" height="86" rx="6" stroke-width="2" />
               <text class="node-hermes-title" x="639" y="547" text-anchor="middle" font-family="Lexend, sans-serif" font-size="13" font-weight="700">LXC hermes · .120</text>
               <text class="node-hermes-meta" x="639" y="566" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/6 GB · DeepSeek · SearxNG .121</text>
-              <text class="node-hermes-sub" x="639" y="585" text-anchor="middle" font-family="Lexend, sans-serif" font-size="11">Telegram · Crons · /mnt/notes</text>
+              <text class="node-hermes-sub" x="639" y="585" text-anchor="middle" font-family="Lexend, sans-serif" font-size="11">App móvil · Crons · /mnt/notes</text>
             </g>
 
-            <!-- External: ROG Zephyrus G14 -->
+            <!-- External: PC Linux or VM dev -->
             <g class="topo-node" data-node="g14" tabindex="0" role="button">
               <rect class="node-box node-signal" x="840" y="254" width="228" height="154" rx="8" stroke-width="1.8" />
-              <text class="node-title" x="954" y="286" text-anchor="middle" font-family="Lexend, sans-serif" font-size="14" font-weight="700">ROG Zephyrus G14</text>
-              <text class="node-meta-signal" x="954" y="308" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11">Tailscale · 100.82.58.68</text>
-              <text class="node-sub" x="954" y="334" text-anchor="middle" font-family="Lexend, sans-serif" font-size="11.5">Ryzen 7 5800HS · 16 GB · 1 TB</text>
-              <text class="node-sub" x="954" y="356" text-anchor="middle" font-family="Lexend, sans-serif" font-size="11.5">Agentes de código + SSH + Deploys</text>
+              <text class="node-title" x="954" y="286" text-anchor="middle" font-family="Lexend, sans-serif" font-size="14" font-weight="700">PC Linux o VM dev</text>
+              <text class="node-meta-signal" x="954" y="308" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11">Red privada Tailscale</text>
+              <text class="node-sub" x="954" y="334" text-anchor="middle" font-family="Lexend, sans-serif" font-size="11.5">Cualquier PC Linux o VM Proxmox</text>
+              <text class="node-sub" x="954" y="356" text-anchor="middle" font-family="Lexend, sans-serif" font-size="11.5">T3 Code (PC/móvil) + SSH + Deploys</text>
               <text class="node-meta-signal" x="954" y="384" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10">Opera pve, hermes y dokploy</text>
             </g>
           </svg></div>
@@ -250,7 +250,7 @@
         <div class="section-header">
           <h2 class="section-title">Cloudflare Tunnel y Tailscale: dos problemas distintos</h2>
           <p class="section-lead">
-            Muchos se confunden al arrancar y tratan de usar uno para todo. En este homelab se complementan: uno publica páginas para cualquiera sin abrir puertos; el otro conecta tu G14 y tu celular a tu red privada.
+            Muchos se confunden al arrancar y tratan de usar uno para todo. En este homelab se complementan: uno publica páginas para cualquiera sin abrir puertos; el otro conecta tu PC/VM y tu celular a tu red privada.
           </p>
         </div>
 
@@ -294,12 +294,12 @@
               <span class="access-tag is-private">Red privada WireGuard</span>
             </div>
             <p>
-              Sirve cuando querés entrar desde la G14 o el celular como si estuvieras conectado al cable de casa, sin exponer consolas de administración a internet.
+              Sirve cuando querés entrar desde tu PC con Linux, una VM o el celular como si estuvieras conectado al cable de casa, sin exponer consolas de administración a internet.
             </p>
             <div class="packet-steps">
               <div class="packet-step">
                 <span class="step-num">01</span>
-                <p><strong>Identidad primero:</strong> instalás Tailscale en tu notebook (<span class="mono">g14</span>), celular y en el LXC <span class="mono">tailscale</span> (.104) usando tu misma cuenta.</p>
+                <p><strong>Identidad primero:</strong> instalás Tailscale en tu PC con Linux (o VM dev), tu celular y en el LXC <span class="mono">tailscale</span> (.104) usando tu misma cuenta.</p>
               </div>
               <div class="packet-step">
                 <span class="step-num">02</span>

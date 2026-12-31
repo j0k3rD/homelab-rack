@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Homelab Interactive Guide — Live Verified PVE + G14 Data & Controllers
-   Relevado directo desde pve (Proxmox VE 9.2.3), dok (Dokploy) y g14 (Omarchy)
+   Homelab Interactive Guide — Live Verified PVE + Dev Workstation Data
+   Relevado directo desde pve (Proxmox VE 9.2.3) y dok (Dokploy)
    ========================================================================== */
 
 import { mountLayout } from './layout.js';
@@ -22,7 +22,7 @@ const HARDWARE = {
     detailsTitle: 'Qué coordina este nodo hoy',
     details: [
       'Bridge de red vmbr0 (192.168.100.100/24) + salida IPv6 vía CloudflareWARP para contenedores internos.',
-      '3 VMs activas: truenas (101), arr (100) y dokploy (115), más 1 VM dev (123) apagada desde que llegó la G14.',
+      '3 VMs activas: truenas (101), arr (100) y dokploy (115), más 1 VM dev (123) apagada como alternativa lista para programar directo en Proxmox.',
       '16 LXCs activos cubriendo DNS (AdGuard), túnel público (cloudflared), proxy (NPM), Tailscale, media, fotos y agentes IA.',
       '32 GB es el tope físico de esta mother H110M, suficiente hoy con 10 GiB disponibles.'
     ],
@@ -114,25 +114,25 @@ const HARDWARE = {
       'Centralizar los datos en TrueNAS separa el almacenamiento del cómputo: podés recrear un contenedor LXC de cero y volver a montar sus archivos en segundos.'
   },
   g14: {
-    slot: 'Estación Dev · g14',
-    status: 'Online · Tailscale 100.82.58.68',
-    title: 'ASUS ROG Zephyrus G14 (Programación)',
+    slot: 'Estación Dev · Linux o VM',
+    status: 'Online · Red privada Tailscale',
+    title: 'PC con Linux o VM en Proxmox (Programación)',
     summary:
-      'Tu máquina diaria de desarrollo corriendo Omarchy Linux. Acá programás, corrés agentes de código (T3 Code, OpenCode, agy y cursor-agent) y operás el servidor por SSH sobre Tailscale desde cualquier lugar.',
+      'No necesitás una notebook específica ni una distro en particular: cualquier PC con Linux —o directamente una VM Linux dentro de Proxmox— sirve para programar, correr T3 Code y agentes de código, y operar el servidor por Tailscale (incluso desde el celular).',
     specs: [
-      { label: 'Procesador', value: 'Ryzen 7 5800HS (8C / 16T)' },
-      { label: 'Memoria RAM', value: '15 GiB visibles (16 GB nominal) + swapfile 15G / zram 7.5G' },
-      { label: 'Almacenamiento', value: 'NVMe 953,9G (LUKS + btrfs 198G + NTFS 753G)' },
-      { label: 'Sistema', value: 'Omarchy 4.6.1 · Hyprland 0.57.2' }
+      { label: 'Opción 1 (física)', value: 'Cualquier PC o laptop con Linux (Ubuntu, Debian, Arch, etc.)' },
+      { label: 'Opción 2 (virtual)', value: 'VM Linux en Proxmox (4 vCPU · 8–12 GB RAM)' },
+      { label: 'Ejemplo usado acá', value: 'Laptop Linux (Ryzen 7 · 16 GB RAM)' },
+      { label: 'Acceso remoto', value: 'Tailscale + T3 Code (desktop y celular)' }
     ],
     detailsTitle: 'Cómo trabaja junto al servidor pve',
     details: [
-      'Conectada a la red privada Tailscale (100.82.58.68) con acceso directo a Hermes (100.101.52.8), Dokploy y AdGuard.',
-      'Reemplazó a la VM 123 (dev) de 12 GB en Proxmox, liberando esa RAM para el servidor.',
-      'El código se edita y prueba en la G14; los agentes 24/7, bases de datos y apps web viven en pve.'
+      'Conectada a la red privada Tailscale con acceso directo a Hermes (.120), Dokploy (.115), AdGuard y Proxmox sin abrir puertos.',
+      'Si preferís no tener una PC prendida aparte, la VM 123 (dev) en Proxmox cumple exactamente el mismo rol dentro del servidor.',
+      'Desde el celular (Android/iOS) podés abrir T3 Code conectado a esa PC/VM para lanzar tareas de código, y usar la app oficial de Hermes para tus agentes 24/7.'
     ],
     why:
-      'Dividir roles es clave: la notebook te da potencia interactiva y movilidad para programar; el servidor en casa queda encendido 24/7 ejecutando crons, servicios y bots. <a href="./entorno-g14.html">Ver entorno G14 y flujo con T3 Code →</a>'
+      'Separar el entorno interactivo de desarrollo de los servicios 24/7 te da orden y libertad: elegís entre tu PC con Linux o una VM en Proxmox. <a href="./entorno-g14.html">Ver alternativas y T3 Code en el celular →</a>'
   },
   router: {
     slot: 'Red · Gateway',
@@ -150,7 +150,7 @@ const HARDWARE = {
     details: [
       'El servidor pve entra por cable Ethernet fijo (192.168.100.100) y centraliza DNS en AdGuard (.116).',
       'Cloudflare Tunnel (.109) publica sitios *.aaronmoya.com.ar sin tocar el firewall del router.',
-      'Tailscale (.104) permite entrar a toda la LAN desde la G14 o el celular aunque estés en 4G o en la oficina.'
+      'Tailscale (.104) permite entrar a toda la LAN desde tu PC con Linux, una VM o el celular aunque estés en 4G o en la oficina.'
     ],
     why:
       'Incluso con el router estándar del proveedor podés montar un homelab completo y seguro: Cloudflare Tunnel y Tailscale eliminan la necesidad de abrir puertos o pedir IP fija.'
@@ -166,10 +166,10 @@ const SCENARIOS = {
     readout: 'RAM 20 / 31 GiB (64%) · VRAM sin medición hoy'
   },
   dev: {
-    text: 'Programando desde la G14: editás código localmente en Omarchy con tus agentes de desarrollo y te conectás por Tailscale (100.82.58.68 → 100.101.52.8) para revisar logs en Hermes, consultar pve o desplegar contenedores en Dokploy (.115).',
+    text: 'Programando desde tu PC con Linux, VM dev o T3 Code en el celular: editás código con tus agentes de desarrollo y te conectás por la red privada Tailscale para revisar logs en Hermes (.120), consultar pve o desplegar contenedores en Dokploy (.115).',
     ramPct: 64,
     vramPct: 0,
-    readout: 'Escenario ilustrativo · G14 ↔ Tailscale ↔ pve'
+    readout: 'Escenario ilustrativo · PC Linux / VM ↔ Tailscale ↔ pve'
   },
   ai: {
     text: 'Inferencia IA con la RTX 3060: los agentes en Hermes (.120) usan la cadena opencode-go deepseek-v4.1-flash → Gemini gemini-3-flash-preview → xai-oauth grok-4-fast-non-reasoning → bonsai local, además de Ollama (.111) y llama-server (.102) sobre la RTX 3060 12 GB.',
@@ -199,7 +199,7 @@ const STACKS = {
       { cls: 'is-hw', name: 'Hardware físico pve (i5-7400 · 32 GB)', meta: 'Bare-metal' }
     ],
     example:
-      'Hoy corren 3 VMs en pve: truenas (101, 2c/4 GB con los 2×1 TB passthrough), dokploy (115, 4c/6 GB para Docker Swarm) y arr (100, 2c/4 GB). Hay una 4ta VM dev (123) apagada desde que llegó la G14.'
+      'Hoy corren 3 VMs en pve: truenas (101, 2c/4 GB con los 2×1 TB passthrough), dokploy (115, 4c/6 GB para Docker Swarm) y arr (100, 2c/4 GB). Hay una 4ta VM dev (123) apagada como alternativa lista si preferís programar directo dentro de Proxmox.'
   },
   lxc: {
     title: 'Contenedor Linux (LXC)',
@@ -227,7 +227,7 @@ const STACKS = {
       { cls: 'is-hw', name: 'Hardware físico pve (SSD 480 GB)', meta: 'Bare-metal' }
     ],
     example:
-      'En dok (.115) corren hoy smartservices, finanzas, planner, cámaras, jaeger, rustdesk (hbbs/hbbr) y esta misma web (homelab-site).'
+      'En dok (.115) corren hoy apps web propias, bases PostgreSQL/Redis, herramientas de observabilidad, RustDesk (hbbs/hbbr) y esta misma web (homelab-site).'
   }
 };
 
@@ -245,10 +245,10 @@ const TOPO_NODES = {
     desc: 'Enruta la red local 192.168.100.0/24 sin abrir puertos hacia internet. Todo el DNS local se resuelve contra AdGuard (.116).'
   },
   g14: {
-    title: 'ROG Zephyrus G14 (Estación de programación)',
-    ip: 'Tailscale 100.82.58.68',
-    desc: 'Notebook Linux (Omarchy, Ryzen 7 5800HS, 16 GB RAM). Se conecta por Tailscale directo a Hermes (.120), Dokploy (.115) y pve (.100) para programar y desplegar.',
-    link: { label: 'Omarchy Linux', url: 'https://omarchy.org' }
+    title: 'Estación de programación (PC Linux o VM)',
+    ip: 'Red privada Tailscale',
+    desc: 'Cualquier PC con Linux —o una VM Linux dentro de Proxmox— corriendo T3 Code y agentes de código. Se conecta por Tailscale directo a Hermes (.120), Dokploy (.115) y pve (.100), y también podés operarla desde el celular.',
+    link: { label: 'Docs de Tailscale', url: 'https://tailscale.com/kb' }
   },
   adguard: {
     title: 'LXC 116 · AdGuard Home (DNS)',
@@ -271,7 +271,7 @@ const TOPO_NODES = {
   tailscale: {
     title: 'LXC 104 · Tailscale (Subnet Router + Exit Node)',
     ip: '192.168.100.104',
-    desc: '1 vCPU / 256 MB RAM. Puerta privada WireGuard que expone la red 192.168.100.0/24 a la G14 y el celular estés donde estés.',
+    desc: '1 vCPU / 256 MB RAM. Puerta privada WireGuard que expone la red 192.168.100.0/24 a tu PC/VM y tu celular estés donde estés.',
     link: { label: 'Script LXC Tailscale', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=tailscale' }
   },
   truenas: {
@@ -295,7 +295,7 @@ const TOPO_NODES = {
   hermes: {
     title: 'LXC 120 · Hermes Agent + SearxNG',
     ip: '192.168.100.120 · .121',
-    desc: '2 vCPU / 6 GB RAM / 100 GB disco + /mnt/notes. Corre los agentes IA 24/7 con DeepSeek (opencode-go), Gemini, Grok (xai-oauth) y bonsai local, Telegram, crons y búsqueda web privada vía SearxNG (.121).',
+    desc: '2 vCPU / 6 GB RAM / 100 GB disco + /mnt/notes. Corre los agentes IA 24/7 con DeepSeek (opencode-go), Gemini, Grok (xai-oauth) y bonsai local, app oficial Android/iOS, Telegram opcional, crons y búsqueda web privada vía SearxNG (.121).',
     link: { label: 'Hermes Agent (GitHub)', url: 'https://github.com/NousResearch/hermes-agent' }
   },
   gpuapps: {
@@ -308,7 +308,7 @@ const TOPO_NODES = {
 
 const FLOWS = {
   all: {
-    caption: 'Arquitectura real (relevamiento 31-dic-2026): un servidor Proxmox (pve · 192.168.100.100) con los 19 servicios + tu estación ROG Zephyrus G14 conectada por Tailscale.',
+    caption: 'Arquitectura real (relevamiento 31-dic-2026): un servidor Proxmox (pve · 192.168.100.100) con los 19 servicios + tu estación de desarrollo (PC con Linux o VM) conectada por Tailscale.',
     nodes: null,
     links: null
   },
@@ -318,7 +318,7 @@ const FLOWS = {
     links: ['l-inet-rt', 'l-cf-inet', 'l-cf-npm', 'l-npm-dok']
   },
   dev: {
-    caption: 'Flujo diario de programación: desde la ROG Zephyrus G14 (Omarchy) abrís túnel WireGuard vía Tailscale (.104 / directo) hacia Hermes (.120), Dokploy (.115) o la consola de Proxmox sin exponer nada a internet.',
+    caption: 'Flujo diario de programación: desde tu PC con Linux, una VM dev o T3 Code en el celular abrís túnel WireGuard vía Tailscale (.104) hacia Hermes (.120), Dokploy (.115) o la consola de Proxmox sin exponer nada a internet.',
     nodes: ['g14', 'tailscale', 'hermes', 'dokploy'],
     links: ['l-g14-ts', 'l-ts-hermes', 'l-ts-dok']
   },
@@ -339,10 +339,10 @@ const SERVICES = [
   { id: '100', name: 'arr', kind: 'VM', state: 'running', ip: '192.168.100.110', spec: '2c / 4 GB · 30 GB ZFS', role: 'Sonarr, Radarr, Prowlarr, Bazarr, Jellyseerr y qBittorrent.', logo: 'media', links: [{ label: 'Sonarr', url: 'https://sonarr.tv', logo: 'sonarr' }, { label: 'Radarr', url: 'https://radarr.video', logo: 'radarr' }, { label: 'qBit', url: 'https://www.qbittorrent.org', logo: 'qbittorrent' }] },
   { id: '101', name: 'truenas', kind: 'VM', state: 'running', ip: '192.168.100.101', spec: '2c / 4 GB · 2×1 TB HDD', role: 'TrueNAS CE: storage NFS en mirror ZFS + Cloud Sync a Cloudflare R2.', logo: 'truenas', links: [{ label: 'TrueNAS', url: 'https://www.truenas.com/truenas-community-edition/' }] },
   { id: '115', name: 'dokploy', kind: 'VM', state: 'running', ip: '192.168.100.115', spec: '4c / 6 GB · 100 GB SSD', role: 'Docker Swarm + Traefik: apps web propias, bases Postgres/Redis, RustDesk y esta landing.', logo: 'dokploy', links: [{ label: 'Dokploy', url: 'https://dokploy.com', logo: 'dokploy' }, { label: 'Docker', url: 'https://www.docker.com', logo: 'docker' }] },
-  { id: '123', name: 'dev', kind: 'VM', state: 'stopped', ip: 'Sin IP (apagada)', spec: '4c / 12 GB · 80 GB SSD', role: 'VM dev temporal usada antes de sumar la ROG Zephyrus G14; guardada como respaldo.', logo: 'terminal', links: [{ label: 'Ubuntu Server', url: 'https://ubuntu.com/download/server' }] },
+  { id: '123', name: 'dev', kind: 'VM', state: 'stopped', ip: 'Sin IP (apagada)', spec: '4c / 12 GB · 80 GB SSD', role: 'VM Linux dev de respaldo: alternativa lista para programar y correr T3 Code directo en Proxmox sin otra PC.', logo: 'terminal', links: [{ label: 'Ubuntu Server', url: 'https://ubuntu.com/download/server' }] },
   { id: '102', name: 'jellyfin', kind: 'LXC', state: 'running', ip: '192.168.100.102', spec: '2c / 2 GB + RTX 3060', role: 'Media server con transcodificación por hardware + servidor llama.cpp.', logo: 'jellyfin', links: [{ label: 'Jellyfin', url: 'https://jellyfin.org' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=jellyfin' }] },
   { id: '103', name: 'nginxproxymanager', kind: 'LXC', state: 'running', ip: '192.168.100.103', spec: '2c / 1 GB · 8 GB ZFS', role: 'Reverse proxy central con certificados SSL Let\'s Encrypt para subdominios internos y públicos.', logo: 'nginx', links: [{ label: 'NPM', url: 'https://nginxproxymanager.com' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=nginxproxymanager' }] },
-  { id: '104', name: 'tailscale', kind: 'LXC', state: 'running', ip: '192.168.100.104', spec: '1c / 256 MB · 2 GB ZFS', role: 'Subnet router y exit node WireGuard para entrar a la LAN desde la G14 o el celu.', logo: 'tailscale', links: [{ label: 'Tailscale', url: 'https://tailscale.com' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=tailscale' }] },
+  { id: '104', name: 'tailscale', kind: 'LXC', state: 'running', ip: '192.168.100.104', spec: '1c / 256 MB · 2 GB ZFS', role: 'Subnet router y exit node WireGuard para entrar a la LAN desde tu PC/VM o el celular.', logo: 'tailscale', links: [{ label: 'Tailscale', url: 'https://tailscale.com' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=tailscale' }] },
   { id: '105', name: 'docmost', kind: 'LXC', state: 'running', ip: '192.168.100.105', spec: '2c / 1 GB · 8 GB ZFS', role: 'Wiki interna y documentación técnica self-hosted.', logo: 'docmost', links: [{ label: 'Docmost', url: 'https://docmost.com' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=docmost' }] },
   { id: '106', name: 'crafty-controller', kind: 'LXC', state: 'running', ip: '192.168.100.106', spec: '2c / 2 GB · 16 GB SSD', role: 'Panel web para levantar y administrar servidores de Minecraft.', logo: 'crafty', links: [{ label: 'Crafty', url: 'https://craftycontrol.com' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=crafty-controller' }] },
   { id: '107', name: 'uptimekuma', kind: 'LXC', state: 'running', ip: '192.168.100.107', spec: '1c / 512 MB · 4 GB ZFS', role: 'Monitoreo 24/7 de servicios y alertas automáticas por Telegram.', logo: 'uptimekuma', links: [{ label: 'Uptime Kuma', url: 'https://github.com/louislam/uptime-kuma' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=uptimekuma' }] },
@@ -353,7 +353,7 @@ const SERVICES = [
   { id: '113', name: 'glance', kind: 'LXC', state: 'running', ip: '192.168.100.113', spec: '1c / 256 MB · 2 GB ZFS', role: 'Dashboard unificado del homelab con widgets y métricas.', logo: 'glance', links: [{ label: 'Glance', url: 'https://github.com/glanceapp/glance' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=glance' }] },
   { id: '114', name: 'speedtest-tracker', kind: 'LXC', state: 'running', ip: '192.168.100.114', spec: '1c / 512 MB · 4 GB ZFS', role: 'Mide velocidad real y latencia de la conexión a internet periódicamente.', logo: 'speedtest', links: [{ label: 'Speedtest Tracker', url: 'https://docs.speedtest-tracker.dev' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=speedtest-tracker' }] },
   { id: '116', name: 'adguard', kind: 'LXC', state: 'running', ip: '192.168.100.116', spec: '2c / 1 GB · 8 GB ZFS', role: 'DNS principal de la red: bloquea ads/trackers y resuelve dominios locales.', logo: 'adguard', links: [{ label: 'AdGuard Home', url: 'https://adguard.com/en/adguard-home/overview.html' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=adguard' }] },
-  { id: '120', name: 'hermes', kind: 'LXC', state: 'running', ip: '192.168.100.120', spec: '2c / 6 GB · 100 GB SSD', role: 'Hermes Agent 24/7 con perfiles aislados, cadena DeepSeek/Gemini/Grok/bonsai local, Telegram, crons y /mnt/notes.', logo: 'hermes', links: [{ label: 'Hermes Agent', url: 'https://github.com/NousResearch/hermes-agent' }, { label: 'OpenCode', url: 'https://opencode.ai', logo: 'opencode' }] },
+  { id: '120', name: 'hermes', kind: 'LXC', state: 'running', ip: '192.168.100.120', spec: '2c / 6 GB · 100 GB SSD', role: 'Hermes Agent 24/7 con perfiles aislados, app Android/iOS, Telegram opcional, crons y /mnt/notes.', logo: 'hermes', links: [{ label: 'Hermes Agent', url: 'https://github.com/NousResearch/hermes-agent' }, { label: 'OpenCode', url: 'https://opencode.ai', logo: 'opencode' }] },
   { id: '121', name: 'searxng', kind: 'LXC', state: 'running', ip: '192.168.100.121', spec: '1c / 512 MB · 8 GB ZFS', role: 'Metabuscador privado que consultan los agentes IA sin rastreo ni límites.', logo: 'searxng', links: [{ label: 'SearxNG', url: 'https://docs.searxng.org' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=searxng' }] },
   { id: '122', name: 'blog', kind: 'LXC', state: 'running', ip: '192.168.100.122', spec: '1c / 512 MB · 8 GB ZFS', role: 'Entorno local de desarrollo y preview del blog técnico.', logo: 'blog', links: [{ label: 'Astro', url: 'https://astro.build' }] }
 ];
@@ -437,8 +437,8 @@ hermes doctor                       # verifica que el proveedor responda OK`,
     meta: '~/.hermes/profiles/<nombre>/',
     logos: ['hermes'],
     desc: 'No necesitás un servidor nuevo por cada agente ni editar archivos a mano. Le pedís a Hermes que cree perfiles aislados y él arma la carpeta con su SOUL.md, memoria y skills. Cada perfil queda separado para que tus finanzas no se mezclen con el código de tus proyectos.',
-    codeLabel: 'Mensajes para Hermes (Telegram o terminal)',
-    code: `# Opción 1: hablarle directo por Telegram
+    codeLabel: 'Mensajes para Hermes (app móvil, web, Telegram o terminal)',
+    code: `# Opción 1: hablarle directo desde la app de Hermes (Android/iOS) o Telegram
 "Creá un perfil llamado finanzas con su propio SOUL.md.
 Registrá cada gasto en ~/finanzas/gastos.db con fecha, monto,
 categoría y medio de pago. No inventes saldos ni guardes
@@ -454,27 +454,30 @@ tests y PRs de ~/projects. Nunca hagas push ni merge sin mi OK."`,
   },
   {
     num: '05',
-    shortTitle: 'Telegram + Cron + Tailscale',
-    shortSub: 'Operación 24/7 desde el celular',
-    title: 'Hablarle por Telegram y programar rutinas automáticas',
-    meta: 'Servicio systemd + Cron nativo',
-    logos: ['telegram', 'tailscale'],
-    desc: 'El paso que convierte un chat en un asistente 24/7: vinculás un bot de Telegram (creado en @BotFather), instalás el gateway como servicio del sistema y programás crons que te escriben solo cuando hay novedades.',
-    codeLabel: 'Gateway 24/7 y cron de finanzas',
-    code: `# 1. Vincular tu bot de Telegram (pide token de @BotFather y tu user ID)
-hermes gateway setup
-
-# 2. Instalar el gateway como servicio persistente (sobrevive a reinicios)
+    shortTitle: 'App móvil, Telegram y Crons',
+    shortSub: 'Android/iOS, web o Telegram 24/7',
+    title: 'Usarlo desde la app Android/iOS (o Telegram) y programar rutinas',
+    meta: 'App oficial · Gateway systemd · Cron nativo',
+    logos: ['hermes', 'tailscale', 'telegram'],
+    desc: 'No hace falta crear un bot de Telegram sí o sí: Hermes tiene app oficial para Android e iOS (y web UI por Tailscale) para hablar con tus perfiles y recibir avisos en el celular. Si además querés Telegram, el gateway te deja sumarlo como canal opcional y correr crons 24/7.',
+    codeLabel: 'Servicio 24/7, conexión móvil y cron de finanzas',
+    code: `# 1. Instalar el servicio persistente de Hermes (sobrevive a reinicios)
 hermes gateway install
 
-# 3. Programar chequeo diario de gastos a las 08:00
+# 2. En el celular (Android o iOS): instalás la app oficial de Hermes
+#    y la conectás a tu servidor sobre Tailscale (sin abrir puertos).
+
+# 3. (Opcional) Si también querés bot de Telegram:
+hermes gateway setup
+
+# 4. Programar chequeo diario de gastos a las 08:00
 hermes -p finanzas cron add "resumen-gastos" \\
   --schedule "0 8 * * *" \\
-  --prompt "Revisá nuevos movimientos en ~/finanzas. Si hay gastos sin etiquetar, enviame un resumen corto por Telegram para categorizarlos."
+  --prompt "Revisá nuevos movimientos en ~/finanzas. Si hay gastos sin etiquetar, enviame un resumen corto para categorizarlos."
 
-# 4. Listar crons activos
+# 5. Listar crons activos
 hermes -p finanzas cron list`,
-    note: 'Con Tailscale instalado en tu homelab y en tu notebook (como la G14 acá), entrás por SSH al contenedor desde la oficina o desde 4G sin abrir un solo puerto en tu router.'
+    note: 'Con Tailscale en tu homelab y en el teléfono entrás tanto a la app de Hermes (para agentes 24/7) como a T3 Code móvil (para tareas de programación en tu PC Linux o VM) sin abrir un solo puerto en tu router.'
   }
 ];
 
@@ -493,7 +496,7 @@ const PROFILES = {
 cron:
   - name: sync-movimientos-diario
     schedule: "0 8 * * *"
-    delivery: telegram`,
+    delivery: app  # o telegram (opcional)`,
     userMsg: 'Cargá $18.400 en supermercado con débito y decime cuánto me queda del presupuesto de comida este mes.',
     botMsg:
       'Anotado en <code>~/finanzas/gastos.db</code> (categoría: Comida · débito). Llevás $142.900 gastados sobre un tope de $220.000, te quedan $77.100 para los próximos 11 días.'
@@ -511,7 +514,7 @@ cron:
 cron:
   - name: backup-config-github
     schedule: "0 10 * * *"
-    delivery: telegram`,
+    delivery: app  # o telegram (opcional)`,
     userMsg: '@proyectos revisá si los tests de ~/projects/mi-api pasan en main y preparame un resumen de los PRs abiertos.',
     botMsg:
       'Corrí <code>pytest</code> en <code>~/projects/mi-api</code>: 42/42 OK (1.8 s). Tenés 1 PR abierto (#14 refactor auth) pendiente de review. No hice push ni merge; avisame si querés que revise el diff.'
@@ -639,17 +642,17 @@ docker ps --format "table {{.Names}}\t{{.Status}}"`,
   {
     num: '06',
     shortTitle: 'Levantar Hermes Agent + IA',
-    shortSub: 'Tu agente 24/7 en Telegram (~15 min)',
-    title: 'Instalar Hermes Agent, elegir proveedor y hablarle por Telegram',
+    shortSub: 'Tu agente 24/7 en app móvil o Telegram (~15 min)',
+    title: 'Instalar Hermes Agent, elegir proveedor y conectarlo al celular',
     meta: 'Fase 6 de 7 · ~15 minutos · LXC dedicado',
-    logos: ['hermes', 'openai', 'claude', 'telegram'],
+    logos: ['hermes', 'openai', 'claude', 'tailscale'],
     summary:
-      'Acá armás el corazón de tus agentes de IA: un LXC limpio con Hermes Agent conectado al proveedor que elijas (ChatGPT Plus por OAuth, OpenCode, Gemini gratis, Claude por API u Ollama local) y a tu bot privado de Telegram.',
+      'Acá armás el corazón de tus agentes de IA: un LXC limpio con Hermes Agent conectado al proveedor que elijas (ChatGPT Plus por OAuth, OpenCode, Gemini gratis, Claude por API u Ollama local) y accesible desde la app oficial de Android/iOS o Telegram opcional.',
     actions: [
       'Creá un LXC Ubuntu 24.04 (2 vCPU, 2–4 GB RAM, 20+ GB disco) con usuario dedicado <code>hermes</code> (los comandos exactos están en la <a href="./hermes.html">Guía Hermes IA</a>).',
       'Ejecutá el instalador oficial de <a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener noreferrer"><strong>Hermes Agent</strong></a> y conectá tu proveedor con <code>hermes login</code> (ej. <code>openai-codex</code> con ChatGPT Plus, o <code>qwen-oauth</code> gratis) o tu API key (<a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer">Gemini</a>, <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer">OpenCode</a>, <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer">Claude</a> u <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">OpenRouter</a>).',
-      'Creá un bot en Telegram con <code>@BotFather</code>, vinculalo con <code>hermes gateway setup</code> e instalalo como servicio con <code>hermes gateway install</code>.',
-      'Escribile desde Telegram para que cree tus perfiles de <strong>finanzas</strong> y <strong>proyectos</strong> y programe tus crons sin editar archivos.'
+      'Instalá el servicio persistente con <code>hermes gateway install</code> y conectá la <strong>app oficial de Hermes (Android/iOS)</strong> vía Tailscale. Si preferís Telegram, también podés vincular un bot con <code>hermes gateway setup</code>.',
+      'Escribile desde el celular para que cree tus perfiles de <strong>finanzas</strong> y <strong>proyectos</strong> y programe tus crons sin editar archivos.'
     ],
     codeLabel: 'Resumen rápido dentro del LXC de Hermes',
     code: `curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash
@@ -657,9 +660,9 @@ source ~/.bashrc
 hermes setup
 # Elegí tu modelo (OAuth suscripción, API key o local)
 hermes model
-hermes gateway setup && hermes gateway install`,
+hermes gateway install   # sumá "hermes gateway setup" si querés Telegram`,
     verify:
-      'Listo cuando le mandás "hola, chequeá tu estado" por Telegram desde el celular y Hermes te responde en segundos.'
+      'Listo cuando le mandás "hola, chequeá tu estado" desde la app de Hermes (o Telegram) en el celular y te responde en segundos.'
   },
   {
     num: '07',
@@ -1134,7 +1137,7 @@ function initHermesProfiles() {
     profileBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.profile === key));
     profTree.textContent = p.tree;
     profConfig.textContent = p.config;
-    if (profChatMeta) profChatMeta.textContent = `Telegram · Gateway activo · perfil @${key}`;
+    if (profChatMeta) profChatMeta.textContent = `App Hermes / Telegram · Gateway activo · perfil @${key}`;
     if (profUserMsg) profUserMsg.textContent = p.userMsg;
     if (profBotMsg) profBotMsg.innerHTML = p.botMsg;
   }

@@ -7,7 +7,7 @@
        * Kingston SA400 240 GB SSD (ZFS rpool)
        * Kingston SA400 480 GB SSD (ssd480: Dokploy, Hermes, Ollama)
        * 2x 1 TB HDD Mirror Cage (Seagate + Toshiba -> TrueNAS)
-   - ASUS ROG Zephyrus G14 (g14 · Omarchy Linux · Ryzen 7 5800HS · Tailscale)
+   - Dev Workstation (PC con Linux o VM en Proxmox · Tailscale)
    - LAN Router / Gateway (192.168.100.1) + physical Ethernet & Tailscale links
    ========================================================================== */
 
@@ -424,7 +424,7 @@ function createRackWorkbench(options) {
   }
 
   // ========================================================================
-  // 2. ROG ZEPHYRUS G14 (Dev Workstation at x = +2.25)
+  // 2. ESTACIÓN DEV (PC con Linux o VM en Proxmox, at x = +2.25)
   // ========================================================================
   {
     const g = new THREE.Group();
@@ -458,14 +458,14 @@ function createRackWorkbench(options) {
     lid.position.set(0, 0.69, 0);
     lidPivot.add(lid);
 
-    // Crisp canvas terminal screen on G14
+    // Crisp canvas terminal screen on Dev workstation
     g14ScreenState = createCanvasTexture(
       [
-        'aaron@g14  Omarchy Linux',
-        'CPU: Ryzen 7 5800HS 8C/16T',
-        'TS:  100.82.58.68 -> hermes',
+        'dev@linux  (PC o VM)',
+        'T3 Code + Agentes de codigo',
+        'Tailscale -> pve / hermes',
         '$ ssh hermes "hermes status"',
-        'OK · DeepSeek + Telegram live'
+        'OK · App movil + Crons live'
       ],
       {
         width: 420,
@@ -495,7 +495,7 @@ function createRackWorkbench(options) {
     g.add(g14Rim);
 
     root.add(g);
-    registerUnit('g14', 'Estación Dev · ROG Zephyrus G14 (Omarchy)', g, new THREE.Vector3(0, 0.16, 0.28), 0x1d4ed8);
+    registerUnit('g14', 'Estación Dev · PC con Linux (o VM)', g, new THREE.Vector3(0, 0.16, 0.28), 0x1d4ed8);
     units.get('g14').highlightMats.push(g14Rim.material);
   }
 

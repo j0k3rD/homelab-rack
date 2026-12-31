@@ -79,8 +79,8 @@
         <rect x="70" y="490" width="210" height="90" rx="6" fill="rgba(6,78,59,0.4)" stroke="#34d399" stroke-width="1.5"/>
         <text x="175" y="512" fill="white" font-size="11" font-weight="600" text-anchor="middle">dokploy VM · .115</text>
         <text x="175" y="530" fill="#a7f3d0" font-size="9" text-anchor="middle">4c/6GB · Docker swarm</text>
-        <text x="175" y="546" fill="#a7f3d0" font-size="8" text-anchor="middle">smartservices · presupuestito</text>
-        <text x="175" y="562" fill="#a7f3d0" font-size="8" text-anchor="middle">camaras · club-house</text>
+        <text x="175" y="546" fill="#a7f3d0" font-size="8" text-anchor="middle">apps web · Postgres · Redis</text>
+        <text x="175" y="562" fill="#a7f3d0" font-size="8" text-anchor="middle">servicios propios · landing</text>
 
         <!-- LXCs group -->
         <rect x="310" y="490" width="260" height="270" rx="8" fill="rgba(8,51,68,0.25)" stroke="#22d3ee" stroke-width="1"/>
@@ -93,7 +93,7 @@
         <text x="440" y="648" fill="#64748b" font-size="8" text-anchor="middle">consumen NFS de truenas</text>
         <text x="440" y="664" fill="#64748b" font-size="8" text-anchor="middle">(jellyfin · immich · ollama)</text>
         <text x="440" y="688" fill="#64748b" font-size="8" text-anchor="middle">expuestos por NPM .103</text>
-        <text x="440" y="704" fill="#64748b" font-size="8" text-anchor="middle">→ dash.aaronmoya.com.ar</text>
+        <text x="440" y="704" fill="#64748b" font-size="8" text-anchor="middle">→ subdominios internos</text>
 
         <!-- NFS arrow internal -->
         <path d="M 282 430 L 380 430 L 380 488" fill="none" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#arrowhead)"/>
@@ -128,7 +128,7 @@
         <rect x="920" y="490" width="220" height="90" rx="6" fill="rgba(136,19,55,0.4)" stroke="#fb7185" stroke-width="1.5"/>
         <text x="1030" y="512" fill="white" font-size="11" font-weight="600" text-anchor="middle">glance · .113</text>
         <text x="1030" y="530" fill="#fda4af" font-size="9" text-anchor="middle">dashboard</text>
-        <text x="1030" y="546" fill="#fda4af" font-size="8" text-anchor="middle">dash.aaronmoya.com.ar</text>
+        <text x="1030" y="546" fill="#fda4af" font-size="8" text-anchor="middle">panel interno del homelab</text>
         <text x="1030" y="562" fill="#fda4af" font-size="7" text-anchor="middle">consume speedtest .114</text>
 
         <!-- speedtest -->
