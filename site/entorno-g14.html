@@ -34,75 +34,307 @@
       <div class="container">
         <h2 class="sr-only">Flujo de cambios en el entorno dev</h2>
 
-        <div class="g14-flow-shell">
-          <p class="g14-flow-label">De un pedido al sitio en vivo</p>
-          <div class="g14-flow-diagram" role="group" aria-label="Flujo de un cambio: Aaron, orquestador, T3 Code en escritorio o celular, Hermes, worktree en PC Linux o VM, rama en GitHub, review, merge con confirmación y deploy">
-            <div class="g14-node g14-node-paco">
-              <span class="g14-node-kicker">Entrada</span>
-              <strong>Aaron</strong>
-              <span class="g14-desc">Pide el cambio o decide qué se hace.</span>
+        <div class="g14-flow-shell wf-shell">
+          <div class="wf-head">
+            <div>
+              <p class="g14-flow-label">De un pedido al resultado · grafo interactivo</p>
+              <p class="wf-subtitle">Elegí un ejemplo real para seguir el recorrido en el grafo o tocá cualquier nodo.</p>
             </div>
-            <span class="g14-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg></span>
-            <div class="g14-entry-grid">
-              <div class="g14-node">
-                <div class="g14-node-head">
-                  <span class="logo-tile"><img src="./assets/logos/tailscale.svg" alt="" width="15" height="15"></span>
-                  <strong>Orquestador por SSH</strong>
-                </div>
-                <p>Entra al entorno dev por Tailscale SSH, lanza threads de T3, corre tests y sube ramas sin tocar producción.</p>
-                <span class="g14-tag">Orquesta</span>
-              </div>
-              <div class="g14-node">
-                <div class="g14-node-head">
-                  <span class="logo-tile"><img src="./assets/logos/terminal.svg" alt="" width="15" height="15"></span>
-                  <strong>T3 Code (PC o celular)</strong>
-                </div>
-                <p>Abrís un thread directo desde la app de escritorio, el navegador o desde el celular conectado por Tailscale.</p>
-                <span class="g14-tag">Directo</span>
-              </div>
-              <div class="g14-node">
-                <div class="g14-node-head">
-                  <span class="logo-tile"><img class="is-rounded" src="./assets/logos/hermes.svg" alt="" width="15" height="15"></span>
-                  <strong>Hermes Agent · CT 120</strong>
-                </div>
-                <p>App móvil Android/iOS, Telegram y crons para avisos. También puede derivar trabajo de código al entorno dev.</p>
-                <span class="g14-tag is-net">24/7 y móvil</span>
-              </div>
+            <div class="wf-tabs" role="group" aria-label="Elegir recorrido del grafo">
+              <button type="button" class="flow-btn is-active" data-wf="all">Grafo completo</button>
+              <button type="button" class="flow-btn" data-wf="grok">Grok Bot · Feature y PR</button>
+              <button type="button" class="flow-btn" data-wf="hermes">Hermes · Película en Jellyfin</button>
+              <button type="button" class="flow-btn" data-wf="t3">T3 Code móvil · Fix y push</button>
             </div>
-            <span class="g14-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg></span>
-            <div class="g14-node g14-node-g14">
-              <div class="g14-node-head">
-                <span class="logo-tile"><img src="./assets/logos/opencode.svg" alt="" width="15" height="15"></span>
-                <strong>Threads de T3 en tu PC con Linux o VM</strong>
-              </div>
-              <p>Worktree de git aislado en <span class="mono">~/wt</span>: plan, implementación y review corren sin ensuciar la rama principal.</p>
-            </div>
-            <span class="g14-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg></span>
-            <div class="g14-flow-pipeline">
-              <div class="g14-node">
-                <span class="g14-node-kicker">Git</span>
-                <strong>Rama en GitHub</strong>
-                <span class="g14-desc">Push sin force.</span>
-              </div>
-              <span class="g14-arrow g14-arrow-side" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span>
-              <div class="g14-node">
-                <span class="g14-node-kicker">Control</span>
-                <strong>Review</strong>
-                <span class="g14-desc">Pruebas y revisión en otro thread.</span>
-              </div>
-              <span class="g14-arrow g14-arrow-side" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span>
-              <div class="g14-node g14-node-gate">
-                <span class="g14-node-kicker">Tu ok</span>
-                <strong>Merge a master</strong>
-                <span class="g14-desc">Solo con el ok de Aaron.</span>
-              </div>
-              <span class="g14-arrow g14-arrow-side" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span>
-              <div class="g14-node">
-                <span class="g14-node-kicker">Producción</span>
-                <strong>Deploy</strong>
-                <span class="g14-desc">Dokploy para este sitio y apps; Vercel en otros proyectos.</span>
-              </div>
-            </div>
+          </div>
+
+          <div class="wf-banner" id="wf-banner" aria-live="polite">
+            <span class="wf-banner-badge" id="wf-banner-badge">Vista general</span>
+            <p class="wf-banner-text" id="wf-banner-text">Tres puertas de entrada desde el celular o la PC conectadas en un solo grafo: código y deploy arriba, automatización del homelab abajo.</p>
+          </div>
+
+          <div class="wf-scroll">
+            <svg class="wf-svg" viewBox="0 0 1240 558" role="img" aria-label="Grafo dirigido interactivo con tres recorridos reales: feature y PR con Grok Bot, descarga de película a Jellyfin con Hermes Agent, y fix directo desde T3 Code en el celular">
+              <defs>
+                <pattern id="wf-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <circle cx="1" cy="1" r="1" class="wf-grid-dot" />
+                </pattern>
+                <marker id="wf-arr-gray" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                  <polygon class="wf-arr-gray" points="0 0, 8 3, 0 6" />
+                </marker>
+                <marker id="wf-arr-compute" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                  <polygon class="wf-arr-compute" points="0 0, 8 3, 0 6" />
+                </marker>
+                <marker id="wf-arr-signal" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                  <polygon class="wf-arr-signal" points="0 0, 8 3, 0 6" />
+                </marker>
+                <marker id="wf-arr-net" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                  <polygon class="wf-arr-net" points="0 0, 8 3, 0 6" />
+                </marker>
+                <marker id="wf-arr-ok" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                  <polygon class="wf-arr-ok" points="0 0, 8 3, 0 6" />
+                </marker>
+              </defs>
+
+              <rect class="wf-canvas-bg" x="0" y="0" width="1240" height="558" rx="8" fill="url(#wf-grid)" />
+
+              <!-- Domain Zones -->
+              <rect class="wf-zone wf-zone-dev" x="248" y="16" width="974" height="314" rx="10" stroke-dasharray="5 5" />
+              <text class="wf-zone-label wf-zone-label-dev" x="266" y="36" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600">CÓDIGO Y DEPLOY · PC LINUX / VM + GITHUB</text>
+
+              <rect class="wf-zone wf-zone-media" x="248" y="364" width="974" height="176" rx="10" stroke-dasharray="5 5" />
+              <text class="wf-zone-label wf-zone-label-media" x="266" y="384" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600">HOMELAB Y MEDIA · PROXMOX + TRUENAS</text>
+
+              <!-- Directed Edges -->
+              <g class="wf-edges" fill="none">
+                <g class="wf-edge" id="e-aaron-grok">
+                  <path class="wf-edge-path wf-stroke-compute" d="M 180 246 C 220 246, 220 96, 263 96" marker-end="url(#wf-arr-compute)" />
+                  <g class="wf-edge-label">
+                    <rect x="184" y="143" width="58" height="18" rx="9" />
+                    <text x="213" y="155" text-anchor="middle">feature</text>
+                  </g>
+                </g>
+
+                <g class="wf-edge" id="e-aaron-t3">
+                  <path class="wf-edge-path wf-stroke-signal" d="M 180 266 L 263 266" marker-end="url(#wf-arr-signal)" />
+                  <g class="wf-edge-label">
+                    <rect x="196" y="257" width="38" height="18" rx="9" />
+                    <text x="215" y="269" text-anchor="middle">fix</text>
+                  </g>
+                </g>
+
+                <g class="wf-edge" id="e-aaron-hermes">
+                  <path class="wf-edge-path wf-stroke-net" d="M 180 286 C 220 286, 220 452, 263 452" marker-end="url(#wf-arr-net)" />
+                  <g class="wf-edge-label">
+                    <rect x="182" y="383" width="60" height="18" rx="9" />
+                    <text x="212" y="395" text-anchor="middle">película</text>
+                  </g>
+                </g>
+
+                <g class="wf-edge" id="e-grok-wt">
+                  <path class="wf-edge-path wf-stroke-compute" d="M 448 96 C 494 96, 494 162, 533 162" marker-end="url(#wf-arr-compute)" />
+                  <g class="wf-edge-label">
+                    <rect x="472" y="109" width="42" height="18" rx="9" />
+                    <text x="493" y="121" text-anchor="middle">SSH</text>
+                  </g>
+                </g>
+
+                <g class="wf-edge" id="e-t3-wt">
+                  <path class="wf-edge-path wf-stroke-signal" d="M 448 266 C 494 266, 494 202, 533 202" marker-end="url(#wf-arr-signal)" />
+                  <g class="wf-edge-label">
+                    <rect x="458" y="235" width="70" height="18" rx="9" />
+                    <text x="493" y="247" text-anchor="middle">Tailscale</text>
+                  </g>
+                </g>
+
+                <g class="wf-edge wf-edge-optional" id="e-hermes-wt">
+                  <path class="wf-edge-path wf-stroke-gray" d="M 448 428 C 512 428, 560 334, 596 231" stroke-dasharray="4 4" marker-end="url(#wf-arr-gray)" />
+                  <g class="wf-edge-label">
+                    <rect x="492" y="338" width="90" height="18" rx="9" />
+                    <text x="537" y="350" text-anchor="middle">deriva código</text>
+                  </g>
+                </g>
+
+                <g class="wf-edge" id="e-wt-sec">
+                  <path class="wf-edge-path wf-stroke-compute" d="M 722 162 C 766 162, 766 96, 805 96" marker-end="url(#wf-arr-compute)" />
+                  <g class="wf-edge-label">
+                    <rect x="729" y="109" width="72" height="18" rx="9" />
+                    <text x="765" y="121" text-anchor="middle">seguridad</text>
+                  </g>
+                </g>
+
+                <g class="wf-edge" id="e-sec-gh">
+                  <path class="wf-edge-path wf-stroke-compute" d="M 899 138 L 899 219" marker-end="url(#wf-arr-compute)" />
+                  <g class="wf-edge-label">
+                    <rect x="840" y="169" width="118" height="18" rx="9" />
+                    <text x="899" y="181" text-anchor="middle">abre PR + aprueba</text>
+                  </g>
+                </g>
+
+                <g class="wf-edge" id="e-wt-gh">
+                  <path class="wf-edge-path wf-stroke-signal" d="M 722 202 C 766 202, 766 266, 805 266" marker-end="url(#wf-arr-signal)" />
+                  <g class="wf-edge-label">
+                    <rect x="733" y="235" width="64" height="18" rx="9" />
+                    <text x="765" y="247" text-anchor="middle">git push</text>
+                  </g>
+                </g>
+
+                <g class="wf-edge" id="e-gh-deploy">
+                  <path class="wf-edge-path wf-stroke-ok" d="M 988 266 C 1020 266, 1020 182, 1047 182" marker-end="url(#wf-arr-ok)" />
+                  <g class="wf-edge-label">
+                    <rect x="996" y="220" width="48" height="18" rx="9" />
+                    <text x="1020" y="232" text-anchor="middle">merge</text>
+                  </g>
+                </g>
+
+                <g class="wf-edge" id="e-hermes-arr">
+                  <path class="wf-edge-path wf-stroke-net" d="M 448 452 L 533 452" marker-end="url(#wf-arr-net)" />
+                  <g class="wf-edge-label">
+                    <rect x="462" y="443" width="62" height="18" rx="9" />
+                    <text x="493" y="455" text-anchor="middle">API *arr</text>
+                  </g>
+                </g>
+
+                <g class="wf-edge" id="e-arr-qbit">
+                  <path class="wf-edge-path wf-stroke-net" d="M 722 452 L 805 452" marker-end="url(#wf-arr-net)" />
+                  <g class="wf-edge-label">
+                    <rect x="732" y="443" width="66" height="18" rx="9" />
+                    <text x="765" y="455" text-anchor="middle">descarga</text>
+                  </g>
+                </g>
+
+                <g class="wf-edge" id="e-qbit-jelly">
+                  <path class="wf-edge-path wf-stroke-net" d="M 988 452 L 1047 452" marker-end="url(#wf-arr-net)" />
+                  <g class="wf-edge-label">
+                    <rect x="1001" y="443" width="38" height="18" rx="9" />
+                    <text x="1020" y="455" text-anchor="middle">NFS</text>
+                  </g>
+                </g>
+              </g>
+
+              <!-- Graph Nodes -->
+              <g class="wf-nodes">
+                <g class="wf-node" data-wf-node="aaron" tabindex="0" role="button">
+                  <rect class="wf-box wf-box-neutral" x="18" y="224" width="162" height="84" rx="10" />
+                  <circle class="wf-dot wf-dot-signal" cx="34" cy="242" r="3.5" />
+                  <text class="wf-kicker" x="44" y="245">ENTRADA</text>
+                  <text class="wf-title" x="30" y="269">Aaron</text>
+                  <text class="wf-sub" x="30" y="290">App móvil · PC</text>
+                  <circle class="wf-port" cx="180" cy="246" r="3.2" />
+                  <circle class="wf-port" cx="180" cy="266" r="3.2" />
+                  <circle class="wf-port" cx="180" cy="286" r="3.2" />
+                </g>
+
+                <g class="wf-node" data-wf-node="grokbot" tabindex="0" role="button">
+                  <rect class="wf-box wf-box-compute" x="268" y="54" width="180" height="84" rx="10" />
+                  <circle class="wf-dot wf-dot-compute" cx="284" cy="72" r="3.5" />
+                  <text class="wf-kicker wf-kicker-compute" x="294" y="75">ORQUESTADOR</text>
+                  <rect class="wf-logo-bg" x="414" y="64" width="24" height="24" rx="6" />
+                  <image class="wf-logo-invert" href="./assets/logos/tailscale.svg" x="418" y="68" width="16" height="16" />
+                  <text class="wf-title" x="280" y="99">Grok Bot</text>
+                  <text class="wf-sub" x="280" y="120">Releva, revisa y coordina</text>
+                  <circle class="wf-port" cx="268" cy="96" r="3.2" />
+                  <circle class="wf-port" cx="448" cy="96" r="3.2" />
+                </g>
+
+                <g class="wf-node" data-wf-node="t3mobile" tabindex="0" role="button">
+                  <rect class="wf-box wf-box-signal" x="268" y="224" width="180" height="84" rx="10" />
+                  <circle class="wf-dot wf-dot-signal" cx="284" cy="242" r="3.5" />
+                  <text class="wf-kicker wf-kicker-signal" x="294" y="245">DIRECTO · MÓVIL</text>
+                  <rect class="wf-logo-bg wf-logo-bg-dark" x="414" y="234" width="24" height="24" rx="6" />
+                  <image href="./assets/logos/t3code.svg" x="416" y="236" width="20" height="20" />
+                  <text class="wf-title" x="280" y="269">T3 Code móvil</text>
+                  <text class="wf-sub" x="280" y="290">Fix rápido sin escalas</text>
+                  <circle class="wf-port" cx="268" cy="266" r="3.2" />
+                  <circle class="wf-port" cx="448" cy="266" r="3.2" />
+                </g>
+
+                <g class="wf-node" data-wf-node="t3worktree" tabindex="0" role="button">
+                  <rect class="wf-box wf-box-signal-soft" x="538" y="138" width="184" height="88" rx="10" />
+                  <circle class="wf-dot wf-dot-signal" cx="554" cy="156" r="3.5" />
+                  <text class="wf-kicker wf-kicker-signal" x="564" y="159">LINUX / VM · ~/wt</text>
+                  <rect class="wf-logo-bg wf-logo-bg-dark" x="688" y="148" width="24" height="24" rx="6" />
+                  <image href="./assets/logos/t3code.svg" x="690" y="150" width="20" height="20" />
+                  <text class="wf-title" x="550" y="183">Threads de T3</text>
+                  <text class="wf-sub" x="550" y="204">Releva, planifica y codifica</text>
+                  <circle class="wf-port" cx="538" cy="162" r="3.2" />
+                  <circle class="wf-port" cx="538" cy="202" r="3.2" />
+                  <circle class="wf-port" cx="596" cy="226" r="3.2" />
+                  <circle class="wf-port" cx="722" cy="162" r="3.2" />
+                  <circle class="wf-port" cx="722" cy="202" r="3.2" />
+                </g>
+
+                <g class="wf-node" data-wf-node="security" tabindex="0" role="button">
+                  <rect class="wf-box wf-box-compute" x="810" y="54" width="178" height="84" rx="10" />
+                  <circle class="wf-dot wf-dot-compute" cx="826" cy="72" r="3.5" />
+                  <text class="wf-kicker wf-kicker-compute" x="836" y="75">CONTROL Y AUDIT</text>
+                  <text class="wf-title" x="822" y="99">Seguridad y tests</text>
+                  <text class="wf-sub" x="822" y="120">Revisa, endurece y valida</text>
+                  <circle class="wf-port" cx="810" cy="96" r="3.2" />
+                  <circle class="wf-port" cx="899" cy="138" r="3.2" />
+                </g>
+
+                <g class="wf-node" data-wf-node="github" tabindex="0" role="button">
+                  <rect class="wf-box wf-box-neutral" x="810" y="224" width="178" height="84" rx="10" />
+                  <circle class="wf-dot wf-dot-ok" cx="826" cy="242" r="3.5" />
+                  <text class="wf-kicker" x="836" y="245">GIT · PR · REVIEW</text>
+                  <rect class="wf-logo-bg" x="954" y="234" width="24" height="24" rx="6" />
+                  <image class="wf-logo-invert" href="./assets/logos/github.svg" x="958" y="238" width="16" height="16" />
+                  <text class="wf-title" x="822" y="269">GitHub</text>
+                  <text class="wf-sub" x="822" y="290">Rama, PR y aprobación</text>
+                  <circle class="wf-port" cx="810" cy="266" r="3.2" />
+                  <circle class="wf-port" cx="899" cy="224" r="3.2" />
+                  <circle class="wf-port" cx="988" cy="266" r="3.2" />
+                </g>
+
+                <g class="wf-node" data-wf-node="deploy" tabindex="0" role="button">
+                  <rect class="wf-box wf-box-ok" x="1052" y="138" width="154" height="88" rx="10" />
+                  <circle class="wf-dot wf-dot-ok" cx="1068" cy="156" r="3.5" />
+                  <text class="wf-kicker wf-kicker-ok" x="1078" y="159">PRODUCCIÓN</text>
+                  <rect class="wf-logo-bg" x="1172" y="148" width="24" height="24" rx="6" />
+                  <image class="wf-logo-invert" href="./assets/logos/dokploy.svg" x="1176" y="152" width="16" height="16" />
+                  <text class="wf-title" x="1064" y="183">Deploy en vivo</text>
+                  <text class="wf-sub" x="1064" y="204">Dokploy · Vercel</text>
+                  <circle class="wf-port" cx="1052" cy="182" r="3.2" />
+                </g>
+
+                <g class="wf-node" data-wf-node="hermes" tabindex="0" role="button">
+                  <rect class="wf-box wf-box-net" x="268" y="410" width="180" height="84" rx="10" />
+                  <circle class="wf-dot wf-dot-net" cx="284" cy="428" r="3.5" />
+                  <text class="wf-kicker wf-kicker-net" x="294" y="431">APP · CT 120</text>
+                  <rect class="wf-logo-bg" x="414" y="420" width="24" height="24" rx="6" />
+                  <image href="./assets/logos/hermes.svg" x="416" y="422" width="20" height="20" />
+                  <text class="wf-title" x="280" y="455">Hermes Agent</text>
+                  <text class="wf-sub" x="280" y="476">24/7 · skills y crons</text>
+                  <circle class="wf-port" cx="268" cy="452" r="3.2" />
+                  <circle class="wf-port" cx="448" cy="428" r="3.2" />
+                  <circle class="wf-port" cx="448" cy="452" r="3.2" />
+                </g>
+
+                <g class="wf-node" data-wf-node="arr" tabindex="0" role="button">
+                  <rect class="wf-box wf-box-net" x="538" y="410" width="184" height="84" rx="10" />
+                  <circle class="wf-dot wf-dot-net" cx="554" cy="428" r="3.5" />
+                  <text class="wf-kicker wf-kicker-net" x="564" y="431">*ARR · VM 100</text>
+                  <rect class="wf-logo-bg" x="688" y="420" width="24" height="24" rx="6" />
+                  <image href="./assets/logos/radarr.svg" x="692" y="424" width="16" height="16" />
+                  <text class="wf-title" x="550" y="455">Radarr / Sonarr</text>
+                  <text class="wf-sub" x="550" y="476">Busca y encola la peli</text>
+                  <circle class="wf-port" cx="538" cy="452" r="3.2" />
+                  <circle class="wf-port" cx="722" cy="452" r="3.2" />
+                </g>
+
+                <g class="wf-node" data-wf-node="qbit" tabindex="0" role="button">
+                  <rect class="wf-box wf-box-net" x="810" y="410" width="178" height="84" rx="10" />
+                  <circle class="wf-dot wf-dot-net" cx="826" cy="428" r="3.5" />
+                  <text class="wf-kicker wf-kicker-net" x="836" y="431">DESCARGA + NFS</text>
+                  <rect class="wf-logo-bg" x="954" y="420" width="24" height="24" rx="6" />
+                  <image href="./assets/logos/qbittorrent.svg" x="958" y="424" width="16" height="16" />
+                  <text class="wf-title" x="822" y="455">qBit → TrueNAS</text>
+                  <text class="wf-sub" x="822" y="476">Baja y guarda en NFS</text>
+                  <circle class="wf-port" cx="810" cy="452" r="3.2" />
+                  <circle class="wf-port" cx="988" cy="452" r="3.2" />
+                </g>
+
+                <g class="wf-node" data-wf-node="jellyfin" tabindex="0" role="button">
+                  <rect class="wf-box wf-box-net-soft" x="1052" y="410" width="154" height="84" rx="10" />
+                  <circle class="wf-dot wf-dot-net" cx="1068" cy="428" r="3.5" />
+                  <text class="wf-kicker wf-kicker-net" x="1078" y="431">MEDIA · CT 102</text>
+                  <rect class="wf-logo-bg" x="1172" y="420" width="24" height="24" rx="6" />
+                  <image href="./assets/logos/jellyfin.svg" x="1176" y="424" width="16" height="16" />
+                  <text class="wf-title" x="1064" y="455">Jellyfin</text>
+                  <text class="wf-sub" x="1064" y="476">RTX 3060 · listo</text>
+                  <circle class="wf-port" cx="1052" cy="452" r="3.2" />
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div class="wf-trace" id="wf-trace" aria-label="Pasos del recorrido activo"></div>
+
+          <div class="topo-detail-bar wf-detail" aria-live="polite">
+            <strong id="wf-detail-title">Threads de T3 (Worktree ~/wt)</strong>
+            <span id="wf-detail-tag" class="topo-detail-ip">PC Linux o VM dev · Git worktree</span>
+            <p id="wf-detail-desc">Cada tarea corre en una rama y carpeta aislada dentro de ~/wt para relevar el código, implementar y probar sin tocar la rama principal.</p>
           </div>
         </div>
 
@@ -134,7 +366,7 @@
 
           <article id="t3-movil" class="g14-card">
             <div class="g14-card-head">
-              <span class="logo-tile"><img src="./assets/logos/tailscale.svg" alt="" width="17" height="17"></span>
+              <span class="logo-tile is-fullbleed"><img src="./assets/logos/t3code.svg" alt="" width="36" height="36"></span>
               <h3>Usar T3 Code desde el celular</h3>
             </div>
             <div class="packet-steps">

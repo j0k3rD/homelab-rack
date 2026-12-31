@@ -334,6 +334,123 @@ const FLOWS = {
   }
 };
 
+// ---------- 4b. Grafo interactivo de flujos con agentes (entorno-g14.html) ----------
+const WORKFLOW_NODES = {
+  aaron: {
+    title: 'Aaron · Entrada desde el celular o la PC',
+    tag: 'App móvil · Tailscale',
+    desc: 'Disparás un pedido en lenguaje natural desde la app de Grok Bot, la app de Hermes o T3 Code en el celular, sin abrir puertos en el router.'
+  },
+  grokbot: {
+    title: 'Grok Bot · Orquestador de features',
+    tag: 'App → Tailscale SSH',
+    desc: 'Recibe pedidos complejos ("agregá X funcionalidad a X app"), releva el repositorio, delega trabajo a T3 Code, coordina seguridad, abre el PR y revisa antes de aprobar.'
+  },
+  t3mobile: {
+    title: 'T3 Code en el celular (o web)',
+    tag: 'Directo · Red privada Tailscale',
+    desc: 'Conectado por Tailscale directo al servidor T3 Code de tu PC con Linux o VM dev. Ideal para pedir un fix concreto en una app y pushear rápido desde la calle.'
+  },
+  t3worktree: {
+    title: 'Threads de T3 en worktree aislado (~/wt)',
+    tag: 'PC Linux o VM dev · Git worktree',
+    desc: 'Cada pedido corre en una rama y carpeta aislada dentro de ~/wt: releva el código, arma el plan, implementa el cambio y corre pruebas sin ensuciar la rama principal.'
+  },
+  security: {
+    title: 'Revisión, seguridad y pruebas',
+    tag: 'Tests · audit · hardening',
+    desc: 'Antes de abrir el PR, el flujo de Grok Bot revisa el diff, aplica controles de seguridad (permisos, validación de inputs, secretos) y verifica que los tests pasen.'
+  },
+  github: {
+    title: 'GitHub · Rama, Pull Request y Review',
+    tag: 'Push sin force · Review + tu OK',
+    desc: 'Sube la rama sin force-push, abre el PR con resumen de cambios, corre review y aprobación. El merge a master siempre requiere confirmación explícita.'
+  },
+  deploy: {
+    title: 'Merge y Deploy en producción',
+    tag: 'Dokploy (VM 115) · Vercel',
+    desc: 'Una vez aprobado el merge a master, Dokploy reconstruye y despliega automáticamente las apps del homelab (y Vercel en los proyectos externos).'
+  },
+  hermes: {
+    title: 'Hermes Agent · CT 120 (24/7)',
+    tag: 'App Android/iOS · 192.168.100.120',
+    desc: 'Corre 24/7 en su LXC para operar el homelab desde el celular: agrega películas a Jellyfin, consulta notas en Obsidian, corre crons y también puede derivar tareas de código a T3.'
+  },
+  arr: {
+    title: 'Radarr / Sonarr · Stack *arr (VM 100)',
+    tag: 'API interna · 192.168.100.110',
+    desc: 'Hermes consulta la API de Radarr/Sonarr para ubicar la película o serie pedida, elegir calidad e idioma y enviarla a la cola de descarga.'
+  },
+  qbit: {
+    title: 'qBittorrent → TrueNAS NFS',
+    tag: 'Descarga · Mirror 2×1 TB ZFS',
+    desc: 'qBittorrent descarga el archivo y el stack *arr lo renombra y lo mueve ordenado al pool compartido por NFS en TrueNAS (.101).'
+  },
+  jellyfin: {
+    title: 'Jellyfin · CT 102 (RTX 3060 NVENC)',
+    tag: 'Media server · 192.168.100.102',
+    desc: 'Detecta el nuevo archivo en el NFS, baja metadatos y deja la película lista para reproducir con transcodificación por hardware en la RTX 3060.'
+  }
+};
+
+const WORKFLOW_SCENARIOS = {
+  all: {
+    badge: 'Vista general',
+    tone: 'signal',
+    text: 'Tres puertas de entrada desde el celular o la PC conectadas en un solo grafo: código y deploy arriba, automatización del homelab abajo. Tocá un ejemplo o cualquier nodo.',
+    nodes: null,
+    edges: null,
+    defaultNode: 't3worktree',
+    steps: []
+  },
+  grok: {
+    badge: 'Ej. 1 · App → Grok Bot',
+    tone: 'compute',
+    text: '“Agregá filtro por fecha y exportación CSV a la app de gastos” — Grok Bot releva, implementa en T3, revisa, aplica seguridad, abre PR y deja todo aprobado para tu OK.',
+    nodes: ['aaron', 'grokbot', 't3worktree', 'security', 'github', 'deploy'],
+    edges: ['e-aaron-grok', 'e-grok-wt', 'e-wt-sec', 'e-sec-gh', 'e-gh-deploy'],
+    defaultNode: 'grokbot',
+    steps: [
+      { node: 'aaron', label: 'Pedido en la app' },
+      { node: 'grokbot', label: 'Releva y orquesta' },
+      { node: 't3worktree', label: 'Implementa en ~/wt' },
+      { node: 'security', label: 'Revisa y aplica seguridad' },
+      { node: 'github', label: 'Abre PR y aprueba' },
+      { node: 'deploy', label: 'Merge + Deploy' }
+    ]
+  },
+  hermes: {
+    badge: 'Ej. 2 · App de Hermes',
+    tone: 'net',
+    text: '“Agregá Interstellar a Jellyfin” — Hermes ejecuta todo en cadena en el homelab: busca en Radarr, descarga con qBittorrent, guarda en TrueNAS y la deja lista en Jellyfin.',
+    nodes: ['aaron', 'hermes', 'arr', 'qbit', 'jellyfin'],
+    edges: ['e-aaron-hermes', 'e-hermes-arr', 'e-arr-qbit', 'e-qbit-jelly'],
+    defaultNode: 'hermes',
+    steps: [
+      { node: 'aaron', label: 'Pide la película' },
+      { node: 'hermes', label: 'Hermes interpreta' },
+      { node: 'arr', label: 'Radarr busca y encola' },
+      { node: 'qbit', label: 'Descarga a TrueNAS' },
+      { node: 'jellyfin', label: 'Lista en Jellyfin' }
+    ]
+  },
+  t3: {
+    badge: 'Ej. 3 · T3 Code móvil',
+    tone: 'signal',
+    text: '“Arreglá el bug del login en mobile y pusheá” — directo desde la app de T3 Code en el celular, el thread corrige en ~/wt y pushea la rama lista para review y deploy.',
+    nodes: ['aaron', 't3mobile', 't3worktree', 'github', 'deploy'],
+    edges: ['e-aaron-t3', 'e-t3-wt', 'e-wt-gh', 'e-gh-deploy'],
+    defaultNode: 't3mobile',
+    steps: [
+      { node: 'aaron', label: 'Abre T3 en el celular' },
+      { node: 't3mobile', label: 'Conecta por Tailscale' },
+      { node: 't3worktree', label: 'Aplica fix + tests' },
+      { node: 'github', label: 'Push de rama' },
+      { node: 'deploy', label: 'Merge + Deploy' }
+    ]
+  }
+};
+
 // ---------- 5. Inventario REAL relevado en vivo desde pve ----------
 const SERVICES = [
   { id: '100', name: 'arr', kind: 'VM', state: 'running', ip: '192.168.100.110', spec: '2c / 4 GB · 30 GB ZFS', role: 'Sonarr, Radarr, Prowlarr, Bazarr, Jellyseerr y qBittorrent.', logo: 'media', links: [{ label: 'Sonarr', url: 'https://sonarr.tv', logo: 'sonarr' }, { label: 'Radarr', url: 'https://radarr.video', logo: 'radarr' }, { label: 'qBit', url: 'https://www.qbittorrent.org', logo: 'qbittorrent' }] },
@@ -957,6 +1074,104 @@ function initTopology() {
   showTopoDetail('hermes');
 }
 
+function initWorkflowGraph() {
+  const wfNodes = document.querySelectorAll('.wf-node');
+  if (!wfNodes.length) return;
+  const wfTabs = document.querySelectorAll('.flow-btn[data-wf]');
+  const wfEdges = document.querySelectorAll('.wf-edge');
+  const wfBanner = document.getElementById('wf-banner');
+  const wfBannerBadge = document.getElementById('wf-banner-badge');
+  const wfBannerText = document.getElementById('wf-banner-text');
+  const wfTrace = document.getElementById('wf-trace');
+  const wfDetailTitle = document.getElementById('wf-detail-title');
+  const wfDetailTag = document.getElementById('wf-detail-tag');
+  const wfDetailDesc = document.getElementById('wf-detail-desc');
+
+  let activeNode = 't3worktree';
+
+  function selectNode(id) {
+    const info = WORKFLOW_NODES[id];
+    if (!info) return;
+    activeNode = id;
+    wfNodes.forEach((n) => n.classList.toggle('is-selected', n.dataset.wfNode === id));
+    if (wfTrace) {
+      wfTrace.querySelectorAll('.wf-trace-step').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.wfStepNode === id);
+      });
+    }
+    if (wfDetailTitle) wfDetailTitle.textContent = info.title;
+    if (wfDetailTag) wfDetailTag.textContent = info.tag;
+    if (wfDetailDesc) wfDetailDesc.textContent = info.desc;
+  }
+
+  function applyScenario(key) {
+    const sc = WORKFLOW_SCENARIOS[key] || WORKFLOW_SCENARIOS.all;
+    wfTabs.forEach((b) => b.classList.toggle('is-active', b.dataset.wf === key));
+    if (wfBanner) wfBanner.dataset.tone = sc.tone;
+    if (wfBannerBadge) wfBannerBadge.textContent = sc.badge;
+    if (wfBannerText) wfBannerText.textContent = sc.text;
+
+    wfNodes.forEach((n) => {
+      if (!sc.nodes) {
+        n.classList.remove('is-dimmed');
+      } else {
+        n.classList.toggle('is-dimmed', !sc.nodes.includes(n.dataset.wfNode));
+      }
+    });
+
+    wfEdges.forEach((e) => {
+      if (!sc.edges) {
+        e.classList.remove('is-dimmed', 'is-highlighted', 'is-animated');
+      } else {
+        const hit = sc.edges.includes(e.id);
+        e.classList.toggle('is-dimmed', !hit);
+        e.classList.toggle('is-highlighted', hit);
+        e.classList.toggle('is-animated', hit);
+      }
+    });
+
+    if (wfTrace) {
+      if (sc.steps && sc.steps.length) {
+        wfTrace.innerHTML = sc.steps
+          .map(
+            (st, i) =>
+              `${i > 0 ? '<span class="wf-trace-sep" aria-hidden="true">→</span>' : ''}<button type="button" class="wf-trace-step" data-wf-step-node="${st.node}"><span class="wf-trace-num">0${i + 1}</span><strong>${st.label}</strong></button>`
+          )
+          .join('');
+        wfTrace.querySelectorAll('.wf-trace-step').forEach((btn) => {
+          btn.addEventListener('click', () => selectNode(btn.dataset.wfStepNode));
+        });
+      } else {
+        wfTrace.innerHTML = `<div class="wf-legend" aria-label="Leyenda de recorridos">
+          <span class="wf-legend-item"><i class="wf-legend-swatch" style="background:var(--accent-compute)"></i>Grok Bot · orquestación y seguridad</span>
+          <span class="wf-legend-item"><i class="wf-legend-swatch" style="background:var(--accent-signal)"></i>T3 Code móvil · fix directo</span>
+          <span class="wf-legend-item"><i class="wf-legend-swatch" style="background:var(--accent-net)"></i>Hermes · homelab y Jellyfin</span>
+          <span class="wf-legend-item"><i class="wf-legend-swatch" style="background:var(--ok)"></i>Merge con tu OK y deploy</span>
+        </div>`;
+      }
+    }
+
+    selectNode(sc.defaultNode || activeNode);
+  }
+
+  wfTabs.forEach((btn) => {
+    btn.addEventListener('click', () => applyScenario(btn.dataset.wf));
+  });
+
+  wfNodes.forEach((node) => {
+    node.addEventListener('click', () => selectNode(node.dataset.wfNode));
+    node.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectNode(node.dataset.wfNode);
+      }
+    });
+  });
+
+  const wfParam = new URLSearchParams(location.search).get('ejemplo');
+  applyScenario(wfParam && WORKFLOW_SCENARIOS[wfParam] ? wfParam : 'all');
+}
+
 function initInventory() {
   const invTbody = document.getElementById('inv-tbody');
   if (!invTbody) return;
@@ -1262,6 +1477,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initHardwarePage();
   initStackExplorer();
   initTopology();
+  initWorkflowGraph();
   initInventory();
   initHermesGuide();
   initCopyPrompts();
