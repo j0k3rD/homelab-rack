@@ -237,7 +237,8 @@ const TOPO_NODES = {
   internet: {
     title: 'Internet + Cloudflare Edge',
     ip: 'WAN pública',
-    desc: 'Borde público de Cloudflare: gestiona HTTPS, oculta la IP de casa y recibe el tráfico de los subdominios *.aaronmoya.com.ar.'
+    desc: 'Borde público de Cloudflare: gestiona HTTPS, oculta la IP de casa y recibe el tráfico de los subdominios públicos sin exponer puertos.',
+    link: { label: 'Cloudflare Zero Trust', url: 'https://developers.cloudflare.com/cloudflare-one/' }
   },
   router: {
     title: 'Router de casa (Gateway LAN)',
@@ -247,59 +248,62 @@ const TOPO_NODES = {
   g14: {
     title: 'ROG Zephyrus G14 (Estación de programación)',
     ip: 'Tailscale 100.82.58.68',
-    desc: 'Notebook Linux (Omarchy, Ryzen 7 5800HS, 16 GB RAM). Se conecta por Tailscale directo a Hermes (.120), Dokploy (.115) y pve (.100) para programar y desplegar.'
+    desc: 'Notebook Linux (Omarchy, Ryzen 7 5800HS, 16 GB RAM). Se conecta por Tailscale directo a Hermes (.120), Dokploy (.115) y pve (.100) para programar y desplegar.',
+    link: { label: 'Omarchy Linux', url: 'https://omarchy.org' }
   },
   adguard: {
     title: 'LXC 116 · AdGuard Home (DNS)',
     ip: '192.168.100.116',
-    desc: '2 vCPU / 1 GB RAM. Bloquea publicidad y trackers en toda la LAN y resuelve *.aaronmoya.com.ar directo hacia NPM (.103).',
-    link: { label: 'Abrir AdGuard', url: 'https://adguard.aaronmoya.com.ar' }
+    desc: '2 vCPU / 1 GB RAM. Bloquea publicidad y trackers en toda la LAN y resuelve los dominios locales directo hacia NPM (.103).',
+    link: { label: 'Script LXC AdGuard', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=adguard' }
   },
   cloudflared: {
     title: 'LXC 109 · cloudflared (Túnel saliente)',
     ip: '192.168.100.109',
-    desc: '1 vCPU / 256 MB RAM. Mantiene el túnel HTTPS cifrado hacia Cloudflare sin abrir ningún puerto en el router.'
+    desc: '1 vCPU / 256 MB RAM. Mantiene el túnel HTTPS cifrado hacia Cloudflare sin abrir ningún puerto en el router.',
+    link: { label: 'Docs Cloudflare Tunnel', url: 'https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/' }
   },
   npm: {
     title: 'LXC 103 · Nginx Proxy Manager',
     ip: '192.168.100.103',
-    desc: '2 vCPU / 1 GB RAM. Reverse proxy central con más de 25 subdominios internos y públicos (pve, dokploy, hermes, immich, finanzas, jelly, etc.).',
-    link: { label: 'Abrir NPM', url: 'https://nginx.aaronmoya.com.ar' }
+    desc: '2 vCPU / 1 GB RAM. Reverse proxy central que administra certificados SSL Let\'s Encrypt y enruta subdominios a cada contenedor.',
+    link: { label: 'Script LXC NPM', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=nginxproxymanager' }
   },
   tailscale: {
     title: 'LXC 104 · Tailscale (Subnet Router + Exit Node)',
     ip: '192.168.100.104',
-    desc: '1 vCPU / 256 MB RAM. Puerta privada WireGuard (100.82.12.96) que expone la red 192.168.100.0/24 a la G14 y el celular estés donde estés.'
+    desc: '1 vCPU / 256 MB RAM. Puerta privada WireGuard que expone la red 192.168.100.0/24 a la G14 y el celular estés donde estés.',
+    link: { label: 'Script LXC Tailscale', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=tailscale' }
   },
   truenas: {
     title: 'VM 101 · TrueNAS Community Edition',
     ip: '192.168.100.101',
     desc: '2 vCPU / 4 GB RAM. Controla el mirror ZFS de 2×1 TB (Seagate + Toshiba) y exporta carpetas por NFS a Jellyfin, Immich, Ollama, arr y Hermes.',
-    link: { label: 'Abrir TrueNAS', url: 'https://truenas.aaronmoya.com.ar' }
+    link: { label: 'TrueNAS Community', url: 'https://www.truenas.com/truenas-community-edition/' }
   },
   dokploy: {
     title: 'VM 115 · Dokploy (Docker Swarm + Traefik)',
     ip: '192.168.100.115',
-    desc: '4 vCPU / 6 GB RAM (100 GB en ssd480). Aloja smartservices, finanzas, planner, cámaras, jaeger, rustdesk y esta landing.',
-    link: { label: 'Abrir Dokploy', url: 'https://dokploy.aaronmoya.com.ar' }
+    desc: '4 vCPU / 6 GB RAM (100 GB en ssd480). PaaS self-hosted donde corren apps web en Docker con deploy automático desde GitHub.',
+    link: { label: 'Dokploy oficial', url: 'https://dokploy.com' }
   },
   arr: {
     title: 'VM 100 · Stack *arr',
     ip: '192.168.100.110',
     desc: '2 vCPU / 4 GB RAM. Automatización multimedia (Sonarr, Radarr, Prowlarr, Bazarr, Jellyseerr, qBittorrent) guardando sobre el NFS de TrueNAS.',
-    link: { label: 'Abrir Sonarr', url: 'https://sonarr.aaronmoya.com.ar' }
+    link: { label: 'Servarr Wiki', url: 'https://wiki.servarr.com' }
   },
   hermes: {
     title: 'LXC 120 · Hermes Agent + SearxNG',
     ip: '192.168.100.120 · .121',
     desc: '2 vCPU / 6 GB RAM / 100 GB disco + /mnt/notes. Corre los agentes IA 24/7 con Claude, Telegram, crons y búsqueda web privada vía SearxNG (.121).',
-    link: { label: 'Abrir Hermes', url: 'https://hermes.aaronmoya.com.ar' }
+    link: { label: 'Hermes Agent (GitHub)', url: 'https://github.com/NousResearch/hermes-agent' }
   },
   gpuapps: {
     title: 'LXCs con GPU RTX 3060 + Media + Ops',
     ip: '.102 · .108 · .111 · .107 · .113',
     desc: 'Jellyfin (.102) y Ollama (.111) comparten la RTX 3060 12 GB por passthrough; Immich (.108) gestiona fotos; Uptime Kuma (.107), Glance (.113) y Speedtest (.114) monitorean todo.',
-    link: { label: 'Abrir Jellyfin', url: 'https://jelly.aaronmoya.com.ar' }
+    link: { label: 'Proxmox Helper-Scripts', url: 'https://community-scripts.github.io/ProxmoxVE/' }
   }
 };
 
@@ -333,26 +337,26 @@ const FLOWS = {
 
 // ---------- 5. Inventario REAL relevado en vivo desde pve ----------
 const SERVICES = [
-  { id: '100', name: 'arr', kind: 'VM', state: 'running', ip: '192.168.100.110', spec: '2c / 4 GB · 30 GB ZFS', role: 'Sonarr, Radarr, Prowlarr, Bazarr, Jellyseerr y qBittorrent.', logo: 'media', links: [{ label: 'Sonarr', url: 'https://sonarr.aaronmoya.com.ar', logo: 'sonarr' }, { label: 'Radarr', url: 'https://radarr.aaronmoya.com.ar', logo: 'radarr' }, { label: 'qBit', url: 'https://qbit.aaronmoya.com.ar', logo: 'qbittorrent' }] },
-  { id: '101', name: 'truenas', kind: 'VM', state: 'running', ip: '192.168.100.101', spec: '2c / 4 GB · 2×1 TB HDD', role: 'TrueNAS CE: storage NFS en mirror ZFS + Cloud Sync a Cloudflare R2.', logo: 'truenas', links: [{ label: 'TrueNAS', url: 'https://truenas.aaronmoya.com.ar' }] },
-  { id: '115', name: 'dokploy', kind: 'VM', state: 'running', ip: '192.168.100.115', spec: '4c / 6 GB · 100 GB SSD', role: 'Docker Swarm + Traefik: smartservices, finanzas, planner, cámaras, jaeger, rustdesk, homelab-site.', logo: 'dokploy', links: [{ label: 'Dokploy', url: 'https://dokploy.aaronmoya.com.ar' }, { label: 'Finanzas', url: 'https://finanzas.aaronmoya.com.ar' }, { label: 'Cámaras', url: 'https://camaras.aaronmoya.com.ar' }, { label: 'SmartServices', url: 'https://smartservices.aaronmoya.com.ar' }] },
-  { id: '123', name: 'dev', kind: 'VM', state: 'stopped', ip: 'Sin IP (apagada)', spec: '4c / 12 GB · 80 GB SSD', role: 'VM dev temporal usada antes de sumar la ROG Zephyrus G14; guardada como respaldo.', logo: 'terminal', links: [] },
-  { id: '102', name: 'jellyfin', kind: 'LXC', state: 'running', ip: '192.168.100.102', spec: '2c / 2 GB + RTX 3060', role: 'Media server con transcodificación por hardware + servidor llama.cpp.', logo: 'jellyfin', links: [{ label: 'Jellyfin', url: 'https://jelly.aaronmoya.com.ar' }] },
-  { id: '103', name: 'nginxproxymanager', kind: 'LXC', state: 'running', ip: '192.168.100.103', spec: '2c / 1 GB · 8 GB ZFS', role: 'Reverse proxy central con 25+ subdominios *.aaronmoya.com.ar y SSL Let\'s Encrypt.', logo: 'nginx', links: [{ label: 'NPM', url: 'https://nginx.aaronmoya.com.ar' }] },
-  { id: '104', name: 'tailscale', kind: 'LXC', state: 'running', ip: '192.168.100.104', spec: '1c / 256 MB · 2 GB ZFS', role: 'Subnet router y exit node WireGuard para entrar a la LAN desde la G14 o el celu.', logo: 'tailscale', links: [] },
-  { id: '105', name: 'docmost', kind: 'LXC', state: 'running', ip: '192.168.100.105', spec: '2c / 1 GB · 8 GB ZFS', role: 'Wiki interna y documentación técnica (docs.aaronmoya.com.ar).', logo: 'docmost', links: [{ label: 'Docmost', url: 'https://docs.aaronmoya.com.ar' }] },
-  { id: '106', name: 'crafty-controller', kind: 'LXC', state: 'running', ip: '192.168.100.106', spec: '2c / 2 GB · 16 GB SSD', role: 'Panel web para levantar y administrar servidores de Minecraft.', logo: 'crafty', links: [{ label: 'Crafty', url: 'https://crafty.aaronmoya.com.ar' }] },
-  { id: '107', name: 'uptimekuma', kind: 'LXC', state: 'running', ip: '192.168.100.107', spec: '1c / 512 MB · 4 GB ZFS', role: 'Monitoreo 24/7 de servicios y alertas automáticas (kuma.aaronmoya.com.ar).', logo: 'uptimekuma', links: [{ label: 'Kuma', url: 'https://kuma.aaronmoya.com.ar' }] },
-  { id: '108', name: 'immich', kind: 'LXC', state: 'running', ip: '192.168.100.108', spec: '2c / 2.5 GB · NFS', role: 'Backup self-hosted de fotos y videos con almacenamiento en TrueNAS + R2.', logo: 'immich', links: [{ label: 'Immich', url: 'https://immich.aaronmoya.com.ar' }] },
-  { id: '109', name: 'cloudflared', kind: 'LXC', state: 'running', ip: '192.168.100.109', spec: '1c / 256 MB · 2 GB ZFS', role: 'Túnel cifrado saliente hacia Cloudflare para exponer webs sin abrir puertos.', logo: 'cloudflare', links: [] },
-  { id: '111', name: 'ollama', kind: 'LXC', state: 'running', ip: '192.168.100.111', spec: '4c / 8 GB + RTX 3060', role: 'Inferencia local de modelos LLM con 80 GB en ssd480 y modelos en NFS.', logo: 'ollama', links: [{ label: 'Ollama API', url: 'https://ollama.aaronmoya.com.ar' }] },
-  { id: '112', name: 'pgmirror', kind: 'LXC', state: 'running', ip: '192.168.100.112', spec: '1c / 384 MB · IPv6 WARP', role: 'Réplica local automática de bases de datos PostgreSQL alojadas en la nube.', logo: 'pgmirror', links: [] },
-  { id: '113', name: 'glance', kind: 'LXC', state: 'running', ip: '192.168.100.113', spec: '1c / 256 MB · 2 GB ZFS', role: 'Dashboard unificado del homelab (dash.aaronmoya.com.ar).', logo: 'glance', links: [{ label: 'Glance', url: 'https://dash.aaronmoya.com.ar' }] },
-  { id: '114', name: 'speedtest-tracker', kind: 'LXC', state: 'running', ip: '192.168.100.114', spec: '1c / 512 MB · 4 GB ZFS', role: 'Mide velocidad real y latencia de la conexión a internet periódicamente.', logo: 'speedtest', links: [] },
-  { id: '116', name: 'adguard', kind: 'LXC', state: 'running', ip: '192.168.100.116', spec: '2c / 1 GB · 8 GB ZFS', role: 'DNS principal de la red: bloquea ads/trackers y resuelve dominios locales.', logo: 'adguard', links: [{ label: 'AdGuard', url: 'https://adguard.aaronmoya.com.ar' }] },
-  { id: '120', name: 'hermes', kind: 'LXC', state: 'running', ip: '192.168.100.120', spec: '2c / 6 GB · 100 GB SSD', role: 'Hermes Agent 24/7 con perfiles aislados, Claude, Telegram, crons y /mnt/notes.', logo: 'hermes', links: [{ label: 'Hermes', url: 'https://hermes.aaronmoya.com.ar' }, { label: 'Studio', url: 'https://studio.aaronmoya.com.ar' }] },
-  { id: '121', name: 'searxng', kind: 'LXC', state: 'running', ip: '192.168.100.121', spec: '1c / 512 MB · 8 GB ZFS', role: 'Metabuscador privado que consultan los agentes IA sin rastreo ni límites.', logo: 'searxng', links: [] },
-  { id: '122', name: 'blog', kind: 'LXC', state: 'running', ip: '192.168.100.122', spec: '1c / 512 MB · 8 GB ZFS', role: 'Entorno local del blog técnico (blog.aaronmoya.com.ar).', logo: 'blog', links: [{ label: 'Blog', url: 'https://blog.aaronmoya.com.ar' }] }
+  { id: '100', name: 'arr', kind: 'VM', state: 'running', ip: '192.168.100.110', spec: '2c / 4 GB · 30 GB ZFS', role: 'Sonarr, Radarr, Prowlarr, Bazarr, Jellyseerr y qBittorrent.', logo: 'media', links: [{ label: 'Sonarr', url: 'https://sonarr.tv', logo: 'sonarr' }, { label: 'Radarr', url: 'https://radarr.video', logo: 'radarr' }, { label: 'qBit', url: 'https://www.qbittorrent.org', logo: 'qbittorrent' }] },
+  { id: '101', name: 'truenas', kind: 'VM', state: 'running', ip: '192.168.100.101', spec: '2c / 4 GB · 2×1 TB HDD', role: 'TrueNAS CE: storage NFS en mirror ZFS + Cloud Sync a Cloudflare R2.', logo: 'truenas', links: [{ label: 'TrueNAS', url: 'https://www.truenas.com/truenas-community-edition/' }] },
+  { id: '115', name: 'dokploy', kind: 'VM', state: 'running', ip: '192.168.100.115', spec: '4c / 6 GB · 100 GB SSD', role: 'Docker Swarm + Traefik: apps web propias, bases Postgres/Redis, RustDesk y esta landing.', logo: 'dokploy', links: [{ label: 'Dokploy', url: 'https://dokploy.com', logo: 'dokploy' }, { label: 'Docker', url: 'https://www.docker.com', logo: 'docker' }] },
+  { id: '123', name: 'dev', kind: 'VM', state: 'stopped', ip: 'Sin IP (apagada)', spec: '4c / 12 GB · 80 GB SSD', role: 'VM dev temporal usada antes de sumar la ROG Zephyrus G14; guardada como respaldo.', logo: 'terminal', links: [{ label: 'Ubuntu Server', url: 'https://ubuntu.com/download/server' }] },
+  { id: '102', name: 'jellyfin', kind: 'LXC', state: 'running', ip: '192.168.100.102', spec: '2c / 2 GB + RTX 3060', role: 'Media server con transcodificación por hardware + servidor llama.cpp.', logo: 'jellyfin', links: [{ label: 'Jellyfin', url: 'https://jellyfin.org' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=jellyfin' }] },
+  { id: '103', name: 'nginxproxymanager', kind: 'LXC', state: 'running', ip: '192.168.100.103', spec: '2c / 1 GB · 8 GB ZFS', role: 'Reverse proxy central con certificados SSL Let\'s Encrypt para subdominios internos y públicos.', logo: 'nginx', links: [{ label: 'NPM', url: 'https://nginxproxymanager.com' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=nginxproxymanager' }] },
+  { id: '104', name: 'tailscale', kind: 'LXC', state: 'running', ip: '192.168.100.104', spec: '1c / 256 MB · 2 GB ZFS', role: 'Subnet router y exit node WireGuard para entrar a la LAN desde la G14 o el celu.', logo: 'tailscale', links: [{ label: 'Tailscale', url: 'https://tailscale.com' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=tailscale' }] },
+  { id: '105', name: 'docmost', kind: 'LXC', state: 'running', ip: '192.168.100.105', spec: '2c / 1 GB · 8 GB ZFS', role: 'Wiki interna y documentación técnica self-hosted.', logo: 'docmost', links: [{ label: 'Docmost', url: 'https://docmost.com' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=docmost' }] },
+  { id: '106', name: 'crafty-controller', kind: 'LXC', state: 'running', ip: '192.168.100.106', spec: '2c / 2 GB · 16 GB SSD', role: 'Panel web para levantar y administrar servidores de Minecraft.', logo: 'crafty', links: [{ label: 'Crafty', url: 'https://craftycontrol.com' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=crafty-controller' }] },
+  { id: '107', name: 'uptimekuma', kind: 'LXC', state: 'running', ip: '192.168.100.107', spec: '1c / 512 MB · 4 GB ZFS', role: 'Monitoreo 24/7 de servicios y alertas automáticas por Telegram.', logo: 'uptimekuma', links: [{ label: 'Uptime Kuma', url: 'https://github.com/louislam/uptime-kuma' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=uptimekuma' }] },
+  { id: '108', name: 'immich', kind: 'LXC', state: 'running', ip: '192.168.100.108', spec: '2c / 2.5 GB · NFS', role: 'Backup self-hosted de fotos y videos con almacenamiento en TrueNAS + R2.', logo: 'immich', links: [{ label: 'Immich', url: 'https://immich.app' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=immich' }] },
+  { id: '109', name: 'cloudflared', kind: 'LXC', state: 'running', ip: '192.168.100.109', spec: '1c / 256 MB · 2 GB ZFS', role: 'Túnel cifrado saliente hacia Cloudflare para exponer webs sin abrir puertos.', logo: 'cloudflare', links: [{ label: 'Cloudflare', url: 'https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=cloudflared' }] },
+  { id: '111', name: 'ollama', kind: 'LXC', state: 'running', ip: '192.168.100.111', spec: '4c / 8 GB + RTX 3060', role: 'Inferencia local de modelos LLM con 80 GB en ssd480 y modelos en NFS.', logo: 'ollama', links: [{ label: 'Ollama', url: 'https://ollama.com' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=ollama' }] },
+  { id: '112', name: 'pgmirror', kind: 'LXC', state: 'running', ip: '192.168.100.112', spec: '1c / 384 MB · IPv6 WARP', role: 'Réplica local automática de bases de datos PostgreSQL alojadas en la nube.', logo: 'pgmirror', links: [{ label: 'PostgreSQL', url: 'https://www.postgresql.org' }] },
+  { id: '113', name: 'glance', kind: 'LXC', state: 'running', ip: '192.168.100.113', spec: '1c / 256 MB · 2 GB ZFS', role: 'Dashboard unificado del homelab con widgets y métricas.', logo: 'glance', links: [{ label: 'Glance', url: 'https://github.com/glanceapp/glance' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=glance' }] },
+  { id: '114', name: 'speedtest-tracker', kind: 'LXC', state: 'running', ip: '192.168.100.114', spec: '1c / 512 MB · 4 GB ZFS', role: 'Mide velocidad real y latencia de la conexión a internet periódicamente.', logo: 'speedtest', links: [{ label: 'Speedtest Tracker', url: 'https://docs.speedtest-tracker.dev' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=speedtest-tracker' }] },
+  { id: '116', name: 'adguard', kind: 'LXC', state: 'running', ip: '192.168.100.116', spec: '2c / 1 GB · 8 GB ZFS', role: 'DNS principal de la red: bloquea ads/trackers y resuelve dominios locales.', logo: 'adguard', links: [{ label: 'AdGuard Home', url: 'https://adguard.com/en/adguard-home/overview.html' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=adguard' }] },
+  { id: '120', name: 'hermes', kind: 'LXC', state: 'running', ip: '192.168.100.120', spec: '2c / 6 GB · 100 GB SSD', role: 'Hermes Agent 24/7 con perfiles aislados, Claude, Telegram, crons y /mnt/notes.', logo: 'hermes', links: [{ label: 'Hermes Agent', url: 'https://github.com/NousResearch/hermes-agent' }, { label: 'Claude API', url: 'https://platform.claude.com', logo: 'claude' }] },
+  { id: '121', name: 'searxng', kind: 'LXC', state: 'running', ip: '192.168.100.121', spec: '1c / 512 MB · 8 GB ZFS', role: 'Metabuscador privado que consultan los agentes IA sin rastreo ni límites.', logo: 'searxng', links: [{ label: 'SearxNG', url: 'https://docs.searxng.org' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=searxng' }] },
+  { id: '122', name: 'blog', kind: 'LXC', state: 'running', ip: '192.168.100.122', spec: '1c / 512 MB · 8 GB ZFS', role: 'Entorno local de desarrollo y preview del blog técnico.', logo: 'blog', links: [{ label: 'Astro', url: 'https://astro.build' }] }
 ];
 
 // ---------- 6. Guía interactiva Hermes Agent (5 pasos) ----------
@@ -531,7 +535,7 @@ const DIY_PHASES = [
       '<strong>Conectá por cable Ethernet</strong> la PC al router (Proxmox no está pensado para WiFi). Solo necesitás monitor y teclado durante los primeros 15 minutos.',
       '<strong>Entrá al BIOS/UEFI</strong> (F2, Supr o F10 al encender) y activá <strong>Virtualización</strong> (<code>Intel VT-x</code> o <code>AMD-V</code> / <code>SVM</code>).',
       'Activá también <strong>Restore on AC Power Loss → Power On</strong> para que el servidor vuelva a encender solo si se corta la luz.',
-      'Descargá la ISO oficial de <strong>Proxmox VE</strong> desde <code>proxmox.com</code> y grabala en un pendrive de 8 GB con <strong>Balena Etcher</strong> o <strong>Rufus (modo DD)</strong>.'
+      'Descargá la ISO oficial de <a href="https://www.proxmox.com/en/downloads" target="_blank" rel="noopener noreferrer"><strong>Proxmox VE</strong></a> y grabala en un pendrive de 8 GB con <a href="https://etcher.balena.io/" target="_blank" rel="noopener noreferrer"><strong>Balena Etcher</strong></a> o <a href="https://rufus.ie/" target="_blank" rel="noopener noreferrer"><strong>Rufus</strong></a> (modo DD).'
     ],
     codeLabel: 'Alternativa desde Linux/macOS para grabar el pendrive',
     code: `# Reemplazá /dev/sdX por tu pendrive (revisá primero con lsblk)
@@ -552,7 +556,7 @@ sudo dd bs=4M if=proxmox-ve_8.x.iso of=/dev/sdX status=progress conv=fdatasync`,
       'Elegí el SSD principal (si tenés 1 solo disco, <code>ext4</code> o <code>ZFS RAID0</code> funciona perfecto; si tenés 2 iguales, <code>ZFS RAID1</code> te da espejo).',
       'Configurá zona horaria (<code>America/Argentina/Buenos_Aires</code>) y una contraseña segura para <code>root</code>.',
       'Asignale una <strong>IP fija fuera del DHCP del router</strong>: por ejemplo <code>192.168.100.100/24</code>, gateway <code>192.168.100.1</code> y DNS <code>1.1.1.1</code>.',
-      'Al reiniciar, abrí <code>https://192.168.100.100:8006</code> desde tu PC diaria, entrá en <strong>Shell</strong> y corré el script post-instalación para habilitar actualizaciones gratuitas.'
+      'Al reiniciar, abrí <code>https://192.168.100.100:8006</code> desde tu PC diaria, entrá en <strong>Shell</strong> y corré el <a href="https://community-scripts.github.io/ProxmoxVE/scripts?id=post-pve-install" target="_blank" rel="noopener noreferrer">script post-instalación</a> para habilitar actualizaciones gratuitas.'
     ],
     codeLabel: 'Shell de Proxmox (habilitar repos gratuitos y quitar aviso)',
     code: `bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/tools/pve/post-pve-install.sh)"`,
@@ -569,10 +573,10 @@ sudo dd bs=4M if=proxmox-ve_8.x.iso of=/dev/sdX status=progress conv=fdatasync`,
     summary:
       'Con los scripts comunitarios de Proxmox levantás contenedores listos en 1 minuto. Tailscale te deja entrar al homelab desde el celular o el trabajo; AdGuard bloquea publicidad en toda tu casa.',
     actions: [
-      'Corré el script de <strong>Tailscale</strong> en la Shell de Proxmox (crea un LXC mínimo de 256 MB RAM).',
-      'Iniciá sesión con tu cuenta gratis de Tailscale y activá la ruta de tu LAN para ver todas las IPs internas desde afuera.',
+      'Corré el script de <a href="https://community-scripts.github.io/ProxmoxVE/scripts?id=tailscale" target="_blank" rel="noopener noreferrer"><strong>Tailscale</strong></a> en la Shell de Proxmox (crea un LXC mínimo de 256 MB RAM).',
+      'Iniciá sesión con tu cuenta gratis de <a href="https://tailscale.com" target="_blank" rel="noopener noreferrer">Tailscale</a> y activá la ruta de tu LAN para ver todas las IPs internas desde afuera.',
       'Aprobá la subred en <code>login.tailscale.com → Machines → Edit route settings</code>.',
-      'Opcional en el mismo paso: corré el script de <strong>AdGuard Home</strong> y poné su IP como DNS en tu router (o primero solo en tu notebook para probar).'
+      'Opcional en el mismo paso: corré el script de <a href="https://community-scripts.github.io/ProxmoxVE/scripts?id=adguard" target="_blank" rel="noopener noreferrer"><strong>AdGuard Home</strong></a> y poné su IP como DNS en tu router (o primero solo en tu notebook para probar).'
     ],
     codeLabel: 'Shell de Proxmox (crear LXC Tailscale y anunciar la LAN)',
     code: `# 1. Crear LXC de Tailscale (usá valores por defecto)
@@ -596,9 +600,9 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/Proxmo
     summary:
       'Si querés entrar con nombres prolijos como app.tudominio.com en vez de recordar IPs y puertos —y compartir apps con amigos sin exponer tu IP residencial—, combinás Nginx Proxy Manager con Cloudflare Tunnel.',
     actions: [
-      'Creá el LXC de <strong>Nginx Proxy Manager (NPM)</strong> desde Proxmox y entrá a su panel en <code>http://<IP-NPM>:81</code>.',
-      'En <strong>Cloudflare Zero Trust</strong> (plan gratis), creá un túnel en <code>Networks → Tunnels</code> y copiá el token de instalación.',
-      'Levantá un LXC chiquito (256 MB RAM) con <code>cloudflared</code> corriendo ese token.',
+      'Creá el LXC de <a href="https://community-scripts.github.io/ProxmoxVE/scripts?id=nginxproxymanager" target="_blank" rel="noopener noreferrer"><strong>Nginx Proxy Manager (NPM)</strong></a> desde Proxmox y entrá a su panel en <code>http://&lt;IP-NPM&gt;:81</code>.',
+      'En <a href="https://one.dash.cloudflare.com/" target="_blank" rel="noopener noreferrer"><strong>Cloudflare Zero Trust</strong></a> (plan gratis), creá un túnel en <code>Networks → Tunnels</code> y copiá el token de instalación.',
+      'Levantá un LXC chiquito (256 MB RAM) con <a href="https://community-scripts.github.io/ProxmoxVE/scripts?id=cloudflared" target="_blank" rel="noopener noreferrer"><code>cloudflared</code></a> corriendo ese token.',
       'Cada vez que quieras exponer un servicio, agregás un <strong>Public Hostname</strong> en Cloudflare apuntando a NPM (o directo a la IP:puerto del servicio).'
     ],
     codeLabel: 'Shell de Proxmox (crear LXC Nginx Proxy Manager)',
@@ -621,7 +625,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/Proxmo
       'Para tus proyectos web (Next.js, FastAPI, Node, Postgres, Redis), creás una VM Ubuntu aparte en Proxmox e instalás Dokploy con un solo comando. Te queda tu propio Vercel/Heroku en casa.',
     actions: [
       'En Proxmox creá una <strong>VM Ubuntu Server 24.04</strong> con 4 vCPU, 4 a 6 GB de RAM y 60–100 GB de disco, con IP fija (ej. <code>192.168.100.115</code>).',
-      'Entrá por SSH a esa VM y ejecutá el instalador oficial de Dokploy (instala Docker, Swarm, Traefik y el panel web solos).',
+      'Entrá por SSH a esa VM y ejecutá el instalador oficial de <a href="https://docs.dokploy.com/docs/core/installation" target="_blank" rel="noopener noreferrer"><strong>Dokploy</strong></a> (instala Docker, Swarm, Traefik y el panel web solos).',
       'Abrí <code>http://<IP-VM>:3000</code>, creá tu cuenta admin y vinculá tu cuenta de GitHub en <strong>Settings → Git</strong>.',
       'Creá tu primer proyecto, elegí un repo y tocá <strong>Deploy</strong>.'
     ],
@@ -645,7 +649,7 @@ docker ps --format "table {{.Names}}\t{{.Status}}"`,
       'Acá armás el corazón de tus agentes de IA: un LXC limpio con Hermes Agent conectado a tu cuenta de Claude y a tu bot privado de Telegram, listo para crear perfiles de finanzas y proyectos conversando.',
     actions: [
       'Creá un LXC Ubuntu 24.04 (2 vCPU, 2–4 GB RAM, 20+ GB disco) con usuario dedicado <code>hermes</code> (los comandos exactos están en la <a href="#hermes">Guía Hermes IA</a> arriba).',
-      'Ejecutá el instalador oficial de Hermes y cargá tu <code>ANTHROPIC_API_KEY</code> (con tope mensual en <code>platform.claude.com</code>).',
+      'Ejecutá el instalador oficial de <a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener noreferrer"><strong>Hermes Agent</strong></a> y cargá tu <code>ANTHROPIC_API_KEY</code> (con tope mensual en <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer">platform.claude.com</a>).',
       'Creá un bot en Telegram con <code>@BotFather</code>, vinculalo con <code>hermes gateway setup</code> e instalalo como servicio con <code>hermes gateway install</code>.',
       'Escribile desde Telegram para que cree tus perfiles de <strong>finanzas</strong> y <strong>proyectos</strong> y programe tus crons sin editar archivos.'
     ],
