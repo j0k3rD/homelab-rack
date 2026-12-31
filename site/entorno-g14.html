@@ -36,10 +36,10 @@
 
         <div class="g14-flow-shell">
           <p class="g14-flow-label">De un pedido al sitio en vivo</p>
-          <div class="g14-flow-diagram" role="group" aria-label="Flujo de un cambio: Paco, Grok Bot, T3 Code directo o Hermes, worktree en la G14, rama en GitHub, review, merge con ok de Paco y deploy">
+          <div class="g14-flow-diagram" role="group" aria-label="Flujo de un cambio: Aaron, Grok Bot, T3 Code directo o Hermes, worktree en la G14, rama en GitHub, review, merge con ok de Aaron y deploy">
             <div class="g14-node g14-node-paco">
               <span class="g14-node-kicker">Entrada</span>
-              <strong>Paco</strong>
+              <strong>Aaron</strong>
               <span class="g14-desc">Pide el cambio o decide qué se hace.</span>
             </div>
             <span class="g14-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg></span>
@@ -57,7 +57,7 @@
                   <span class="logo-tile"><img src="./assets/logos/terminal.svg" alt="" width="15" height="15"></span>
                   <strong>T3 Code directo</strong>
                 </div>
-                <p>Paco abre el thread en T3 Code desde la app, la web o el celular.</p>
+                <p>Aaron abre el thread en T3 Code desde la app, la web o el celular.</p>
                 <span class="g14-tag">Directo</span>
               </div>
               <div class="g14-node">
@@ -94,7 +94,7 @@
               <div class="g14-node g14-node-gate">
                 <span class="g14-node-kicker">Tu ok</span>
                 <strong>Merge a master</strong>
-                <span class="g14-desc">Solo con el ok de Paco.</span>
+                <span class="g14-desc">Solo con el ok de Aaron.</span>
               </div>
               <span class="g14-arrow g14-arrow-side" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span>
               <div class="g14-node">
@@ -160,7 +160,7 @@
               </div>
             </div>
             <p class="access-rule">
-              <strong>Excepción:</strong> solo si un modelo no puede correr por T3 se usa la CLI directa, y se le avisa a Paco.
+              <strong>Excepción:</strong> solo si un modelo no puede correr por T3 se usa la CLI directa, y se le avisa a Aaron.
             </p>
           </article>
         </div>
@@ -174,7 +174,7 @@
             <ul class="reason-list">
               <li>
                 <strong>Grok Bot ("El Jefe")</strong>
-                <span>Orquesta a los demás agentes de Paco. Desde su computadora entra a la G14 por Tailscale SSH (<span class="mono">ssh aaron@g14</span>) y pasa archivos con <span class="mono">scp</span>. Lanza los threads de T3, verifica con tests y build reales, pushea ramas, mergea después del ok de Paco y revisa el deploy en el sitio en vivo (Dokploy o Vercel). Los lunes y jueves revisa CVEs: las críticas de repos de desarrollo las parchea solo, en ramas, y no las despliega sin confirmación.</span>
+                <span>Orquesta a los demás agentes de Aaron. Desde su computadora entra a la G14 por Tailscale SSH (<span class="mono">ssh aaron@g14</span>) y pasa archivos con <span class="mono">scp</span>. Lanza los threads de T3, verifica con tests y build reales, pushea ramas, mergea después del ok de Aaron y revisa el deploy en el sitio en vivo (Dokploy o Vercel). Los lunes y jueves revisa CVEs: las críticas de repos de desarrollo las parchea solo, en ramas, y no las despliega sin confirmación.</span>
               </li>
               <li>
                 <strong>Hermes Agent (CT 120 en pve)</strong>
@@ -191,7 +191,7 @@
             <ul class="reason-list">
               <li>
                 <strong>Worktrees y ramas</strong>
-                <span>Siempre en <span class="mono">~/wt</span> sobre ramas de trabajo. Las ramas de trabajo se pushean sin force; <span class="mono">main</span>/<span class="mono">master</span> solo con el ok de Paco; los deploys a producción necesitan su confirmación.</span>
+                <span>Siempre en <span class="mono">~/wt</span> sobre ramas de trabajo. Las ramas de trabajo se pushean sin force; <span class="mono">main</span>/<span class="mono">master</span> solo con el ok de Aaron; los deploys a producción necesitan su confirmación.</span>
               </li>
               <li>
                 <strong>Convenciones</strong>
