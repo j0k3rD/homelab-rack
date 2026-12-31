@@ -3761,7 +3761,8 @@ img[src$="/t3code.svg"] {
 :root:not([data-theme="light"]) img[src$="/blog.svg"],
 :root:not([data-theme="light"]) img[src$="/terminal.svg"],
 :root:not([data-theme="light"]) img[src$="/openai.svg"],
-:root:not([data-theme="light"]) img[src$="/opencode.svg"] {
+:root:not([data-theme="light"]) img[src$="/opencode.svg"],
+:root:not([data-theme="light"]) img[src$="/grokbot.svg"] {
   filter: invert(1) brightness(1.15);
 }
 
