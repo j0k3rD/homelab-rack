@@ -333,26 +333,26 @@ const FLOWS = {
 
 // ---------- 5. Inventario REAL relevado en vivo desde pve ----------
 const SERVICES = [
-  { id: '100', name: 'arr', kind: 'VM', state: 'running', ip: '192.168.100.110', spec: '2c / 4 GB · 30 GB ZFS', role: 'Sonarr, Radarr, Prowlarr, Bazarr, Jellyseerr y qBittorrent.', logo: null, links: [{ label: 'Sonarr', url: 'https://sonarr.aaronmoya.com.ar', logo: 'sonarr' }, { label: 'Radarr', url: 'https://radarr.aaronmoya.com.ar', logo: 'radarr' }, { label: 'qBit', url: 'https://qbit.aaronmoya.com.ar', logo: 'qbittorrent' }] },
+  { id: '100', name: 'arr', kind: 'VM', state: 'running', ip: '192.168.100.110', spec: '2c / 4 GB · 30 GB ZFS', role: 'Sonarr, Radarr, Prowlarr, Bazarr, Jellyseerr y qBittorrent.', logo: 'media', links: [{ label: 'Sonarr', url: 'https://sonarr.aaronmoya.com.ar', logo: 'sonarr' }, { label: 'Radarr', url: 'https://radarr.aaronmoya.com.ar', logo: 'radarr' }, { label: 'qBit', url: 'https://qbit.aaronmoya.com.ar', logo: 'qbittorrent' }] },
   { id: '101', name: 'truenas', kind: 'VM', state: 'running', ip: '192.168.100.101', spec: '2c / 4 GB · 2×1 TB HDD', role: 'TrueNAS CE: storage NFS en mirror ZFS + Cloud Sync a Cloudflare R2.', logo: 'truenas', links: [{ label: 'TrueNAS', url: 'https://truenas.aaronmoya.com.ar' }] },
   { id: '115', name: 'dokploy', kind: 'VM', state: 'running', ip: '192.168.100.115', spec: '4c / 6 GB · 100 GB SSD', role: 'Docker Swarm + Traefik: smartservices, finanzas, planner, cámaras, jaeger, rustdesk, homelab-site.', logo: 'dokploy', links: [{ label: 'Dokploy', url: 'https://dokploy.aaronmoya.com.ar' }, { label: 'Finanzas', url: 'https://finanzas.aaronmoya.com.ar' }, { label: 'Cámaras', url: 'https://camaras.aaronmoya.com.ar' }, { label: 'SmartServices', url: 'https://smartservices.aaronmoya.com.ar' }] },
-  { id: '123', name: 'dev', kind: 'VM', state: 'stopped', ip: 'Sin IP (apagada)', spec: '4c / 12 GB · 80 GB SSD', role: 'VM dev temporal usada antes de sumar la ROG Zephyrus G14; guardada como respaldo.', logo: null, links: [] },
+  { id: '123', name: 'dev', kind: 'VM', state: 'stopped', ip: 'Sin IP (apagada)', spec: '4c / 12 GB · 80 GB SSD', role: 'VM dev temporal usada antes de sumar la ROG Zephyrus G14; guardada como respaldo.', logo: 'terminal', links: [] },
   { id: '102', name: 'jellyfin', kind: 'LXC', state: 'running', ip: '192.168.100.102', spec: '2c / 2 GB + RTX 3060', role: 'Media server con transcodificación por hardware + servidor llama.cpp.', logo: 'jellyfin', links: [{ label: 'Jellyfin', url: 'https://jelly.aaronmoya.com.ar' }] },
   { id: '103', name: 'nginxproxymanager', kind: 'LXC', state: 'running', ip: '192.168.100.103', spec: '2c / 1 GB · 8 GB ZFS', role: 'Reverse proxy central con 25+ subdominios *.aaronmoya.com.ar y SSL Let\'s Encrypt.', logo: 'nginx', links: [{ label: 'NPM', url: 'https://nginx.aaronmoya.com.ar' }] },
   { id: '104', name: 'tailscale', kind: 'LXC', state: 'running', ip: '192.168.100.104', spec: '1c / 256 MB · 2 GB ZFS', role: 'Subnet router y exit node WireGuard para entrar a la LAN desde la G14 o el celu.', logo: 'tailscale', links: [] },
-  { id: '105', name: 'docmost', kind: 'LXC', state: 'running', ip: '192.168.100.105', spec: '2c / 1 GB · 8 GB ZFS', role: 'Wiki interna y documentación técnica (docs.aaronmoya.com.ar).', logo: null, links: [{ label: 'Docmost', url: 'https://docs.aaronmoya.com.ar' }] },
-  { id: '106', name: 'crafty-controller', kind: 'LXC', state: 'running', ip: '192.168.100.106', spec: '2c / 2 GB · 16 GB SSD', role: 'Panel web para levantar y administrar servidores de Minecraft.', logo: null, links: [{ label: 'Crafty', url: 'https://crafty.aaronmoya.com.ar' }] },
+  { id: '105', name: 'docmost', kind: 'LXC', state: 'running', ip: '192.168.100.105', spec: '2c / 1 GB · 8 GB ZFS', role: 'Wiki interna y documentación técnica (docs.aaronmoya.com.ar).', logo: 'docmost', links: [{ label: 'Docmost', url: 'https://docs.aaronmoya.com.ar' }] },
+  { id: '106', name: 'crafty-controller', kind: 'LXC', state: 'running', ip: '192.168.100.106', spec: '2c / 2 GB · 16 GB SSD', role: 'Panel web para levantar y administrar servidores de Minecraft.', logo: 'crafty', links: [{ label: 'Crafty', url: 'https://crafty.aaronmoya.com.ar' }] },
   { id: '107', name: 'uptimekuma', kind: 'LXC', state: 'running', ip: '192.168.100.107', spec: '1c / 512 MB · 4 GB ZFS', role: 'Monitoreo 24/7 de servicios y alertas automáticas (kuma.aaronmoya.com.ar).', logo: 'uptimekuma', links: [{ label: 'Kuma', url: 'https://kuma.aaronmoya.com.ar' }] },
   { id: '108', name: 'immich', kind: 'LXC', state: 'running', ip: '192.168.100.108', spec: '2c / 2.5 GB · NFS', role: 'Backup self-hosted de fotos y videos con almacenamiento en TrueNAS + R2.', logo: 'immich', links: [{ label: 'Immich', url: 'https://immich.aaronmoya.com.ar' }] },
   { id: '109', name: 'cloudflared', kind: 'LXC', state: 'running', ip: '192.168.100.109', spec: '1c / 256 MB · 2 GB ZFS', role: 'Túnel cifrado saliente hacia Cloudflare para exponer webs sin abrir puertos.', logo: 'cloudflare', links: [] },
   { id: '111', name: 'ollama', kind: 'LXC', state: 'running', ip: '192.168.100.111', spec: '4c / 8 GB + RTX 3060', role: 'Inferencia local de modelos LLM con 80 GB en ssd480 y modelos en NFS.', logo: 'ollama', links: [{ label: 'Ollama API', url: 'https://ollama.aaronmoya.com.ar' }] },
-  { id: '112', name: 'pgmirror', kind: 'LXC', state: 'running', ip: '192.168.100.112', spec: '1c / 384 MB · IPv6 WARP', role: 'Réplica local automática de bases de datos PostgreSQL alojadas en la nube.', logo: null, links: [] },
-  { id: '113', name: 'glance', kind: 'LXC', state: 'running', ip: '192.168.100.113', spec: '1c / 256 MB · 2 GB ZFS', role: 'Dashboard unificado del homelab (dash.aaronmoya.com.ar).', logo: null, links: [{ label: 'Glance', url: 'https://dash.aaronmoya.com.ar' }] },
-  { id: '114', name: 'speedtest-tracker', kind: 'LXC', state: 'running', ip: '192.168.100.114', spec: '1c / 512 MB · 4 GB ZFS', role: 'Mide velocidad real y latencia de la conexión a internet periódicamente.', logo: null, links: [] },
+  { id: '112', name: 'pgmirror', kind: 'LXC', state: 'running', ip: '192.168.100.112', spec: '1c / 384 MB · IPv6 WARP', role: 'Réplica local automática de bases de datos PostgreSQL alojadas en la nube.', logo: 'pgmirror', links: [] },
+  { id: '113', name: 'glance', kind: 'LXC', state: 'running', ip: '192.168.100.113', spec: '1c / 256 MB · 2 GB ZFS', role: 'Dashboard unificado del homelab (dash.aaronmoya.com.ar).', logo: 'glance', links: [{ label: 'Glance', url: 'https://dash.aaronmoya.com.ar' }] },
+  { id: '114', name: 'speedtest-tracker', kind: 'LXC', state: 'running', ip: '192.168.100.114', spec: '1c / 512 MB · 4 GB ZFS', role: 'Mide velocidad real y latencia de la conexión a internet periódicamente.', logo: 'speedtest', links: [] },
   { id: '116', name: 'adguard', kind: 'LXC', state: 'running', ip: '192.168.100.116', spec: '2c / 1 GB · 8 GB ZFS', role: 'DNS principal de la red: bloquea ads/trackers y resuelve dominios locales.', logo: 'adguard', links: [{ label: 'AdGuard', url: 'https://adguard.aaronmoya.com.ar' }] },
   { id: '120', name: 'hermes', kind: 'LXC', state: 'running', ip: '192.168.100.120', spec: '2c / 6 GB · 100 GB SSD', role: 'Hermes Agent 24/7 con perfiles aislados, Claude, Telegram, crons y /mnt/notes.', logo: 'hermes', links: [{ label: 'Hermes', url: 'https://hermes.aaronmoya.com.ar' }, { label: 'Studio', url: 'https://studio.aaronmoya.com.ar' }] },
   { id: '121', name: 'searxng', kind: 'LXC', state: 'running', ip: '192.168.100.121', spec: '1c / 512 MB · 8 GB ZFS', role: 'Metabuscador privado que consultan los agentes IA sin rastreo ni límites.', logo: 'searxng', links: [] },
-  { id: '122', name: 'blog', kind: 'LXC', state: 'running', ip: '192.168.100.122', spec: '1c / 512 MB · 8 GB ZFS', role: 'Entorno local del blog técnico (blog.aaronmoya.com.ar).', logo: null, links: [{ label: 'Blog', url: 'https://blog.aaronmoya.com.ar' }] }
+  { id: '122', name: 'blog', kind: 'LXC', state: 'running', ip: '192.168.100.122', spec: '1c / 512 MB · 8 GB ZFS', role: 'Entorno local del blog técnico (blog.aaronmoya.com.ar).', logo: 'blog', links: [{ label: 'Blog', url: 'https://blog.aaronmoya.com.ar' }] }
 ];
 
 // ---------- 6. Guía interactiva Hermes Agent (5 pasos) ----------
@@ -516,6 +516,174 @@ cron:
   }
 };
 
+// ---------- 8. Guía DIY paso a paso: armar todo en tu propia PC ----------
+const DIY_PHASES = [
+  {
+    num: '01',
+    shortTitle: 'Preparar PC, BIOS y pendrive',
+    shortSub: 'Hardware + ISO de Proxmox (~15 min)',
+    title: 'Preparar la PC, el BIOS y el pendrive de arranque',
+    meta: 'Fase 1 de 7 · ~15 minutos · En tu PC actual',
+    logos: ['proxmox'],
+    summary:
+      'Antes de instalar nada, dejás lista la PC que va a quedar prendida 24/7. Sirve una PC de escritorio vieja, una Mini PC usada o incluso una notebook en desuso conectada por cable de red al router.',
+    actions: [
+      '<strong>Conectá por cable Ethernet</strong> la PC al router (Proxmox no está pensado para WiFi). Solo necesitás monitor y teclado durante los primeros 15 minutos.',
+      '<strong>Entrá al BIOS/UEFI</strong> (F2, Supr o F10 al encender) y activá <strong>Virtualización</strong> (<code>Intel VT-x</code> o <code>AMD-V</code> / <code>SVM</code>).',
+      'Activá también <strong>Restore on AC Power Loss → Power On</strong> para que el servidor vuelva a encender solo si se corta la luz.',
+      'Descargá la ISO oficial de <strong>Proxmox VE</strong> desde <code>proxmox.com</code> y grabala en un pendrive de 8 GB con <strong>Balena Etcher</strong> o <strong>Rufus (modo DD)</strong>.'
+    ],
+    codeLabel: 'Alternativa desde Linux/macOS para grabar el pendrive',
+    code: `# Reemplazá /dev/sdX por tu pendrive (revisá primero con lsblk)
+sudo dd bs=4M if=proxmox-ve_8.x.iso of=/dev/sdX status=progress conv=fdatasync`,
+    verify:
+      'Listo cuando la PC bootea desde el pendrive y ves la pantalla azul de bienvenida "Install Proxmox VE (Graphical)".'
+  },
+  {
+    num: '02',
+    shortTitle: 'Instalar Proxmox VE',
+    shortSub: 'IP fija + consola web :8006 (~20 min)',
+    title: 'Instalar Proxmox VE y dejarlo sin monitor',
+    meta: 'Fase 2 de 7 · ~20 minutos · En el servidor',
+    logos: ['proxmox'],
+    summary:
+      'El instalador borra el SSD elegido y deja Proxmox andando en unos minutos. A partir del primer reinicio ya podés desconectar el monitor y administrar todo desde el navegador de tu notebook.',
+    actions: [
+      'Elegí el SSD principal (si tenés 1 solo disco, <code>ext4</code> o <code>ZFS RAID0</code> funciona perfecto; si tenés 2 iguales, <code>ZFS RAID1</code> te da espejo).',
+      'Configurá zona horaria (<code>America/Argentina/Buenos_Aires</code>) y una contraseña segura para <code>root</code>.',
+      'Asignale una <strong>IP fija fuera del DHCP del router</strong>: por ejemplo <code>192.168.100.100/24</code>, gateway <code>192.168.100.1</code> y DNS <code>1.1.1.1</code>.',
+      'Al reiniciar, abrí <code>https://192.168.100.100:8006</code> desde tu PC diaria, entrá en <strong>Shell</strong> y corré el script post-instalación para habilitar actualizaciones gratuitas.'
+    ],
+    codeLabel: 'Shell de Proxmox (habilitar repos gratuitos y quitar aviso)',
+    code: `bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/tools/pve/post-pve-install.sh)"`,
+    verify:
+      'Listo cuando entrás por navegador a https://<IP-servidor>:8006 con usuario root, ves el resumen de CPU/RAM y no aparecen errores al correr apt update.'
+  },
+  {
+    num: '03',
+    shortTitle: 'Red privada: Tailscale + AdGuard',
+    shortSub: 'Entrar desde afuera sin abrir puertos (~15 min)',
+    title: 'Levantar Tailscale y AdGuard Home en 2 LXCs',
+    meta: 'Fase 3 de 7 · ~15 minutos · Shell de Proxmox',
+    logos: ['tailscale', 'adguard'],
+    summary:
+      'Con los scripts comunitarios de Proxmox levantás contenedores listos en 1 minuto. Tailscale te deja entrar al homelab desde el celular o el trabajo; AdGuard bloquea publicidad en toda tu casa.',
+    actions: [
+      'Corré el script de <strong>Tailscale</strong> en la Shell de Proxmox (crea un LXC mínimo de 256 MB RAM).',
+      'Iniciá sesión con tu cuenta gratis de Tailscale y activá la ruta de tu LAN para ver todas las IPs internas desde afuera.',
+      'Aprobá la subred en <code>login.tailscale.com → Machines → Edit route settings</code>.',
+      'Opcional en el mismo paso: corré el script de <strong>AdGuard Home</strong> y poné su IP como DNS en tu router (o primero solo en tu notebook para probar).'
+    ],
+    codeLabel: 'Shell de Proxmox (crear LXC Tailscale y anunciar la LAN)',
+    code: `# 1. Crear LXC de Tailscale (usá valores por defecto)
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/tailscale.sh)"
+
+# 2. Adentro del LXC nuevo, conectar y compartir tu red local:
+tailscale up --advertise-routes=192.168.100.0/24 --accept-dns=false
+
+# 3. (Opcional) Crear LXC de AdGuard Home
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/adguard.sh)"`,
+    verify:
+      'Listo cuando desconectás el WiFi del celular (4G), activás la app de Tailscale y podés abrir la consola de Proxmox en https://<IP-servidor>:8006.'
+  },
+  {
+    num: '04',
+    shortTitle: 'Dominios con NPM + Cloudflare',
+    shortSub: 'URLs HTTPS limpias sin port-forward (~20 min)',
+    title: 'Publicar servicios con HTTPS sin abrir puertos',
+    meta: 'Fase 4 de 7 · ~20 minutos · Opcional si querés URLs públicas',
+    logos: ['nginx', 'cloudflare'],
+    summary:
+      'Si querés entrar con nombres prolijos como app.tudominio.com en vez de recordar IPs y puertos —y compartir apps con amigos sin exponer tu IP residencial—, combinás Nginx Proxy Manager con Cloudflare Tunnel.',
+    actions: [
+      'Creá el LXC de <strong>Nginx Proxy Manager (NPM)</strong> desde Proxmox y entrá a su panel en <code>http://<IP-NPM>:81</code>.',
+      'En <strong>Cloudflare Zero Trust</strong> (plan gratis), creá un túnel en <code>Networks → Tunnels</code> y copiá el token de instalación.',
+      'Levantá un LXC chiquito (256 MB RAM) con <code>cloudflared</code> corriendo ese token.',
+      'Cada vez que quieras exponer un servicio, agregás un <strong>Public Hostname</strong> en Cloudflare apuntando a NPM (o directo a la IP:puerto del servicio).'
+    ],
+    codeLabel: 'Shell de Proxmox (crear LXC Nginx Proxy Manager)',
+    code: `# Crear LXC de Nginx Proxy Manager
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/nginxproxymanager.sh)"
+
+# Para cloudflared, creá un LXC Debian 12 (1 vCPU / 256 MB) y pegá
+# el comando oficial de Cloudflare Zero Trust con tu token`,
+    verify:
+      'Listo cuando el túnel figura "Healthy" en Cloudflare Zero Trust y tu subdominio responde con candado HTTPS válido desde el celular sin Tailscale.'
+  },
+  {
+    num: '05',
+    shortTitle: 'Instalar Dokploy para tus apps',
+    shortSub: 'VM dedicada + deploy con git push (~15 min)',
+    title: 'Crear la VM de Dokploy para desplegar tus proyectos',
+    meta: 'Fase 5 de 7 · ~15 minutos · VM Ubuntu Server',
+    logos: ['dokploy', 'docker'],
+    summary:
+      'Para tus proyectos web (Next.js, FastAPI, Node, Postgres, Redis), creás una VM Ubuntu aparte en Proxmox e instalás Dokploy con un solo comando. Te queda tu propio Vercel/Heroku en casa.',
+    actions: [
+      'En Proxmox creá una <strong>VM Ubuntu Server 24.04</strong> con 4 vCPU, 4 a 6 GB de RAM y 60–100 GB de disco, con IP fija (ej. <code>192.168.100.115</code>).',
+      'Entrá por SSH a esa VM y ejecutá el instalador oficial de Dokploy (instala Docker, Swarm, Traefik y el panel web solos).',
+      'Abrí <code>http://<IP-VM>:3000</code>, creá tu cuenta admin y vinculá tu cuenta de GitHub en <strong>Settings → Git</strong>.',
+      'Creá tu primer proyecto, elegí un repo y tocá <strong>Deploy</strong>.'
+    ],
+    codeLabel: 'Dentro de la VM Ubuntu de Dokploy',
+    code: `# Instalar Dokploy completo en 1 comando
+curl -sSL https://dokploy.com/install.sh | sh
+
+# Verificar que el panel está respondiendo en el puerto 3000
+docker ps --format "table {{.Names}}\t{{.Status}}"`,
+    verify:
+      'Listo cuando abrís http://<IP-VM>:3000, ves el dashboard de Dokploy y podés desplegar un contenedor o repo de prueba.'
+  },
+  {
+    num: '06',
+    shortTitle: 'Levantar Hermes Agent + Claude',
+    shortSub: 'Tu agente 24/7 en Telegram (~15 min)',
+    title: 'Instalar Hermes Agent y hablarle por Telegram',
+    meta: 'Fase 6 de 7 · ~15 minutos · LXC dedicado',
+    logos: ['hermes', 'claude', 'telegram'],
+    summary:
+      'Acá armás el corazón de tus agentes de IA: un LXC limpio con Hermes Agent conectado a tu cuenta de Claude y a tu bot privado de Telegram, listo para crear perfiles de finanzas y proyectos conversando.',
+    actions: [
+      'Creá un LXC Ubuntu 24.04 (2 vCPU, 2–4 GB RAM, 20+ GB disco) con usuario dedicado <code>hermes</code> (los comandos exactos están en la <a href="#hermes">Guía Hermes IA</a> arriba).',
+      'Ejecutá el instalador oficial de Hermes y cargá tu <code>ANTHROPIC_API_KEY</code> (con tope mensual en <code>platform.claude.com</code>).',
+      'Creá un bot en Telegram con <code>@BotFather</code>, vinculalo con <code>hermes gateway setup</code> e instalalo como servicio con <code>hermes gateway install</code>.',
+      'Escribile desde Telegram para que cree tus perfiles de <strong>finanzas</strong> y <strong>proyectos</strong> y programe tus crons sin editar archivos.'
+    ],
+    codeLabel: 'Resumen rápido dentro del LXC de Hermes',
+    code: `curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash
+source ~/.bashrc
+hermes setup
+hermes model --provider anthropic --model claude-sonnet-4-6
+hermes gateway setup && hermes gateway install`,
+    verify:
+      'Listo cuando le mandás "hola, chequeá tu estado" por Telegram desde el celular y Hermes te responde en segundos.'
+  },
+  {
+    num: '07',
+    shortTitle: 'Obsidian + Backups automáticos',
+    shortSub: 'Cerebro compartido y red de seguridad (~15 min)',
+    title: 'Sumar cerebro digital Obsidian y backups de Proxmox',
+    meta: 'Fase 7 de 7 · ~15 minutos · Cierre en producción',
+    logos: ['obsidian', 'truenas'],
+    summary:
+      'Dos hábitos que separan un experimento de un homelab confiable: que Hermes y Obsidian lean las mismas notas Markdown, y que Proxmox saque copias automáticas de todos tus contenedores cada semana.',
+    actions: [
+      '<strong>Cerebro digital:</strong> creá una carpeta para tu vault Markdown (en un disco compartido NFS/SMB o sincronizada con Git/Syncthing) y montala en <code>/mnt/notes</code> dentro del LXC de Hermes.',
+      '<strong>Backups de Proxmox:</strong> en <code>Datacenter → Backup → Add</code> programá un backup semanal de tus LXCs/VMs (a un disco secundario USB o sincronizado a Cloudflare R2 con <code>rclone</code>).',
+      '<strong>Snapshots antes de cambiar algo:</strong> antes de una actualización grande, clic derecho en el contenedor → <strong>Take Snapshot</strong>.',
+      '<strong>Respaldo de Hermes:</strong> pedile al mismo Hermes que programe un cron diario para pushear sus skills y config (sin <code>.env</code>) a un repo privado de GitHub.'
+    ],
+    codeLabel: 'Verificación de backup manual rápido desde Proxmox',
+    code: `# Sacar un backup puntual del LXC de Hermes (120) en Proxmox
+vzdump 120 --compress zstd --mode snapshot --storage local
+
+# Listar backups disponibles
+ls -lh /var/lib/vz/dump/`,
+    verify:
+      'Listo cuando tenés al menos un backup .tar.zst verificado en /var/lib/vz/dump/ y podés ver en Obsidian una nota creada por Hermes en /mnt/notes.'
+  }
+];
+
 // ========================================================================
 // DOM Wiring
 // ========================================================================
@@ -660,9 +828,12 @@ document.addEventListener('DOMContentLoaded', () => {
     topoDetailTitle.textContent = info.title;
     topoDetailIp.textContent = info.ip;
     topoDetailDesc.textContent = info.desc;
+    const EXT_ICON =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+
     if (info.link) {
       topoDetailLink.href = info.link.url;
-      topoDetailLink.textContent = info.link.label;
+      topoDetailLink.innerHTML = `<span>${info.link.label}</span>${EXT_ICON}`;
       topoDetailLink.hidden = false;
     } else {
       topoDetailLink.hidden = true;
@@ -739,21 +910,23 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    const EXT_SVG =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+
     invTbody.innerHTML = rows
       .map((s) => {
         const pillClass =
           s.state === 'stopped' ? 'kind-node2' : s.kind === 'VM' ? 'kind-vm' : 'kind-lxc';
         const stateSuffix = s.state === 'stopped' ? ' · off' : '';
-        const serviceLogo = s.logo
-          ? `<span class="service-logo"><img src="./assets/logos/${s.logo}.svg" alt="" width="18" height="18" loading="lazy"></span>`
-          : '<span class="service-logo is-empty" aria-hidden="true"></span>';
+        const fullbleed = s.logo === 'hermes' ? ' is-fullbleed' : '';
+        const serviceLogo = `<span class="service-logo${fullbleed}"><img src="./assets/logos/${s.logo}.svg" alt="" width="18" height="18" loading="lazy"></span>`;
         const appLinks = (s.links || []).length
           ? `<div class="app-links">${s.links
               .map((l) => {
                 const linkLogo = l.logo
                   ? `<img src="./assets/logos/${l.logo}.svg" alt="" width="13" height="13" loading="lazy">`
                   : '';
-                return `<a class="app-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${linkLogo}${l.label}</a>`;
+                return `<a class="app-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${linkLogo}<span>${l.label}</span>${EXT_SVG}</a>`;
               })
               .join('')}</div>`
           : '<span class="app-link-empty">Sin UI web</span>';
@@ -815,7 +988,10 @@ document.addEventListener('DOMContentLoaded', () => {
     stepCode.textContent = st.code;
     stepNote.innerHTML = `<strong>Dato práctico:</strong> ${st.note}`;
     stepLogos.innerHTML = (st.logos || [])
-      .map((name) => `<span class="step-logo"><img src="./assets/logos/${name}.svg" alt="" width="18" height="18"></span>`)
+      .map((name) => {
+        const fb = name === 'hermes' ? ' is-fullbleed' : '';
+        return `<span class="step-logo${fb}"><img src="./assets/logos/${name}.svg" alt="" width="20" height="20"></span>`;
+      })
       .join('');
 
     stepPrev.disabled = currentStep === 0;
@@ -883,4 +1059,121 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => renderProfile(btn.dataset.profile));
   });
   renderProfile('finanzas');
+
+  // 8. DIY Step-by-Step Guide with persistent progress checklist
+  const diyNav = document.getElementById('diy-nav');
+  const diyLogos = document.getElementById('diy-logos');
+  const diyTitle = document.getElementById('diy-title');
+  const diyMeta = document.getElementById('diy-meta');
+  const diySummary = document.getElementById('diy-summary');
+  const diyActions = document.getElementById('diy-actions');
+  const diyCodeLabel = document.getElementById('diy-code-label');
+  const diyCode = document.getElementById('diy-code');
+  const diyVerify = document.getElementById('diy-verify');
+  const diyToggleDone = document.getElementById('diy-toggle-done');
+  const diyPrev = document.getElementById('diy-prev');
+  const diyNext = document.getElementById('diy-next');
+  const diyCopyBtn = document.getElementById('diy-copy-btn');
+  const diyProgressLabel = document.getElementById('diy-progress-label');
+  const diyProgressFill = document.getElementById('diy-progress-fill');
+
+  if (diyNav) {
+    const STORAGE_KEY = 'homelab-diy-completed-v1';
+    let completed = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (Array.isArray(saved)) completed = new Set(saved);
+    } catch (_) {}
+
+    let activePhase = 0;
+
+    function saveCompleted() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+      } catch (_) {}
+    }
+
+    function updateProgress() {
+      const doneCount = completed.size;
+      const total = DIY_PHASES.length;
+      diyProgressLabel.textContent = `${doneCount} / ${total} pasos completados`;
+      diyProgressFill.style.width = `${Math.round((doneCount / total) * 100)}%`;
+    }
+
+    diyNav.innerHTML = DIY_PHASES.map(
+      (ph, idx) => `<button type="button" class="diy-nav-item" data-diy="${idx}">
+        <span class="step-index">${ph.num}</span>
+        <span><strong>${ph.shortTitle}</strong><small>${ph.shortSub}</small></span>
+        <span class="diy-done-dot" aria-hidden="true">✓</span>
+      </button>`
+    ).join('');
+
+    const diyButtons = diyNav.querySelectorAll('.diy-nav-item');
+
+    function renderDiy(idx) {
+      activePhase = Math.max(0, Math.min(DIY_PHASES.length - 1, idx));
+      const ph = DIY_PHASES[activePhase];
+      const isDone = completed.has(ph.num);
+
+      diyButtons.forEach((b, i) => {
+        const p = DIY_PHASES[i];
+        b.classList.toggle('is-active', i === activePhase);
+        b.classList.toggle('is-done', completed.has(p.num));
+      });
+
+      diyLogos.innerHTML = (ph.logos || [])
+        .map((name) => {
+          const fb = name === 'hermes' ? ' is-fullbleed' : '';
+          return `<span class="step-logo${fb}"><img src="./assets/logos/${name}.svg" alt="" width="20" height="20"></span>`;
+        })
+        .join('');
+
+      diyTitle.textContent = ph.title;
+      diyMeta.textContent = ph.meta;
+      diySummary.textContent = ph.summary;
+      diyActions.innerHTML = ph.actions.map((a) => `<li>${a}</li>`).join('');
+      diyCodeLabel.textContent = ph.codeLabel;
+      diyCode.textContent = ph.code;
+      diyVerify.innerHTML = `<strong>Cómo confirmar que quedó bien:</strong> ${ph.verify}`;
+
+      diyToggleDone.classList.toggle('is-done', isDone);
+      diyToggleDone.textContent = isDone ? 'Completado ✓' : 'Marcar completado';
+      diyPrev.disabled = activePhase === 0;
+      diyNext.disabled = activePhase === DIY_PHASES.length - 1;
+      diyCopyBtn.textContent = 'Copiar comandos';
+      updateProgress();
+    }
+
+    diyButtons.forEach((btn) => {
+      btn.addEventListener('click', () => renderDiy(Number(btn.dataset.diy)));
+    });
+
+    diyToggleDone.addEventListener('click', () => {
+      const key = DIY_PHASES[activePhase].num;
+      if (completed.has(key)) {
+        completed.delete(key);
+      } else {
+        completed.add(key);
+      }
+      saveCompleted();
+      renderDiy(activePhase);
+    });
+
+    diyPrev.addEventListener('click', () => renderDiy(activePhase - 1));
+    diyNext.addEventListener('click', () => renderDiy(activePhase + 1));
+
+    diyCopyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(DIY_PHASES[activePhase].code);
+        diyCopyBtn.textContent = 'Copiado';
+        setTimeout(() => {
+          diyCopyBtn.textContent = 'Copiar comandos';
+        }, 1800);
+      } catch (_) {
+        diyCopyBtn.textContent = 'Seleccioná y copiá';
+      }
+    });
+
+    renderDiy(0);
+  }
 });

@@ -21,11 +21,12 @@
       </a>
       <nav class="nav-links" aria-label="Secciones principales">
         <a href="#hardware">Hardware 3D</a>
-        <a href="#proxmox">Proxmox y contenedores</a>
+        <a href="#proxmox">Proxmox</a>
         <a href="#dokploy">Dokploy</a>
         <a href="#red">Red y servicios</a>
         <a href="#acceso">Cloudflare y Tailscale</a>
-        <a href="#cerebro">Cerebro Obsidian</a>
+        <a href="#cerebro">Obsidian</a>
+        <a href="#armalo">Armalo en tu PC</a>
         <a href="#hermes" class="nav-cta">Guía Hermes IA</a>
       </nav>
     </div>
@@ -36,7 +37,17 @@
     <section id="hardware" class="hero-section">
       <div class="container">
         <div class="hero-header">
-          <h1 class="hero-title">Un servidor en casa + un agente de IA 24/7.</h1>
+          <div class="hero-headline-col">
+            <h1 class="hero-title">Un servidor en casa + un agente de IA 24/7.</h1>
+            <ul class="stack-strip" aria-label="Tecnologías principales del homelab">
+              <li><img src="./assets/logos/proxmox.svg" alt="" width="18" height="18">Proxmox VE</li>
+              <li><img src="./assets/logos/dokploy.svg" alt="" width="18" height="18">Dokploy</li>
+              <li><img src="./assets/logos/cloudflare.svg" alt="" width="18" height="18">Cloudflare</li>
+              <li><img src="./assets/logos/tailscale.svg" alt="" width="18" height="18">Tailscale</li>
+              <li><img src="./assets/logos/claude.svg" alt="" width="18" height="18">Claude</li>
+              <li><img class="is-rounded" src="./assets/logos/hermes.svg" alt="" width="18" height="18">Hermes Agent</li>
+            </ul>
+          </div>
           <div class="hero-intro">
             <p class="hero-lead">
               Así funciona hoy este homelab real: una sola torre con Proxmox VE corriendo 19 servicios (incluida una RTX 3060 y Hermes Agent con Claude) y una ROG Zephyrus G14 con Omarchy para programar, conectada por Tailscale.
@@ -45,13 +56,6 @@
               <a href="#hermes" class="btn btn-primary">Levantar Hermes Agent</a>
               <a href="#red" class="btn btn-secondary">Ver mapa de red</a>
             </div>
-            <ul class="stack-strip" aria-label="Tecnologías principales del homelab">
-              <li><span class="logo-tile"><img src="./assets/logos/proxmox.svg" alt="" width="16" height="16"></span>Proxmox VE</li>
-              <li><span class="logo-tile"><img src="./assets/logos/cloudflare.svg" alt="" width="16" height="16"></span>Cloudflare</li>
-              <li><span class="logo-tile"><img src="./assets/logos/tailscale.svg" alt="" width="16" height="16"></span>Tailscale</li>
-              <li><span class="logo-tile"><img src="./assets/logos/claude.svg" alt="" width="16" height="16"></span>Claude</li>
-              <li><span class="logo-tile"><img src="./assets/logos/hermes.svg" alt="" width="16" height="16"></span>Hermes Agent</li>
-            </ul>
           </div>
         </div>
 
@@ -260,19 +264,19 @@
             </p>
             <div class="dokploy-flow" role="list" aria-label="Recorrido de un deploy con Dokploy">
               <div class="dokploy-flow-step" role="listitem">
-                <span class="flow-icon"><img src="./assets/logos/github.svg" alt="" width="18" height="18"></span>
+                <span class="flow-icon"><img src="./assets/logos/github.svg" alt="" width="20" height="20"></span>
                 <div><strong>Git push</strong><span>Repo de GitHub conectado a Dokploy</span></div>
               </div>
               <div class="dokploy-flow-step" role="listitem">
-                <span class="flow-icon"><img src="./assets/logos/docker.svg" alt="" width="18" height="18"></span>
+                <span class="flow-icon"><img src="./assets/logos/docker.svg" alt="" width="20" height="20"></span>
                 <div><strong>Build + contenedor</strong><span>Docker Swarm arma la imagen y la corre aislada</span></div>
               </div>
               <div class="dokploy-flow-step" role="listitem">
-                <span class="flow-icon"><img src="./assets/logos/nginx.svg" alt="" width="18" height="18"></span>
+                <span class="flow-icon"><img src="./assets/logos/nginx.svg" alt="" width="20" height="20"></span>
                 <div><strong>Proxy y dominio</strong><span>Traefik + NPM enrutan el subdominio al puerto correcto</span></div>
               </div>
               <div class="dokploy-flow-step" role="listitem">
-                <span class="flow-icon"><img src="./assets/logos/cloudflare.svg" alt="" width="18" height="18"></span>
+                <span class="flow-icon"><img src="./assets/logos/cloudflare.svg" alt="" width="20" height="20"></span>
                 <div><strong>Online y seguro</strong><span>Cloudflare o Tailscale lo hacen accesible desde donde estés</span></div>
               </div>
             </div>
@@ -304,13 +308,17 @@
             <article class="dokploy-apps">
               <div class="dokploy-apps-head">
                 <h3>Apps reales corriendo hoy en Dokploy</h3>
-                <a class="app-link" href="https://dokploy.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">Abrir panel Dokploy</a>
+                <a class="app-link" href="https://dokploy.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">
+                  <img src="./assets/logos/dokploy.svg" alt="" width="13" height="13">
+                  <span>Abrir panel Dokploy</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+                </a>
               </div>
               <div class="dokploy-app-links">
-                <a class="dokploy-app-link" href="https://finanzas.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">Finanzas</a>
-                <a class="dokploy-app-link" href="https://camaras.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">Cámaras</a>
-                <a class="dokploy-app-link" href="https://smartservices.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">SmartServices</a>
-                <a class="dokploy-app-link" href="https://homelab.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">Esta web (homelab-site)</a>
+                <a class="dokploy-app-link" href="https://finanzas.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">Finanzas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+                <a class="dokploy-app-link" href="https://camaras.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">Cámaras<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+                <a class="dokploy-app-link" href="https://smartservices.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">SmartServices<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+                <a class="dokploy-app-link" href="https://homelab.aaronmoya.com.ar" target="_blank" rel="noopener noreferrer">Esta web (homelab-site)<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
               </div>
               <p class="dokploy-note">
                 Dokploy administra el ciclo de vida de cada contenedor; Nginx Proxy Manager, Cloudflare Tunnel y Tailscale se encargan de que llegues a cada app desde afuera o desde tu red privada sin abrir puertos en el router.
@@ -611,7 +619,7 @@
       <div class="container">
         <div class="section-header">
           <div class="section-title-row">
-            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/hermes.svg" alt="" width="30" height="30"></span>
+            <span class="logo-tile logo-tile-lg is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="44" height="44"></span>
             <h2 class="section-title">Cómo levantar tu propio servidor de agentes con Hermes Agent</h2>
           </div>
           <p class="section-lead">
@@ -624,11 +632,11 @@
 
           <div class="step-stage" aria-live="polite">
             <div class="step-stage-head">
-              <h3 id="step-title">Crear un contenedor LXC dedicado para Hermes</h3>
-              <div class="step-stage-meta-wrap">
-                <span id="step-meta" class="step-stage-meta">Host Proxmox · ~2 minutos</span>
+              <div class="step-title-group">
                 <div id="step-logos" class="step-logos" aria-hidden="true"></div>
+                <h3 id="step-title">Crear un contenedor LXC dedicado para Hermes</h3>
               </div>
+              <span id="step-meta" class="step-stage-meta">Host Proxmox · ~2 minutos</span>
             </div>
 
             <p id="step-desc"></p>
@@ -653,7 +661,7 @@
         <!-- Conversational Configuration -->
         <div class="agent-talk-panel">
           <div class="agent-talk-head">
-            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/hermes.svg" alt="" width="30" height="30"></span>
+            <span class="logo-tile logo-tile-lg is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="44" height="44"></span>
             <div>
               <h3>Configurar hablando con Hermes, sin tocar archivos</h3>
               <p>
@@ -726,7 +734,7 @@
           <div class="brain-head">
             <span class="logo-tile logo-tile-lg"><img src="./assets/logos/obsidian.svg" alt="" width="26" height="26"></span>
             <span class="brain-plus" aria-hidden="true">+</span>
-            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/hermes.svg" alt="" width="30" height="30"></span>
+            <span class="logo-tile logo-tile-lg is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="44" height="44"></span>
             <div>
               <h3>Cerebro digital con Obsidian + Hermes</h3>
               <p>
@@ -781,8 +789,92 @@
       </div>
     </section>
 
+    <!-- ==================== 5.5 DIY STEP-BY-STEP ON YOUR OWN PC ==================== -->
+    <section id="armalo" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Cómo armar y levantar todo esto en tu propia PC</h2>
+          <p class="section-lead">
+            Recorrido completo de cero a producción en una sola tarde (~2 horas). Usá el checklist interactivo para marcar lo que ya hiciste: tu progreso queda guardado en este navegador.
+          </p>
+        </div>
+
+        <div class="diy-req-strip" aria-label="Requisitos mínimos para empezar">
+          <div class="diy-req">
+            <span>Procesador</span>
+            <strong>Cualquier x86_64 (4C ideal)</strong>
+          </div>
+          <div class="diy-req">
+            <span>Memoria RAM</span>
+            <strong>8 GB mín · 16–32 GB ideal</strong>
+          </div>
+          <div class="diy-req">
+            <span>Almacenamiento</span>
+            <strong>SSD 256 GB o superior</strong>
+          </div>
+          <div class="diy-req">
+            <span>Red</span>
+            <strong>Cable Ethernet al router</strong>
+          </div>
+          <div class="diy-req">
+            <span>Extras para instalar</span>
+            <strong>Pendrive 8 GB + monitor 15 min</strong>
+          </div>
+        </div>
+
+        <div class="diy-progress-bar">
+          <div class="diy-progress-head">
+            <strong>Tu avance armando el homelab</strong>
+            <span id="diy-progress-label" class="mono">0 / 7 pasos completados</span>
+          </div>
+          <div class="power-meter" style="margin-bottom:0" aria-hidden="true">
+            <div id="diy-progress-fill" class="power-seg" style="width:0%;background:var(--accent-signal)"></div>
+          </div>
+        </div>
+
+        <div class="diy-layout">
+          <div id="diy-nav" class="diy-nav" role="tablist" aria-label="Fases para armar tu propio homelab"></div>
+
+          <div class="diy-stage" aria-live="polite">
+            <div class="diy-stage-head">
+              <div class="step-title-group">
+                <div id="diy-logos" class="step-logos" aria-hidden="true"></div>
+                <div>
+                  <h3 id="diy-title">Preparar la PC, el BIOS y el pendrive</h3>
+                  <span id="diy-meta" class="step-stage-meta">Fase 1 · ~15 minutos</span>
+                </div>
+              </div>
+              <button type="button" id="diy-toggle-done" class="btn btn-secondary diy-check-btn">Marcar completado</button>
+            </div>
+
+            <p id="diy-summary" class="diy-summary"></p>
+
+            <div class="diy-checklist-box">
+              <h4>Qué hacés en este paso</h4>
+              <ol id="diy-actions" class="diy-action-list"></ol>
+            </div>
+
+            <div id="diy-code-wrap" class="code-block">
+              <div class="code-head">
+                <span id="diy-code-label">Comando</span>
+                <button type="button" id="diy-copy-btn" class="copy-btn">Copiar comandos</button>
+              </div>
+              <pre><code id="diy-code"></code></pre>
+            </div>
+
+            <div id="diy-verify" class="diy-verify"></div>
+
+            <div class="step-footer">
+              <button type="button" id="diy-prev" class="btn btn-secondary">Fase anterior</button>
+              <button type="button" id="diy-next" class="btn btn-primary">Siguiente fase</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 6. STARTER PATH & FUTURE ROADMAP ==================== -->
-    <section id="empezar" class="section">
+    <section id="empezar" class="section section-alt">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Por dónde empezar hoy (y hacia dónde crece)</h2>
