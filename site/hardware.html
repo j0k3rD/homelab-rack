@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hardware real y virtualización · Homelab</title>
+  <meta name="description" content="Hardware verificado el 31-dic-2026 del homelab: pve con Proxmox VE 9.2, TrueNAS VM 101, ASUS ROG Zephyrus G14, maqueta 3D y roadmap de rack y red.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%23f5f5f5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%23a1a1a1'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%235c5c5c'/%3E%3C/svg%3E">
+  <script src="./theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-nav" data-site-header>
+    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>homelab.aaronmoya.com.ar</span></a>
+    <noscript><nav class="noscript-nav" aria-label="Navegación sin JavaScript"><a href="./index.html">Inicio</a><a href="./hardware.html">Hardware</a><a href="./plataforma.html">Proxmox y Dokploy</a><a href="./red.html">Red y servicios</a><a href="./hermes.html">Hermes IA</a><a href="./entorno-g14.html">Entorno G14</a><a href="./armalo.html">Armalo</a></nav></noscript>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="page-kicker">Hardware · relevamiento 31-dic-2026</span>
+        <h1 class="page-title">Hardware real, sin maquillaje.</h1>
+        <p class="page-lead">Un solo nodo Proxmox VE, TrueNAS en una VM, la estación G14 y el contraste entre lo que corre hoy y el roadmap de rack y red. Lo verificado está marcado aparte de lo documentado.</p>
+        <div class="page-chips"><a class="page-chip" href="#maqueta">Maqueta 3D</a><a class="page-chip" href="#specs">Fichas técnicas</a><a class="page-chip" href="#pve">pve</a><a class="page-chip" href="#truenas">TrueNAS</a><a class="page-chip" href="#g14">G14</a><a class="page-chip" href="#rack-red">Rack y red</a></div>
+      </div>
+    </section>
+
+    <section id="maqueta" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title-row">
+            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/proxmox.svg" alt="" width="24" height="24"></span>
+            <h2 class="section-title">Maqueta 3D, inspector y escenarios</h2>
+          </div>
+          <p class="section-lead">Arrastrá para rotar, hacé clic en cada pieza o usá los botones. Los valores de recursos corresponden al relevamiento del 31-dic-2026, no a métricas en tiempo real.</p>
+        </div>
+<div class="workbench" aria-label="Maqueta 3D interactiva del homelab real">
+          <div class="stage-column">
+            <div class="stage-toolbar">
+              <span class="stage-hint">Arrastrá para rotar, rueda para acercar y hacé clic en cada pieza física.</span>
+              <div class="stage-controls" role="group" aria-label="Vista de cámara">
+                <button type="button" class="stage-btn is-active" data-cam="iso">Vista general</button>
+              </div>
+            </div>
+
+            <div class="stage-viewport">
+              <canvas id="rack-canvas" aria-label="Modelo 3D del servidor pve y estación G14"></canvas>
+              <div id="stage-badge" class="stage-badge">PVE · ASRock H110M + i5-7400 + 32 GB DDR4</div>
+              <div id="rack-fallback" class="stage-fallback">
+                Tu navegador desactivó WebGL. Podés recorrer cada componente físico usando los botones de abajo y ver su ficha completa a la derecha.
+              </div>
+            </div>
+
+            <div class="unit-rail" role="group" aria-label="Seleccionar componente físico">
+              <button type="button" class="unit-chip is-selected" data-unit="pve-cpu">
+                <span class="chip-swatch" style="background:#4338ca"></span>PVE · i5 + 32 GB
+              </button>
+              <button type="button" class="unit-chip" data-unit="pve-gpu">
+                <span class="chip-swatch" style="background:#0f766e"></span>RTX 3060 12 GB
+              </button>
+              <button type="button" class="unit-chip" data-unit="pve-ssd240">
+                <span class="chip-swatch" style="background:#1d4ed8"></span>SSD 240 GB ZFS
+              </button>
+              <button type="button" class="unit-chip" data-unit="pve-ssd480">
+                <span class="chip-swatch" style="background:#6d28d9"></span>SSD 480 GB Apps
+              </button>
+              <button type="button" class="unit-chip" data-unit="pve-hdd">
+                <span class="chip-swatch" style="background:#b45309"></span>2×1 TB TrueNAS
+              </button>
+              <button type="button" class="unit-chip" data-unit="g14">
+                <span class="chip-swatch" style="background:#1d4ed8"></span>ROG Zephyrus G14
+              </button>
+              <button type="button" class="unit-chip" data-unit="router">
+                <span class="chip-swatch" style="background:#be123c"></span>Router (.1)
+              </button>
+            </div>
+          </div>
+
+          <aside class="inspector-column" aria-live="polite">
+            <div class="inspector-top">
+              <div class="inspector-slot-row">
+                <span id="ins-slot" class="slot-tag">Servidor · pve</span>
+                <span id="ins-status" class="slot-status">Online · 192.168.100.100</span>
+              </div>
+
+              <div>
+                <h2 id="ins-title" class="inspector-title">Nodo único Proxmox VE</h2>
+                <p id="ins-summary" class="inspector-summary"></p>
+              </div>
+
+              <div id="ins-specs" class="spec-grid"></div>
+
+              <div class="inspector-block">
+                <h4 id="ins-list-title">Qué coordina este nodo hoy</h4>
+                <ul id="ins-list" class="inspector-list"></ul>
+              </div>
+            </div>
+
+            <div id="ins-why" class="inspector-callout"></div>
+          </aside>
+        </div>
+
+        <div class="telemetry-strip">
+          <div class="resilience-bar">
+            <div class="strip-head">
+              <h3>Escenarios reales del día a día</h3>
+              <span>Probá cómo responde la arquitectura actual</span>
+            </div>
+            <div class="fault-buttons" role="group" aria-label="Seleccionar escenario de uso">
+              <button type="button" class="fault-btn is-active" data-fault="normal">Uso normal hoy</button>
+              <button type="button" class="fault-btn" data-fault="dev">Programando en G14</button>
+              <button type="button" class="fault-btn" data-fault="ai">Inferencia IA + GPU</button>
+              <button type="button" class="fault-btn" data-fault="reboot">Si se reinicia pve</button>
+            </div>
+            <p id="fault-readout" class="fault-readout"></p>
+          </div>
+
+          <div class="power-bar">
+            <div class="strip-head">
+              <h3>Carga en pve · relevamiento 31-dic-2026</h3>
+              <span id="power-total">RAM 20 / 31 GiB (64%) · VRAM 8.4 / 12 GB</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.65rem">
+              <div class="power-meter" style="margin-bottom:0" aria-hidden="true">
+                <div id="seg-ram" class="power-seg is-ram" style="width:64%"></div>
+              </div>
+              <div class="power-meter" style="margin-bottom:0" aria-hidden="true">
+                <div id="seg-vram" class="power-seg is-vram" style="width:69%"></div>
+              </div>
+            </div>
+            <div class="power-legend">
+              <span><i class="swatch-ram"></i>RAM 32 GB DDR4</span>
+              <span><i class="swatch-vram"></i>VRAM RTX 3060 12 GB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="specs" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Fichas técnicas verificadas</h2>
+          <p class="section-lead">Cada ficha separa lo que se pudo leer el 31-dic-2026 de lo que viene documentado o planificado. Sin números de serie ni credenciales.</p>
+        </div>
+        <div class="spec-panels">
+          <article class="spec-panel spec-panel-wide reveal" id="pve">
+            <div class="spec-panel-head">
+              <h3 class="spec-panel-title">pve · host Proxmox</h3>
+              <span class="spec-badge is-verified">Verificado · 31-dic-2026</span>
+            </div>
+            <div class="spec-panel-body">
+              <p>El único nodo físico del homelab. Todo lo demás corre adentro: 4 VMs configuradas (3 activas y la VM dev 123 apagada) y 16 contenedores LXC.</p>
+              <div class="spec-rows">
+                <div class="spec-row"><span class="spec-k">Sistema</span><span class="spec-v">Proxmox VE 9.2.3 · kernel 7.0.2-7-pve</span></div>
+                <div class="spec-row"><span class="spec-k">Procesador</span><span class="spec-v">Intel Core i5-7400 @ 3.00 GHz · 4C / 4T · hasta 3.5 GHz</span></div>
+                <div class="spec-row"><span class="spec-k">Motherboard</span><span class="spec-v">ASRock H110M-HDV R3.0</span></div>
+                <div class="spec-row"><span class="spec-k">Memoria RAM</span><span class="spec-v">31 GiB visibles (20 GiB usados / 10 GiB disponibles) · swap 8 GiB · 32 GB DDR4 nominales documentados</span></div>
+                <div class="spec-row"><span class="spec-k">GPU</span><span class="spec-v">NVIDIA GeForce RTX 3060 (GA106) · 12288 MiB</span></div>
+                <div class="spec-row"><span class="spec-k">Red</span><span class="spec-v">Realtek RTL8111/8168/8211 · nic0 a 1000 Mb/s</span></div>
+                <div class="spec-row"><span class="spec-k">SSD sistema</span><span class="spec-v">KINGSTON SA400S37240G 223.6 GB → zpool rpool ONLINE 220G · 71,4G asignados (32%)</span></div>
+                <div class="spec-row"><span class="spec-k">SSD apps</span><span class="spec-v">KINGSTON SA400S37480G 447.1 GB → /mnt/ssd480 ext4 · 334G usados de 440G (80%)</span></div>
+                <div class="spec-row"><span class="spec-k">Discos TrueNAS</span><span class="spec-v">Seagate ST1000VM002-1CT162 931.5G + Toshiba DT01ACA100 931.5G → pasados a la VM 101</span></div>
+                <div class="spec-row"><span class="spec-k">Invitados</span><span class="spec-v">20 configurados: 4 VMs (100, 101, 115, 123) + 16 LXC</span></div>
+              </div>
+              <p class="spec-note"><strong>Nota:</strong> el detalle de CPU/RAM asignada por invitado no se relevó en esta pasada. Los valores de asignación que muestra el inventario vienen de la documentación previa.</p>
+            </div>
+          </article>
+
+          <article class="spec-panel reveal" id="truenas">
+            <div class="spec-panel-head">
+              <h3 class="spec-panel-title">truenas · VM 101</h3>
+              <span class="spec-badge is-verified">Verificado · 31-dic-2026</span>
+            </div>
+            <div class="spec-panel-body">
+              <p>Servidor de archivos y notas sobre ZFS, con los dos discos de 1 TB pasados por ID desde <span class="mono">pve</span>.</p>
+              <div class="spec-rows">
+                <div class="spec-row"><span class="spec-k">Sistema</span><span class="spec-v">TrueNAS 25.10.3.1 · kernel 6.12.33-production+truenas</span></div>
+                <div class="spec-row"><span class="spec-k">Recursos</span><span class="spec-v">2 vCPU · RAM visible 3.8 GiB · sin swap</span></div>
+                <div class="spec-row"><span class="spec-k">Disco de sistema</span><span class="spec-v">Virtual 16G · boot-pool ONLINE 15G</span></div>
+                <div class="spec-row"><span class="spec-k">Discos de datos</span><span class="spec-v">Dos discos virtuales de 931.5G</span></div>
+                <div class="spec-row"><span class="spec-k">Pool</span><span class="spec-v">ONLINE · 928G · 711G asignados · 217G libres (76%)</span></div>
+              </div>
+              <p class="spec-note"><strong>Sin verificar hoy:</strong> no se pudo leer <span class="mono">zpool status</span> en esta pasada. La configuración en espejo (<span class="mono">mirror</span>) es dato de la documentación previa.</p>
+            </div>
+          </article>
+
+          <article class="spec-panel reveal" id="g14">
+            <div class="spec-panel-head">
+              <h3 class="spec-panel-title">ROG Zephyrus G14 · estación dev</h3>
+              <span class="spec-badge is-verified">Verificado · 31-dic-2026</span>
+            </div>
+            <div class="spec-panel-body">
+              <p>La notebook donde se programa y se corren los threads de T3 Code. El detalle del flujo de cambios está en <a href="./entorno-g14.html">Entorno G14</a>.</p>
+              <div class="spec-rows">
+                <div class="spec-row"><span class="spec-k">Modelo</span><span class="spec-v">ASUS ROG Zephyrus G14 · GA401QH_GA401QH</span></div>
+                <div class="spec-row"><span class="spec-k">Procesador</span><span class="spec-v">AMD Ryzen 7 5800HS with Radeon Graphics · 8C / 16T</span></div>
+                <div class="spec-row"><span class="spec-k">Memoria</span><span class="spec-v">15 GiB visibles (16 GB nominales) · swapfile 15G · zram 7.5G</span></div>
+                <div class="spec-row"><span class="spec-k">Almacenamiento</span><span class="spec-v">NVMe NX-1TB 2280 953.9G · Linux en LUKS + btrfs de 198G · partición NTFS de 753G</span></div>
+                <div class="spec-row"><span class="spec-k">Sistema</span><span class="spec-v">Omarchy 4.6.1 sobre Arch Linux · kernel 7.3.6-17-omarchy · Hyprland 0.57.2</span></div>
+                <div class="spec-row"><span class="spec-k">Gráficos</span><span class="spec-v">AMD Radeon integrada (Cezanne) · supergfxctl en modo Integrated</span></div>
+                <div class="spec-row"><span class="spec-k">Batería</span><span class="spec-v">Límite de carga 80%</span></div>
+              </div>
+              <p class="spec-note"><strong>No verificado hoy:</strong> la NVIDIA GeForce GTX 1650 es un dato conocido de la notebook, pero <span class="mono">nvidia-smi</span> no respondió en esta pasada y no se detectó en esta pasada. No se afirma la causa.</p>
+            </div>
+          </article>
+
+          <article class="spec-panel spec-panel-wide reveal" id="rack-red">
+            <div class="spec-panel-head">
+              <h3 class="spec-panel-title">Rack y red · actual vs planificado</h3>
+              <span class="spec-badge is-doc">Documentado · sin verificar</span>
+            </div>
+            <div class="spec-panel-body">
+              <p>No hubo acceso al router ni al rack en esta pasada. Lo que sigue sale de la documentación del sitio y de <span class="mono">ARQUITECTURA.md</span>, que describe una arquitectura objetivo a agosto de 2026.</p>
+              <div class="spec-rows">
+                <div class="spec-row"><span class="spec-k">Hoy · cómputo</span><span class="spec-v">Todo corre en una sola PC de escritorio reciclada con Proxmox VE</span></div>
+                <div class="spec-row"><span class="spec-k">Hoy · red</span><span class="spec-v">Conexión por Ethernet al router actual de la casa · sin modelo inventado ni confirmado</span></div>
+                <div class="spec-row"><span class="spec-k">Roadmap · energía</span><span class="spec-v">UPS 700–1000 VA</span></div>
+                <div class="spec-row"><span class="spec-k">Roadmap · red</span><span class="spec-v">Segundo nodo liviano para red · router MikroTik Hex S · AP WiFi 6 / Omada</span></div>
+                <div class="spec-row"><span class="spec-k">Roadmap · físico</span><span class="spec-v">Rack 10U con bandejas y pasacables</span></div>
+                <div class="spec-row"><span class="spec-k">Estado</span><span class="spec-v">Lo planificado no está instalado hoy</span></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer></footer>
+</body>
+</html>

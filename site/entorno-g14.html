@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entorno G14 y flujo de cambios · Homelab</title>
+  <meta name="description" content="Cómo está armada la ASUS ROG Zephyrus G14 con Omarchy, T3 Code, Grok Bot y Hermes: flujo de un cambio, threads de plan, implementación y review, reglas de Git y CLIs verificadas.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%23f5f5f5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%23a1a1a1'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%235c5c5c'/%3E%3C/svg%3E">
+  <script src="./theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-nav" data-site-header>
+    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>homelab.aaronmoya.com.ar</span></a>
+    <noscript><nav class="noscript-nav" aria-label="Navegación sin JavaScript"><a href="./index.html">Inicio</a><a href="./hardware.html">Hardware</a><a href="./plataforma.html">Proxmox y Dokploy</a><a href="./red.html">Red y servicios</a><a href="./hermes.html">Hermes IA</a><a href="./entorno-g14.html">Entorno G14</a><a href="./armalo.html">Armalo</a></nav></noscript>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="page-kicker">Entorno G14 · verificado 31-dic-2026</span>
+        <h1 class="page-title">Entorno de desarrollo en la G14 y cómo salen los cambios.</h1>
+        <p class="page-lead">El código se trabaja en la ASUS ROG Zephyrus G14 con Omarchy Linux y threads de T3 Code; el servidor en casa queda para lo que corre 24/7. Las specs están en la <a href="./hardware.html#g14">ficha de la G14</a>.</p>
+        <div class="page-chips"><a class="page-chip" href="#entorno-g14">Flujo de cambios</a><a class="page-chip" href="./hardware.html#g14">Specs G14</a><a class="page-chip" href="./plataforma.html#dokploy">Deploy</a><a class="page-chip" href="./hermes.html">Hermes IA</a></div>
+      </div>
+    </section>
+
+    <section id="entorno-g14" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title-row">
+            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/terminal.svg" alt="" width="26" height="26"></span>
+            <h2 class="section-title">Entorno de desarrollo en la G14 y cómo salen los cambios</h2>
+          </div>
+          <p class="section-lead">
+            El código se trabaja en la ASUS ROG Zephyrus G14 con Omarchy Linux y threads de T3 Code; el servidor en casa queda para lo que corre 24/7. El hardware y las specs están en la <a href="./hardware.html#g14">ficha de la G14</a>.
+          </p>
+        </div>
+
+        <div class="g14-flow-shell">
+          <p class="g14-flow-label">De un pedido al sitio en vivo</p>
+          <div class="g14-flow-diagram" role="group" aria-label="Flujo de un cambio: Paco, Grok Bot, T3 Code directo o Hermes, worktree en la G14, rama en GitHub, review, merge con ok de Paco y deploy">
+            <div class="g14-node g14-node-paco">
+              <span class="g14-node-kicker">Entrada</span>
+              <strong>Paco</strong>
+              <span class="g14-desc">Pide el cambio o decide qué se hace.</span>
+            </div>
+            <span class="g14-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg></span>
+            <div class="g14-entry-grid">
+              <div class="g14-node">
+                <div class="g14-node-head">
+                  <span class="logo-tile"><img src="./assets/logos/tailscale.svg" alt="" width="15" height="15"></span>
+                  <strong>Grok Bot ("El Jefe")</strong>
+                </div>
+                <p>Orquesta a los agentes. Entra a la G14 por Tailscale SSH y scp, lanza threads de T3, prueba y pushea ramas.</p>
+                <span class="g14-tag">Orquesta</span>
+              </div>
+              <div class="g14-node">
+                <div class="g14-node-head">
+                  <span class="logo-tile"><img src="./assets/logos/terminal.svg" alt="" width="15" height="15"></span>
+                  <strong>T3 Code directo</strong>
+                </div>
+                <p>Paco abre el thread en T3 Code desde la app, la web o el celular.</p>
+                <span class="g14-tag">Directo</span>
+              </div>
+              <div class="g14-node">
+                <div class="g14-node-head">
+                  <span class="logo-tile"><img class="is-rounded" src="./assets/logos/hermes.svg" alt="" width="15" height="15"></span>
+                  <strong>Hermes Agent · CT 120</strong>
+                </div>
+                <p>Bots de Telegram y crons para avisos. También puede derivar trabajo de código a T3 en la G14.</p>
+                <span class="g14-tag is-net">Avisos y Telegram</span>
+              </div>
+            </div>
+            <span class="g14-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg></span>
+            <div class="g14-node g14-node-g14">
+              <div class="g14-node-head">
+                <span class="logo-tile"><img src="./assets/logos/opencode.svg" alt="" width="15" height="15"></span>
+                <strong>Threads de T3 en la G14</strong>
+              </div>
+              <p>Worktree de git en <span class="mono">~/wt</span>: plan con agy Gemini e implementación con OpenCode DeepSeek. Los cambios de código corren acá.</p>
+            </div>
+            <span class="g14-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg></span>
+            <div class="g14-flow-pipeline">
+              <div class="g14-node">
+                <span class="g14-node-kicker">Git</span>
+                <strong>Rama en GitHub</strong>
+                <span class="g14-desc">Push sin force.</span>
+              </div>
+              <span class="g14-arrow g14-arrow-side" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span>
+              <div class="g14-node">
+                <span class="g14-node-kicker">Control</span>
+                <strong>Review</strong>
+                <span class="g14-desc">agy Gemini en xhigh.</span>
+              </div>
+              <span class="g14-arrow g14-arrow-side" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span>
+              <div class="g14-node g14-node-gate">
+                <span class="g14-node-kicker">Tu ok</span>
+                <strong>Merge a master</strong>
+                <span class="g14-desc">Solo con el ok de Paco.</span>
+              </div>
+              <span class="g14-arrow g14-arrow-side" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span>
+              <div class="g14-node">
+                <span class="g14-node-kicker">Producción</span>
+                <strong>Deploy</strong>
+                <span class="g14-desc">Dokploy para este sitio y apps; Vercel en otros proyectos.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="g14-grid">
+          <article class="g14-card">
+            <div class="g14-card-head">
+              <span class="logo-tile"><img src="./assets/logos/terminal.svg" alt="" width="17" height="17"></span>
+              <h3>Cómo está armada la G14</h3>
+            </div>
+            <ul class="reason-list">
+              <li>
+                <strong>Sistema</strong>
+                <span>Omarchy 4.6.1 (Arch Linux) con Hyprland 0.57.2. Hostname <span class="mono">g14</span>, usuario <span class="mono">aaron</span>, shell <span class="mono">bash</span>.</span>
+              </li>
+              <li>
+                <strong>Disco y batería</strong>
+                <span>Disco cifrado con LUKS y btrfs: al reiniciar pide la contraseña en pantalla. La carga de la batería está limitada al 80%.</span>
+              </li>
+              <li>
+                <strong>Carpetas</strong>
+                <span>Los repos viven en <span class="mono">~/Repos</span> y los worktrees de git en <span class="mono">~/wt</span>.</span>
+              </li>
+              <li>
+                <strong>Servicio T3</strong>
+                <span><span class="mono">t3code.service</span> corre como servicio de usuario de systemd, habilitado con linger. Sigue disponible aunque cierres la app de escritorio, y los threads se siguen desde la web o el celular.</span>
+              </li>
+              <li>
+                <strong>Accesos secundarios</strong>
+                <span>MacBook M5 como respaldo para programar y Samsung S25 Ultra con Termux + Tailscale para entrar por SSH al homelab desde el celular. Más detalle en <a href="./red.html#acceso">Cloudflare y Tailscale</a>.</span>
+              </li>
+              <li>
+                <strong>Runtime</strong>
+                <span>Node, pnpm y npm se manejan con <span class="mono">mise 2026.12.6</span>.</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="g14-card">
+            <div class="g14-card-head">
+              <span class="logo-tile"><img src="./assets/logos/gemini.svg" alt="" width="17" height="17"></span>
+              <h3>Cada cambio, en 3 threads de T3 Code</h3>
+            </div>
+            <div class="packet-steps">
+              <div class="packet-step">
+                <span class="step-num">01</span>
+                <p><strong>Plan:</strong> <span class="mono">agy</span> (Antigravity) con Gemini <span class="mono">gemini-4-neon</span>.</p>
+              </div>
+              <div class="packet-step">
+                <span class="step-num">02</span>
+                <p><strong>Implementación:</strong> OpenCode con DeepSeek V4.1 Flash (<span class="mono">opencode-go/deepseek-v4.1-flash</span>, plan OpenCode Go).</p>
+              </div>
+              <div class="packet-step">
+                <span class="step-num">03</span>
+                <p><strong>Review final:</strong> <span class="mono">agy</span> con Gemini Neon en razonamiento <span class="mono">xhigh</span>.</p>
+              </div>
+            </div>
+            <p class="access-rule">
+              <strong>Excepción:</strong> solo si un modelo no puede correr por T3 se usa la CLI directa, y se le avisa a Paco.
+            </p>
+          </article>
+        </div>
+
+        <div class="g14-grid">
+          <article class="g14-card">
+            <div class="g14-card-head">
+              <span class="logo-tile"><img class="is-rounded" src="./assets/logos/hermes.svg" alt="" width="17" height="17"></span>
+              <h3>Quién hace qué</h3>
+            </div>
+            <ul class="reason-list">
+              <li>
+                <strong>Grok Bot ("El Jefe")</strong>
+                <span>Orquesta a los demás agentes de Paco. Desde su computadora entra a la G14 por Tailscale SSH (<span class="mono">ssh aaron@g14</span>) y pasa archivos con <span class="mono">scp</span>. Lanza los threads de T3, verifica con tests y build reales, pushea ramas, mergea después del ok de Paco y revisa el deploy en el sitio en vivo (Dokploy o Vercel). Los lunes y jueves revisa CVEs: las críticas de repos de desarrollo las parchea solo, en ramas, y no las despliega sin confirmación.</span>
+              </li>
+              <li>
+                <strong>Hermes Agent (CT 120 en pve)</strong>
+                <span>Corre bots de Telegram y crons para avisos recurrentes. Cadena de modelos: <span class="mono">opencode-go deepseek-v4.1-flash</span> → <span class="mono">Gemini gemini-3-flash-preview</span> → <span class="mono">xai-oauth grok-4-fast-non-reasoning</span> → <span class="mono">bonsai</span> local. El trabajo pesado de código no corre en Hermes: va a la G14. Ver <a href="./hermes.html">guía de Hermes</a>.</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="g14-card">
+            <div class="g14-card-head">
+              <span class="logo-tile"><img src="./assets/logos/github.svg" alt="" width="17" height="17"></span>
+              <h3>Reglas de Git y deploy</h3>
+            </div>
+            <ul class="reason-list">
+              <li>
+                <strong>Worktrees y ramas</strong>
+                <span>Siempre en <span class="mono">~/wt</span> sobre ramas de trabajo. Las ramas de trabajo se pushean sin force; <span class="mono">main</span>/<span class="mono">master</span> solo con el ok de Paco; los deploys a producción necesitan su confirmación.</span>
+              </li>
+              <li>
+                <strong>Convenciones</strong>
+                <span><span class="mono">pnpm</span> para Node, <span class="mono">uv</span> o <span class="mono">venv</span> para Python y commits en castellano. Antes de tocar un server, backup.</span>
+              </li>
+              <li>
+                <strong>Esta web</strong>
+                <span>El <span class="mono">Dockerfile</span> arma una imagen nginx estática con <span class="mono">site/</span> y Dokploy despliega <span class="mono">master</span> automáticamente. Más en <a href="./plataforma.html#dokploy">Dokploy</a>.</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <article class="g14-card g14-tools-card">
+          <div class="g14-card-head">
+            <span class="logo-tile"><img src="./assets/logos/docker.svg" alt="" width="17" height="17"></span>
+            <h3>CLIs y versiones en la G14</h3>
+            <span class="access-tag is-private">Verificado 31-dic-2026</span>
+          </div>
+          <div class="g14-tools">
+            <div class="g14-tool-group">
+              <h4>Agentes y T3</h4>
+              <ul class="g14-tool-list">
+                <li>t3 0.1.15</li>
+                <li>opencode 2.5.1</li>
+                <li>agy 1.6.7</li>
+                <li>cursor-agent 2026.12.10-bbb5732</li>
+              </ul>
+            </div>
+            <div class="g14-tool-group">
+              <h4>Runtime y gestores · mise 2026.12.6</h4>
+              <ul class="g14-tool-list">
+                <li>node v26.15.0</li>
+                <li>pnpm 12.28.0</li>
+                <li>uv 0.13.12</li>
+              </ul>
+            </div>
+            <div class="g14-tool-group">
+              <h4>Git, red y contenedores</h4>
+              <ul class="g14-tool-list">
+                <li>git 2.56.1</li>
+                <li>gh 2.106.0</li>
+                <li>tailscale 1.104.7</li>
+                <li>docker 29.10.1</li>
+                <li>podman 6.2.1</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer></footer>
+</body>
+</html>

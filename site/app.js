@@ -3,7 +3,7 @@
    Relevado directo desde pve (Proxmox VE 9.2.3), dok (Dokploy) y g14 (Omarchy)
    ========================================================================== */
 
-import { createRackWorkbench } from './rack3d.js';
+import { mountLayout } from './layout.js';
 
 // ---------- 1. Hardware Real (verificado en vivo en pve y g14) ----------
 const HARDWARE = {
@@ -12,7 +12,7 @@ const HARDWARE = {
     status: 'Online · 192.168.100.100 · +100 días uptime',
     title: 'Nodo único Proxmox VE (i5-7400 + 32 GB)',
     summary:
-      'Toda la infraestructura corre hoy en una sola PC de escritorio reciclada con Proxmox VE 9.2.3 (kernel 7.0). Aloja 3 VMs activas y 16 contenedores LXC encendidos las 24 horas.',
+      'Toda la infraestructura corre hoy en una sola PC de escritorio reciclada con Proxmox VE 9.2.3 (kernel 7.0). Aloja 4 VMs configuradas (3 activas y 1 apagada) y 16 contenedores LXC.',
     specs: [
       { label: 'Procesador', value: 'Intel i5-7400 (4C / 4T)' },
       { label: 'Motherboard', value: 'ASRock H110M-HDV R3.0' },
@@ -52,14 +52,14 @@ const HARDWARE = {
   },
   'pve-ssd240': {
     slot: 'Disco 1 · ZFS',
-    status: 'rpool · 32% usado (71 / 220 GB)',
+    status: 'rpool · 32% usado (71,4 / 220 GB) · 31-dic-2026',
     title: 'Kingston SA400 240 GB (Sistema + ZFS)',
     summary:
       'SSD SATA formateado como pool ZFS (rpool). Contiene Proxmox VE, las VMs livianas de sistema y todos los contenedores LXC de red y monitoreo.',
     specs: [
       { label: 'Modelo', value: 'KINGSTON SA400S37240G' },
       { label: 'Sistema archivos', value: 'ZFS (rpool · ONLINE)' },
-      { label: 'Uso real', value: '71.2 GB / 220 GB (32%)' },
+      { label: 'Uso real', value: '71,4 GB / 220 GB (32%)' },
       { label: 'Rol', value: 'Proxmox + LXCs base' }
     ],
     detailsTitle: 'Qué vive en este SSD',
@@ -73,14 +73,14 @@ const HARDWARE = {
   },
   'pve-ssd480': {
     slot: 'Disco 2 · ext4',
-    status: 'ssd480 · 76% usado (349 / 460 GB)',
+    status: 'ssd480 · 80% usado (334 / 440 GB) · 31-dic-2026',
     title: 'Kingston SA400 480 GB (Apps e IA)',
     summary:
       'Segundo SSD SATA dedicado a los volúmenes grandes que escriben seguido: contenedores Docker de Dokploy, el espacio de trabajo de Hermes Agent y modelos de Ollama.',
     specs: [
       { label: 'Modelo', value: 'KINGSTON SA400S37480G' },
       { label: 'Sistema archivos', value: 'ext4 (/mnt/ssd480)' },
-      { label: 'Uso real', value: '349 GB / 460 GB (76%)' },
+      { label: 'Uso real', value: '334 GB / 440 GB (80%)' },
       { label: 'Rol', value: 'Dokploy, Hermes, Ollama' }
     ],
     detailsTitle: 'Volúmenes asignados hoy',
@@ -122,8 +122,8 @@ const HARDWARE = {
       'Tu máquina diaria de desarrollo corriendo Omarchy Linux. Acá programás, corrés agentes de código (T3 Code, OpenCode, agy y cursor-agent) y operás el servidor por SSH sobre Tailscale desde cualquier lugar.',
     specs: [
       { label: 'Procesador', value: 'Ryzen 7 5800HS (8C / 16T)' },
-      { label: 'Memoria RAM', value: '16 GB (+ 15 GB swap / 7.5 GB zram)' },
-      { label: 'Almacenamiento', value: 'NVMe 1 TB' },
+      { label: 'Memoria RAM', value: '15 GiB visibles (16 GB nominal) + swapfile 15G / zram 7.5G' },
+      { label: 'Almacenamiento', value: 'NVMe 953,9G (LUKS + btrfs 198G + NTFS 753G)' },
       { label: 'Sistema', value: 'Omarchy 4.6.1 · Hyprland 0.57.2' }
     ],
     detailsTitle: 'Cómo trabaja junto al servidor pve',
@@ -133,7 +133,7 @@ const HARDWARE = {
       'El código se edita y prueba en la G14; los agentes 24/7, bases de datos y apps web viven en pve.'
     ],
     why:
-      'Dividir roles es clave: la notebook te da potencia interactiva y movilidad para programar; el servidor en casa queda encendido 24/7 ejecutando crons, servicios y bots. <a href="#entorno-g14">Ver entorno G14 y flujo con T3 Code →</a>'
+      'Dividir roles es clave: la notebook te da potencia interactiva y movilidad para programar; el servidor en casa queda encendido 24/7 ejecutando crons, servicios y bots. <a href="./entorno-g14.html">Ver entorno G14 y flujo con T3 Code →</a>'
   },
   router: {
     slot: 'Red · Gateway',
@@ -161,7 +161,7 @@ const HARDWARE = {
 // ---------- 2. Escenarios reales de operación (1 nodo + G14) ----------
 const SCENARIOS = {
   normal: {
-    text: 'Operación normal hoy: un solo servidor pve (103 días sin reinicios) sostiene los 19 servicios en ~20 GB de los 31 GB de RAM, con la RTX 3060 en reposo (~11 W) manteniendo llama-server cargado en 8.4 GB de VRAM.',
+    text: 'Operación normal (relevamiento 31-dic-2026): un solo servidor pve sostiene los servicios activos en ~20 GB de los 31 GiB visibles de RAM, con la RTX 3060 en reposo (~11 W) manteniendo llama-server cargado en 8,4 GB de VRAM.',
     ramPct: 64,
     vramPct: 69,
     readout: 'RAM 20 / 31 GiB (64%) · VRAM 8.4 / 12 GB'
@@ -173,7 +173,7 @@ const SCENARIOS = {
     readout: 'G14 ↔ Tailscale ↔ pve · Latencia directa en LAN'
   },
   ai: {
-    text: 'Inferencia IA en vivo: los agentes en Hermes (.120) combinan Claude vía API para razonamiento complejo con modelos locales en Ollama (.111) y llama-server (.102) sobre la RTX 3060 12 GB sin pagar tokens extra.',
+    text: 'Inferencia IA con la RTX 3060: los agentes en Hermes (.120) combinan Claude vía API para razonamiento complejo con modelos locales en Ollama (.111) y llama-server (.102) sobre la RTX 3060 12 GB sin pagar tokens extra.',
     ramPct: 76,
     vramPct: 86,
     readout: 'RTX 3060 activa · Claude API + LLM local'
@@ -309,7 +309,7 @@ const TOPO_NODES = {
 
 const FLOWS = {
   all: {
-    caption: 'Arquitectura real en vivo hoy: un servidor Proxmox (pve · 192.168.100.100) con los 19 servicios + tu estación ROG Zephyrus G14 conectada por Tailscale.',
+    caption: 'Arquitectura real (relevamiento 31-dic-2026): un servidor Proxmox (pve · 192.168.100.100) con los 19 servicios + tu estación ROG Zephyrus G14 conectada por Tailscale.',
     nodes: null,
     links: null
   },
@@ -647,7 +647,7 @@ docker ps --format "table {{.Names}}\t{{.Status}}"`,
     summary:
       'Acá armás el corazón de tus agentes de IA: un LXC limpio con Hermes Agent conectado al proveedor que elijas (ChatGPT Plus por OAuth, OpenCode, Gemini gratis, Claude por API u Ollama local) y a tu bot privado de Telegram.',
     actions: [
-      'Creá un LXC Ubuntu 24.04 (2 vCPU, 2–4 GB RAM, 20+ GB disco) con usuario dedicado <code>hermes</code> (los comandos exactos están en la <a href="#hermes">Guía Hermes IA</a> arriba).',
+      'Creá un LXC Ubuntu 24.04 (2 vCPU, 2–4 GB RAM, 20+ GB disco) con usuario dedicado <code>hermes</code> (los comandos exactos están en la <a href="./hermes.html">Guía Hermes IA</a> arriba).',
       'Ejecutá el instalador oficial de <a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener noreferrer"><strong>Hermes Agent</strong></a> y conectá tu proveedor con <code>hermes login</code> (ej. <code>openai-codex</code> con ChatGPT Plus, o <code>qwen-oauth</code> gratis) o tu API key (<a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer">Gemini</a>, <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer">OpenCode</a>, <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer">Claude</a> u <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">OpenRouter</a>).',
       'Creá un bot en Telegram con <code>@BotFather</code>, vinculalo con <code>hermes gateway setup</code> e instalalo como servicio con <code>hermes gateway install</code>.',
       'Escribile desde Telegram para que cree tus perfiles de <strong>finanzas</strong> y <strong>proyectos</strong> y programe tus crons sin editar archivos.'
@@ -689,81 +689,55 @@ ls -lh /var/lib/vz/dump/`,
 ];
 
 // ========================================================================
-// DOM Wiring
+// DOM Wiring (modular: cada init chequea que existan sus nodos)
 // ========================================================================
 
-document.addEventListener('DOMContentLoaded', () => {
-  // 0. Theme Toggle (Light / Dark with system preference + persistence)
-  const THEME_STORAGE_KEY = 'homelab-theme';
-  const themeToggleBtn = document.getElementById('theme-toggle');
-  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-  const colorSchemeMedia = window.matchMedia
-    ? window.matchMedia('(prefers-color-scheme: dark)')
-    : null;
+function initReveal() {
+  const prefersReduced =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nodes = document.querySelectorAll('.reveal');
+  if (prefersReduced || !('IntersectionObserver' in window) || !nodes.length) return;
 
-  function getStoredTheme() {
+  document.documentElement.classList.add('js-reveal');
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+  );
+  nodes.forEach((node) => observer.observe(node));
+}
+
+async function initHardwarePage() {
+  const inspectorTitle = document.getElementById('ins-title');
+  const faultReadout = document.getElementById('fault-readout');
+  if (!inspectorTitle && !faultReadout) return;
+
+  let rack3d = null;
+  const canvas = document.getElementById('rack-canvas');
+  if (canvas) {
     try {
-      const value = localStorage.getItem(THEME_STORAGE_KEY);
-      return value === 'dark' || value === 'light' ? value : null;
+      const { createRackWorkbench } = await import('./rack3d.js');
+      rack3d = createRackWorkbench({
+        canvas,
+        fallback: document.getElementById('rack-fallback'),
+        badge: document.getElementById('stage-badge'),
+        onSelect: (id) => renderInspector(id)
+      });
     } catch (_) {
-      return null;
+      const fallback = document.getElementById('rack-fallback');
+      if (fallback) fallback.classList.add('is-visible');
     }
   }
 
-  function applyTheme(theme) {
-    const resolved = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = resolved;
-    if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', resolved === 'dark' ? '#0e1117' : '#f4f5f3');
-    }
-    if (themeToggleBtn) {
-      const isDark = resolved === 'dark';
-      themeToggleBtn.setAttribute('aria-pressed', String(isDark));
-      themeToggleBtn.setAttribute(
-        'aria-label',
-        isDark ? 'Activar modo claro' : 'Activar modo oscuro'
-      );
-      themeToggleBtn.setAttribute(
-        'title',
-        isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
-      );
-    }
-  }
-
-  const initialTheme =
-    document.documentElement.dataset.theme ||
-    getStoredTheme() ||
-    (colorSchemeMedia && colorSchemeMedia.matches ? 'dark' : 'light');
-  applyTheme(initialTheme);
-
-  if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, next);
-      } catch (_) {}
-      applyTheme(next);
-    });
-  }
-
-  if (colorSchemeMedia) {
-    const onSystemChange = (event) => {
-      if (!getStoredTheme()) {
-        applyTheme(event.matches ? 'dark' : 'light');
-      }
-    };
-    if (typeof colorSchemeMedia.addEventListener === 'function') {
-      colorSchemeMedia.addEventListener('change', onSystemChange);
-    } else if (typeof colorSchemeMedia.addListener === 'function') {
-      colorSchemeMedia.addListener(onSystemChange);
-    }
-  }
-
-  // 1. Hardware Inspector + 3D Workbench
   const unitChips = document.querySelectorAll('.unit-chip');
   const inspectorSlot = document.getElementById('ins-slot');
   const inspectorStatus = document.getElementById('ins-status');
-  const inspectorTitle = document.getElementById('ins-title');
   const inspectorSummary = document.getElementById('ins-summary');
   const inspectorSpecs = document.getElementById('ins-specs');
   const inspectorListTitle = document.getElementById('ins-list-title');
@@ -772,88 +746,91 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderInspector(id) {
     const item = HARDWARE[id];
-    if (!item) return;
+    if (!item || !inspectorTitle) return;
 
-    inspectorSlot.textContent = item.slot;
-    inspectorStatus.textContent = item.status;
+    if (inspectorSlot) inspectorSlot.textContent = item.slot;
+    if (inspectorStatus) inspectorStatus.textContent = item.status;
     inspectorTitle.textContent = item.title;
-    inspectorSummary.textContent = item.summary;
-
-    inspectorSpecs.innerHTML = item.specs
-      .map(
-        (s) =>
-          `<div class="spec-cell"><span class="spec-label">${s.label}</span><span class="spec-value">${s.value}</span></div>`
-      )
-      .join('');
-
-    inspectorListTitle.textContent = item.detailsTitle;
-    inspectorList.innerHTML = item.details.map((d) => `<li>${d}</li>`).join('');
-    inspectorWhy.innerHTML = `<strong>Por qué está armado así:</strong> ${item.why}`;
+    if (inspectorSummary) inspectorSummary.textContent = item.summary;
+    if (inspectorSpecs) {
+      inspectorSpecs.innerHTML = item.specs
+        .map(
+          (s) =>
+            `<div class="spec-cell"><span class="spec-label">${s.label}</span><span class="spec-value">${s.value}</span></div>`
+        )
+        .join('');
+    }
+    if (inspectorListTitle) inspectorListTitle.textContent = item.detailsTitle;
+    if (inspectorList) inspectorList.innerHTML = item.details.map((d) => `<li>${d}</li>`).join('');
+    if (inspectorWhy) {
+      inspectorWhy.innerHTML = `<strong>Por qué está armado así:</strong> ${item.why}`;
+    }
 
     unitChips.forEach((chip) => {
       chip.classList.toggle('is-selected', chip.dataset.unit === id);
     });
   }
 
-  const rack3d = createRackWorkbench({
-    canvas: document.getElementById('rack-canvas'),
-    fallback: document.getElementById('rack-fallback'),
-    badge: document.getElementById('stage-badge'),
-    onSelect: (id) => renderInspector(id)
-  });
+  if (inspectorTitle) {
+    const params = new URLSearchParams(location.search);
+    const requested = params.get('unit');
+    const initialUnit = requested && HARDWARE[requested] ? requested : 'pve-cpu';
+    renderInspector(initialUnit);
+    if (rack3d && initialUnit !== 'pve-cpu') rack3d.selectUnit(initialUnit, false);
 
-  renderInspector('pve-cpu');
-
-  unitChips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const id = chip.dataset.unit;
-      renderInspector(id);
-      if (rack3d) rack3d.selectUnit(id, false);
+    unitChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const id = chip.dataset.unit;
+        renderInspector(id);
+        if (rack3d) rack3d.selectUnit(id, false);
+      });
     });
-  });
 
-  const camBtns = document.querySelectorAll('[data-cam]');
-  camBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      camBtns.forEach((b) => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      if (rack3d) rack3d.setCameraPreset(btn.dataset.cam);
+    const camBtns = document.querySelectorAll('[data-cam]');
+    camBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        camBtns.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        if (rack3d) rack3d.setCameraPreset(btn.dataset.cam);
+      });
     });
-  });
-
-  // 2. Real Operation Scenarios + RAM/VRAM Telemetry
-  const faultBtns = document.querySelectorAll('.fault-btn');
-  const faultReadout = document.getElementById('fault-readout');
-  const resourceTotalEl = document.getElementById('power-total');
-  const segRam = document.getElementById('seg-ram');
-  const segVram = document.getElementById('seg-vram');
-
-  function setScenario(mode) {
-    const data = SCENARIOS[mode] || SCENARIOS.normal;
-    faultBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.fault === mode));
-    faultReadout.textContent = data.text;
-    resourceTotalEl.textContent = data.readout;
-    segRam.style.width = `${data.ramPct}%`;
-    segVram.style.width = `${data.vramPct}%`;
-
-    if (rack3d) rack3d.setFaultMode(mode);
-    if (mode === 'dev') renderInspector('g14');
-    if (mode === 'ai') renderInspector('pve-gpu');
   }
 
-  faultBtns.forEach((btn) => {
-    btn.addEventListener('click', () => setScenario(btn.dataset.fault));
-  });
-  setScenario('normal');
+  const faultBtns = document.querySelectorAll('.fault-btn');
+  if (faultBtns.length && faultReadout) {
+    const resourceTotalEl = document.getElementById('power-total');
+    const segRam = document.getElementById('seg-ram');
+    const segVram = document.getElementById('seg-vram');
 
-  // 3. Virtualization Stack Explorer
+    const setScenario = (mode) => {
+      const data = SCENARIOS[mode] || SCENARIOS.normal;
+      faultBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.fault === mode));
+      faultReadout.textContent = data.text;
+      if (resourceTotalEl) resourceTotalEl.textContent = data.readout;
+      if (segRam) segRam.style.width = `${data.ramPct}%`;
+      if (segVram) segVram.style.width = `${data.vramPct}%`;
+      if (rack3d) rack3d.setFaultMode(mode);
+      if (mode === 'dev' && inspectorTitle) renderInspector('g14');
+      if (mode === 'ai' && inspectorTitle) renderInspector('pve-gpu');
+    };
+
+    faultBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setScenario(btn.dataset.fault));
+    });
+    setScenario('normal');
+  }
+}
+
+function initStackExplorer() {
   const stackTabs = document.querySelectorAll('.stack-tab');
+  if (!stackTabs.length) return;
   const stackLayers = document.getElementById('stack-layers');
   const stackTitle = document.getElementById('stack-title');
   const stackCopy = document.getElementById('stack-copy');
   const stackOverhead = document.getElementById('stack-overhead');
   const stackBoot = document.getElementById('stack-boot');
   const stackExample = document.getElementById('stack-example');
+  if (!stackLayers || !stackTitle) return;
 
   function renderStack(key) {
     const s = STACKS[key];
@@ -864,10 +841,10 @@ document.addEventListener('DOMContentLoaded', () => {
       t.setAttribute('aria-selected', String(active));
     });
     stackTitle.textContent = s.title;
-    stackCopy.textContent = s.copy;
-    stackOverhead.textContent = s.overhead;
-    stackBoot.textContent = s.boot;
-    stackExample.innerHTML = `<strong>En este homelab hoy:</strong> ${s.example}`;
+    if (stackCopy) stackCopy.textContent = s.copy;
+    if (stackOverhead) stackOverhead.textContent = s.overhead;
+    if (stackBoot) stackBoot.textContent = s.boot;
+    if (stackExample) stackExample.innerHTML = `<strong>En este homelab hoy:</strong> ${s.example}`;
     stackLayers.innerHTML = s.layers
       .map(
         (l) =>
@@ -880,11 +857,13 @@ document.addEventListener('DOMContentLoaded', () => {
     tab.addEventListener('click', () => renderStack(tab.dataset.stack));
   });
   renderStack('lxc');
+}
 
-  // 4. Interactive Network Topology & Flow Tracer
+function initTopology() {
+  const topoNodes = document.querySelectorAll('.topo-node');
+  if (!topoNodes.length) return;
   const flowBtns = document.querySelectorAll('.flow-btn[data-flow]');
   const flowCaption = document.getElementById('flow-caption');
-  const topoNodes = document.querySelectorAll('.topo-node');
   const topoLinks = document.querySelectorAll('.topo-link');
   const topoDetailTitle = document.getElementById('topo-detail-title');
   const topoDetailIp = document.getElementById('topo-detail-ip');
@@ -895,27 +874,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const info = TOPO_NODES[id];
     if (!info) return;
     topoNodes.forEach((n) => n.classList.toggle('is-selected', n.dataset.node === id));
-    topoDetailTitle.textContent = info.title;
-    topoDetailIp.textContent = info.ip;
-    topoDetailDesc.textContent = info.desc;
-    const EXT_ICON =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
-
-    if (info.link) {
-      topoDetailLink.href = info.link.url;
-      topoDetailLink.innerHTML = `<span>${info.link.label}</span>${EXT_ICON}`;
-      topoDetailLink.hidden = false;
-    } else {
-      topoDetailLink.hidden = true;
-      topoDetailLink.removeAttribute('href');
+    if (topoDetailTitle) topoDetailTitle.textContent = info.title;
+    if (topoDetailIp) topoDetailIp.textContent = info.ip;
+    if (topoDetailDesc) topoDetailDesc.textContent = info.desc;
+    if (topoDetailLink) {
+      const EXT_ICON =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+      if (info.link) {
+        topoDetailLink.href = info.link.url;
+        topoDetailLink.innerHTML = `<span>${info.link.label}</span>${EXT_ICON}`;
+        topoDetailLink.hidden = false;
+      } else {
+        topoDetailLink.hidden = true;
+        topoDetailLink.removeAttribute('href');
+      }
     }
   }
 
   function applyFlow(flowKey) {
     const flow = FLOWS[flowKey] || FLOWS.all;
     flowBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.flow === flowKey));
-    flowCaption.textContent = flow.caption;
-
+    if (flowCaption) flowCaption.textContent = flow.caption;
     topoNodes.forEach((n) => {
       if (!flow.nodes) {
         n.classList.remove('is-dimmed');
@@ -923,7 +902,6 @@ document.addEventListener('DOMContentLoaded', () => {
         n.classList.toggle('is-dimmed', !flow.nodes.includes(n.dataset.node));
       }
     });
-
     topoLinks.forEach((l) => {
       if (!flow.links) {
         l.classList.remove('is-dimmed', 'is-highlighted', 'is-animated');
@@ -939,7 +917,6 @@ document.addEventListener('DOMContentLoaded', () => {
   flowBtns.forEach((btn) => {
     btn.addEventListener('click', () => applyFlow(btn.dataset.flow));
   });
-
   topoNodes.forEach((node) => {
     node.addEventListener('click', () => showTopoDetail(node.dataset.node));
     node.addEventListener('keydown', (e) => {
@@ -950,20 +927,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  const flowParam = new URLSearchParams(location.search).get('flow');
+  applyFlow(flowParam && FLOWS[flowParam] ? flowParam : 'all');
   showTopoDetail('hermes');
+}
 
-  // 5. Searchable Service Inventory (real pve list)
+function initInventory() {
   const invTbody = document.getElementById('inv-tbody');
+  if (!invTbody) return;
   const invFilterBtns = document.querySelectorAll('[data-inv]');
   const invSearch = document.getElementById('inv-search');
-  let invFilter = 'all';
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('inv');
+  let invFilter = requested && ['all', 'vm', 'lxc', 'ai', 'media'].includes(requested) ? requested : 'all';
+
+  invFilterBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.inv === invFilter));
 
   function renderInventory() {
-    const q = (invSearch.value || '').trim().toLowerCase();
+    const q = (invSearch?.value || '').trim().toLowerCase();
     const rows = SERVICES.filter((s) => {
       if (invFilter === 'vm' && s.kind !== 'VM') return false;
       if (invFilter === 'lxc' && s.kind !== 'LXC') return false;
       if (invFilter === 'ai' && !['120', '111', '121', '102'].includes(s.id)) return false;
+      if (invFilter === 'media' && !['100', '102', '108', '106'].includes(s.id)) return false;
       if (!q) return true;
       return (
         s.name.toLowerCase().includes(q) ||
@@ -1019,11 +1005,13 @@ document.addEventListener('DOMContentLoaded', () => {
       renderInventory();
     });
   });
-  invSearch.addEventListener('input', renderInventory);
+  invSearch?.addEventListener('input', renderInventory);
   renderInventory();
+}
 
-  // 6. Hermes 5-Step Interactive Guide
+function initHermesGuide() {
   const stepNav = document.getElementById('hermes-step-nav');
+  if (!stepNav) return;
   const stepTitle = document.getElementById('step-title');
   const stepMeta = document.getElementById('step-meta');
   const stepDesc = document.getElementById('step-desc');
@@ -1034,48 +1022,46 @@ document.addEventListener('DOMContentLoaded', () => {
   const stepPrev = document.getElementById('step-prev');
   const stepNext = document.getElementById('step-next');
   const copyStepBtn = document.getElementById('copy-step-btn');
+  if (!stepTitle || !stepCode) return;
 
   let currentStep = 0;
-
   stepNav.innerHTML = HERMES_STEPS.map(
     (st, idx) => `<button type="button" class="step-item" data-step="${idx}">
       <span class="step-index">${st.num}</span>
       <span><strong>${st.shortTitle}</strong><small>${st.shortSub}</small></span>
     </button>`
   ).join('');
-
   const stepButtons = stepNav.querySelectorAll('.step-item');
 
   function renderStep(idx) {
     currentStep = Math.max(0, Math.min(HERMES_STEPS.length - 1, idx));
     const st = HERMES_STEPS[currentStep];
-
     stepButtons.forEach((b, i) => b.classList.toggle('is-active', i === currentStep));
     stepTitle.textContent = st.title;
-    stepMeta.textContent = st.meta;
-    stepDesc.textContent = st.desc;
-    stepCodeLabel.textContent = st.codeLabel;
+    if (stepMeta) stepMeta.textContent = st.meta;
+    if (stepDesc) stepDesc.textContent = st.desc;
+    if (stepCodeLabel) stepCodeLabel.textContent = st.codeLabel;
     stepCode.textContent = st.code;
-    stepNote.innerHTML = `<strong>Dato práctico:</strong> ${st.note}`;
-    stepLogos.innerHTML = (st.logos || [])
-      .map((name) => {
-        const fb = name === 'hermes' ? ' is-fullbleed' : '';
-        return `<span class="step-logo${fb}"><img src="./assets/logos/${name}.svg" alt="" width="20" height="20"></span>`;
-      })
-      .join('');
-
-    stepPrev.disabled = currentStep === 0;
-    stepNext.disabled = currentStep === HERMES_STEPS.length - 1;
-    copyStepBtn.textContent = 'Copiar comandos';
+    if (stepNote) stepNote.innerHTML = `<strong>Dato práctico:</strong> ${st.note}`;
+    if (stepLogos) {
+      stepLogos.innerHTML = (st.logos || [])
+        .map((name) => {
+          const fb = name === 'hermes' ? ' is-fullbleed' : '';
+          return `<span class="step-logo${fb}"><img src="./assets/logos/${name}.svg" alt="" width="20" height="20"></span>`;
+        })
+        .join('');
+    }
+    if (stepPrev) stepPrev.disabled = currentStep === 0;
+    if (stepNext) stepNext.disabled = currentStep === HERMES_STEPS.length - 1;
+    if (copyStepBtn) copyStepBtn.textContent = 'Copiar comandos';
   }
 
   stepButtons.forEach((btn) => {
     btn.addEventListener('click', () => renderStep(Number(btn.dataset.step)));
   });
-  stepPrev.addEventListener('click', () => renderStep(currentStep - 1));
-  stepNext.addEventListener('click', () => renderStep(currentStep + 1));
-
-  copyStepBtn.addEventListener('click', async () => {
+  stepPrev?.addEventListener('click', () => renderStep(currentStep - 1));
+  stepNext?.addEventListener('click', () => renderStep(currentStep + 1));
+  copyStepBtn?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(HERMES_STEPS[currentStep].code);
       copyStepBtn.textContent = 'Copiado';
@@ -1086,10 +1072,10 @@ document.addEventListener('DOMContentLoaded', () => {
       copyStepBtn.textContent = 'Seleccioná y copiá';
     }
   });
-
   renderStep(0);
+}
 
-  // 6.5 Copy conversational configuration prompts
+function initCopyPrompts() {
   document.querySelectorAll('.copy-prompt-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const target = document.getElementById(btn.dataset.copyTarget);
@@ -1105,14 +1091,17 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
+}
 
-  // 7. Hermes Profile Switcher (Finanzas vs Proyectos)
+function initHermesProfiles() {
   const profileBtns = document.querySelectorAll('[data-profile]');
+  if (!profileBtns.length) return;
   const profTree = document.getElementById('prof-tree');
   const profConfig = document.getElementById('prof-config');
   const profUserMsg = document.getElementById('prof-user-msg');
   const profBotMsg = document.getElementById('prof-bot-msg');
   const profChatMeta = document.getElementById('prof-chat-meta');
+  if (!profTree || !profConfig) return;
 
   function renderProfile(key) {
     const p = PROFILES[key];
@@ -1120,18 +1109,19 @@ document.addEventListener('DOMContentLoaded', () => {
     profileBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.profile === key));
     profTree.textContent = p.tree;
     profConfig.textContent = p.config;
-    profChatMeta.textContent = `Telegram · Gateway activo · perfil @${key}`;
-    profUserMsg.textContent = p.userMsg;
-    profBotMsg.innerHTML = p.botMsg;
+    if (profChatMeta) profChatMeta.textContent = `Telegram · Gateway activo · perfil @${key}`;
+    if (profUserMsg) profUserMsg.textContent = p.userMsg;
+    if (profBotMsg) profBotMsg.innerHTML = p.botMsg;
   }
-
   profileBtns.forEach((btn) => {
     btn.addEventListener('click', () => renderProfile(btn.dataset.profile));
   });
   renderProfile('finanzas');
+}
 
-  // 8. DIY Step-by-Step Guide with persistent progress checklist
+function initDiyGuide() {
   const diyNav = document.getElementById('diy-nav');
+  if (!diyNav) return;
   const diyLogos = document.getElementById('diy-logos');
   const diyTitle = document.getElementById('diy-title');
   const diyMeta = document.getElementById('diy-meta');
@@ -1146,104 +1136,106 @@ document.addEventListener('DOMContentLoaded', () => {
   const diyCopyBtn = document.getElementById('diy-copy-btn');
   const diyProgressLabel = document.getElementById('diy-progress-label');
   const diyProgressFill = document.getElementById('diy-progress-fill');
+  if (!diyTitle || !diyCode) return;
 
-  if (diyNav) {
-    const STORAGE_KEY = 'homelab-diy-completed-v1';
-    let completed = new Set();
+  const STORAGE_KEY = 'homelab-diy-completed-v1';
+  let completed = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (Array.isArray(saved)) completed = new Set(saved);
+  } catch (_) {}
+
+  let activePhase = 0;
+  function saveCompleted() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      if (Array.isArray(saved)) completed = new Set(saved);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
     } catch (_) {}
+  }
+  function updateProgress() {
+    const doneCount = completed.size;
+    const total = DIY_PHASES.length;
+    if (diyProgressLabel) diyProgressLabel.textContent = `${doneCount} / ${total} pasos completados`;
+    if (diyProgressFill) diyProgressFill.style.width = `${Math.round((doneCount / total) * 100)}%`;
+  }
 
-    let activePhase = 0;
+  diyNav.innerHTML = DIY_PHASES.map(
+    (ph, idx) => `<button type="button" class="diy-nav-item" data-diy="${idx}">
+      <span class="step-index">${ph.num}</span>
+      <span><strong>${ph.shortTitle}</strong><small>${ph.shortSub}</small></span>
+      <span class="diy-done-dot" aria-hidden="true">✓</span>
+    </button>`
+  ).join('');
+  const diyButtons = diyNav.querySelectorAll('.diy-nav-item');
 
-    function saveCompleted() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
-      } catch (_) {}
-    }
-
-    function updateProgress() {
-      const doneCount = completed.size;
-      const total = DIY_PHASES.length;
-      diyProgressLabel.textContent = `${doneCount} / ${total} pasos completados`;
-      diyProgressFill.style.width = `${Math.round((doneCount / total) * 100)}%`;
-    }
-
-    diyNav.innerHTML = DIY_PHASES.map(
-      (ph, idx) => `<button type="button" class="diy-nav-item" data-diy="${idx}">
-        <span class="step-index">${ph.num}</span>
-        <span><strong>${ph.shortTitle}</strong><small>${ph.shortSub}</small></span>
-        <span class="diy-done-dot" aria-hidden="true">✓</span>
-      </button>`
-    ).join('');
-
-    const diyButtons = diyNav.querySelectorAll('.diy-nav-item');
-
-    function renderDiy(idx) {
-      activePhase = Math.max(0, Math.min(DIY_PHASES.length - 1, idx));
-      const ph = DIY_PHASES[activePhase];
-      const isDone = completed.has(ph.num);
-
-      diyButtons.forEach((b, i) => {
-        const p = DIY_PHASES[i];
-        b.classList.toggle('is-active', i === activePhase);
-        b.classList.toggle('is-done', completed.has(p.num));
-      });
-
+  function renderDiy(idx) {
+    activePhase = Math.max(0, Math.min(DIY_PHASES.length - 1, idx));
+    const ph = DIY_PHASES[activePhase];
+    const isDone = completed.has(ph.num);
+    diyButtons.forEach((b, i) => {
+      const p = DIY_PHASES[i];
+      b.classList.toggle('is-active', i === activePhase);
+      b.classList.toggle('is-done', completed.has(p.num));
+    });
+    if (diyLogos) {
       diyLogos.innerHTML = (ph.logos || [])
         .map((name) => {
           const fb = name === 'hermes' ? ' is-fullbleed' : '';
           return `<span class="step-logo${fb}"><img src="./assets/logos/${name}.svg" alt="" width="20" height="20"></span>`;
         })
         .join('');
-
-      diyTitle.textContent = ph.title;
-      diyMeta.textContent = ph.meta;
-      diySummary.textContent = ph.summary;
-      diyActions.innerHTML = ph.actions.map((a) => `<li>${a}</li>`).join('');
-      diyCodeLabel.textContent = ph.codeLabel;
-      diyCode.textContent = ph.code;
-      diyVerify.innerHTML = `<strong>Cómo confirmar que quedó bien:</strong> ${ph.verify}`;
-
+    }
+    diyTitle.textContent = ph.title;
+    if (diyMeta) diyMeta.textContent = ph.meta;
+    if (diySummary) diySummary.textContent = ph.summary;
+    if (diyActions) diyActions.innerHTML = ph.actions.map((a) => `<li>${a}</li>`).join('');
+    if (diyCodeLabel) diyCodeLabel.textContent = ph.codeLabel;
+    diyCode.textContent = ph.code;
+    if (diyVerify) diyVerify.innerHTML = `<strong>Cómo confirmar que quedó bien:</strong> ${ph.verify}`;
+    if (diyToggleDone) {
       diyToggleDone.classList.toggle('is-done', isDone);
       diyToggleDone.textContent = isDone ? 'Completado ✓' : 'Marcar completado';
-      diyPrev.disabled = activePhase === 0;
-      diyNext.disabled = activePhase === DIY_PHASES.length - 1;
-      diyCopyBtn.textContent = 'Copiar comandos';
-      updateProgress();
     }
-
-    diyButtons.forEach((btn) => {
-      btn.addEventListener('click', () => renderDiy(Number(btn.dataset.diy)));
-    });
-
-    diyToggleDone.addEventListener('click', () => {
-      const key = DIY_PHASES[activePhase].num;
-      if (completed.has(key)) {
-        completed.delete(key);
-      } else {
-        completed.add(key);
-      }
-      saveCompleted();
-      renderDiy(activePhase);
-    });
-
-    diyPrev.addEventListener('click', () => renderDiy(activePhase - 1));
-    diyNext.addEventListener('click', () => renderDiy(activePhase + 1));
-
-    diyCopyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(DIY_PHASES[activePhase].code);
-        diyCopyBtn.textContent = 'Copiado';
-        setTimeout(() => {
-          diyCopyBtn.textContent = 'Copiar comandos';
-        }, 1800);
-      } catch (_) {
-        diyCopyBtn.textContent = 'Seleccioná y copiá';
-      }
-    });
-
-    renderDiy(0);
+    if (diyPrev) diyPrev.disabled = activePhase === 0;
+    if (diyNext) diyNext.disabled = activePhase === DIY_PHASES.length - 1;
+    if (diyCopyBtn) diyCopyBtn.textContent = 'Copiar comandos';
+    updateProgress();
   }
+
+  diyButtons.forEach((btn) => {
+    btn.addEventListener('click', () => renderDiy(Number(btn.dataset.diy)));
+  });
+  diyToggleDone?.addEventListener('click', () => {
+    const key = DIY_PHASES[activePhase].num;
+    if (completed.has(key)) completed.delete(key);
+    else completed.add(key);
+    saveCompleted();
+    renderDiy(activePhase);
+  });
+  diyPrev?.addEventListener('click', () => renderDiy(activePhase - 1));
+  diyNext?.addEventListener('click', () => renderDiy(activePhase + 1));
+  diyCopyBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(DIY_PHASES[activePhase].code);
+      diyCopyBtn.textContent = 'Copiado';
+      setTimeout(() => {
+        diyCopyBtn.textContent = 'Copiar comandos';
+      }, 1800);
+    } catch (_) {
+      diyCopyBtn.textContent = 'Seleccioná y copiá';
+    }
+  });
+  renderDiy(0);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  mountLayout();
+  initReveal();
+  initHardwarePage();
+  initStackExplorer();
+  initTopology();
+  initInventory();
+  initHermesGuide();
+  initCopyPrompts();
+  initHermesProfiles();
+  initDiyGuide();
 });

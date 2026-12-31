@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proxmox VE y Dokploy · Homelab</title>
+  <meta name="description" content="Por qué el homelab usa Proxmox VE, comparador de VM, LXC y Docker, y cómo Dokploy despliega apps web desde GitHub en una VM aparte.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%23f5f5f5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%23a1a1a1'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%235c5c5c'/%3E%3C/svg%3E">
+  <script src="./theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-nav" data-site-header>
+    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>homelab.aaronmoya.com.ar</span></a>
+    <noscript><nav class="noscript-nav" aria-label="Navegación sin JavaScript"><a href="./index.html">Inicio</a><a href="./hardware.html">Hardware</a><a href="./plataforma.html">Proxmox y Dokploy</a><a href="./red.html">Red y servicios</a><a href="./hermes.html">Hermes IA</a><a href="./entorno-g14.html">Entorno G14</a><a href="./armalo.html">Armalo</a></nav></noscript>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="page-kicker">Plataforma · Proxmox y Dokploy</span>
+        <h1 class="page-title">Proxmox para la base, Dokploy para publicar.</h1>
+        <p class="page-lead">Un hipervisor para dividir una sola PC en servidores aislados y un PaaS self-hosted que convierte un git push en una app online.</p>
+        <div class="page-chips"><a class="page-chip" href="#proxmox">Proxmox VE</a><a class="page-chip" href="#dokploy">Dokploy</a><a class="page-chip" href="./hardware.html">Hardware</a><a class="page-chip" href="./entorno-g14.html">Publicar esta web</a></div>
+      </div>
+    </section>
+
+    <section id="proxmox" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title-row">
+            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/proxmox.svg" alt="" width="26" height="26"></span>
+            <h2 class="section-title">El sistema operativo: por qué usamos Proxmox VE</h2>
+          </div>
+          <p class="section-lead">
+            En lugar de instalar Ubuntu directo en la PC y mezclar todos los programas en el mismo disco, instalamos un hipervisor. Proxmox divide una computadora física en 19 servidores pequeños y aislados.
+          </p>
+        </div>
+
+        <div class="proxmox-grid">
+          <article class="why-proxmox">
+            <h3>Qué ganás instalando Proxmox VE</h3>
+            <p>
+              Proxmox es gratuito, de código abierto, corre sobre Debian Linux y se administra desde cualquier navegador en tu LAN (<span class="mono">https://&lt;IP-servidor&gt;:8006</span>). Para instalar contenedores listos en 1 minuto usamos <a href="https://community-scripts.github.io/ProxmoxVE/" target="_blank" rel="noopener noreferrer">Proxmox VE Helper-Scripts</a>.
+            </p>
+            <ul class="reason-list">
+              <li>
+                <strong>Snapshots antes de tocar nada</strong>
+                <span>Antes de actualizar un agente o probar una configuración, sacás una foto del estado actual. Si algo se rompe, volvés atrás en 5 segundos.</span>
+              </li>
+              <li>
+                <strong>Aislamiento real entre proyectos</strong>
+                <span>Si un script de finanzas o un servidor de pruebas consume toda su memoria, el límite del contenedor lo frena sin tumbar tu DNS ni tus fotos.</span>
+              </li>
+              <li>
+                <strong>Backups portables con vzdump</strong>
+                <span>Cada VM o LXC se respalda en un solo archivo con <span class="mono">vzdump</span>. El día que sumes una segunda PC, restaurás cualquier servicio ahí manteniendo su misma IP.</span>
+              </li>
+              <li>
+                <strong>ZFS y passthrough de hardware</strong>
+                <span>Pasamos los 2 discos de 1 TB directo a TrueNAS y la placa RTX 3060 a los contenedores de IA y Jellyfin sin perder rendimiento.</span>
+              </li>
+            </ul>
+          </article>
+
+          <div class="stack-explorer">
+            <div class="stack-tabs" role="tablist" aria-label="Comparar tipos de virtualización">
+              <button type="button" class="stack-tab" role="tab" aria-selected="false" data-stack="vm">
+                <strong>VM (KVM)</strong>
+                <span>Hardware emulado</span>
+              </button>
+              <button type="button" class="stack-tab is-active" role="tab" aria-selected="true" data-stack="lxc">
+                <strong>LXC</strong>
+                <span>Contenedor Linux</span>
+              </button>
+              <button type="button" class="stack-tab" role="tab" aria-selected="false" data-stack="docker">
+                <strong>Docker</strong>
+                <span>Contenedor de app</span>
+              </button>
+            </div>
+
+            <div class="stack-body">
+              <div id="stack-layers" class="layer-diagram" aria-label="Capas técnicas"></div>
+              <div class="stack-copy">
+                <h4 id="stack-title">Contenedor Linux (LXC)</h4>
+                <p id="stack-copy"></p>
+                <div class="stack-metrics">
+                  <div class="stack-metric">
+                    <span>Costo de recursos</span>
+                    <strong id="stack-overhead"></strong>
+                  </div>
+                  <div class="stack-metric">
+                    <span>Tiempo de arranque</span>
+                    <strong id="stack-boot"></strong>
+                  </div>
+                </div>
+                <div id="stack-example" class="stack-example"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    
+    </section>
+
+    <section id="dokploy" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title-row">
+            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/dokploy.svg" alt="" width="28" height="28"></span>
+            <h2 class="section-title">Dokploy: deploy de apps web desde el navegador</h2>
+          </div>
+          <p class="section-lead">
+            Proxmox te da la máquina; Dokploy te da la plataforma para publicar aplicaciones sin pelear con Docker a mano. Es un PaaS open source que corre dentro de la VM 115 (<span class="mono">192.168.100.115</span>, 4 vCPU / 6 GB RAM, 100 GB en <span class="mono">ssd480</span>) y convierte un <span class="mono">git push</span> en una app online.
+          </p>
+        </div>
+
+        <div class="dokploy-grid">
+          <article class="dokploy-overview">
+            <h3>Qué es Dokploy y por qué va en una VM aparte</h3>
+            <p>
+              Dokploy es una alternativa self-hosted a Vercel o Heroku: panel web, deploy desde GitHub, variables de entorno, dominios, logs, backups y bases de datos, todo sobre Docker Swarm y Traefik. En este homelab vive en una VM dedicada para que tus apps no ensucien el host Proxmox y puedas hacerle snapshot o reiniciarla sin tocar AdGuard, Hermes ni el resto de la red.
+            </p>
+            <div class="dokploy-flow" role="list" aria-label="Recorrido de un deploy con Dokploy">
+              <div class="dokploy-flow-step" role="listitem">
+                <span class="flow-icon"><img src="./assets/logos/github.svg" alt="" width="20" height="20"></span>
+                <div><strong>Git push</strong><span>Repo de GitHub conectado a Dokploy</span></div>
+              </div>
+              <div class="dokploy-flow-step" role="listitem">
+                <span class="flow-icon"><img src="./assets/logos/docker.svg" alt="" width="20" height="20"></span>
+                <div><strong>Build + contenedor</strong><span>Docker Swarm arma la imagen y la corre aislada</span></div>
+              </div>
+              <div class="dokploy-flow-step" role="listitem">
+                <span class="flow-icon"><img src="./assets/logos/nginx.svg" alt="" width="20" height="20"></span>
+                <div><strong>Proxy y dominio</strong><span>Traefik + NPM enrutan el subdominio al puerto correcto</span></div>
+              </div>
+              <div class="dokploy-flow-step" role="listitem">
+                <span class="flow-icon"><img src="./assets/logos/cloudflare.svg" alt="" width="20" height="20"></span>
+                <div><strong>Online y seguro</strong><span>Cloudflare o Tailscale lo hacen accesible desde donde estés</span></div>
+              </div>
+            </div>
+          </article>
+
+          <div class="dokploy-benefits">
+            <article class="dokploy-benefit">
+              <h3>Para qué le sirve a un desarrollador</h3>
+              <ul class="reason-list">
+                <li>
+                  <strong>Deploy automático desde GitHub</strong>
+                  <span>Conectás un repo y cada push redeploya la app. También podés desplegar una imagen Docker o un compose sin entrar por SSH.</span>
+                </li>
+                <li>
+                  <strong>Entornos y variables sin tocar el servidor</strong>
+                  <span>Cargás secretos y variables de entorno desde el panel; quedan separados por app y fuera del código.</span>
+                </li>
+                <li>
+                  <strong>Logs, terminal y rollback en el navegador</strong>
+                  <span>Si un deploy falla, ves los logs, entrás a la terminal del contenedor y volvés a la versión anterior sin romper el resto.</span>
+                </li>
+                <li>
+                  <strong>Bases de datos y backups gestionados</strong>
+                  <span>Podés levantar PostgreSQL, Redis o MySQL con backup programado sin instalar nada a mano en la VM.</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="dokploy-apps">
+              <div class="dokploy-apps-head">
+                <h3>Recursos oficiales para empezar con Dokploy</h3>
+                <a class="app-link" href="https://dokploy.com" target="_blank" rel="noopener noreferrer">
+                  <img src="./assets/logos/dokploy.svg" alt="" width="13" height="13">
+                  <span>Web oficial</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+                </a>
+              </div>
+              <div class="dokploy-app-links">
+                <a class="dokploy-app-link" href="https://docs.dokploy.com" target="_blank" rel="noopener noreferrer">Documentación Dokploy<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+                <a class="dokploy-app-link" href="https://github.com/Dokploy/dokploy" target="_blank" rel="noopener noreferrer"><img src="./assets/logos/github.svg" alt="" width="14" height="14">Repo GitHub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+                <a class="dokploy-app-link" href="https://www.docker.com" target="_blank" rel="noopener noreferrer"><img src="./assets/logos/docker.svg" alt="" width="14" height="14">Docker<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+                <a class="dokploy-app-link" href="https://traefik.io/traefik/" target="_blank" rel="noopener noreferrer">Traefik Proxy<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+              </div>
+              <p class="dokploy-note">
+                En este homelab Dokploy aloja apps web propias, bases PostgreSQL/Redis, RustDesk y esta misma landing (ver <a href="./entorno-g14.html">cómo se publica</a>). Nginx Proxy Manager, Cloudflare Tunnel y Tailscale se encargan de exponer lo público y mantener privado lo interno sin abrir puertos en el router.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer></footer>
+</body>
+</html>

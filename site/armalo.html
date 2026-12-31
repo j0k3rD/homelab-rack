@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Armalo en tu PC: guía DIY y presupuesto · Homelab</title>
+  <meta name="description" content="Checklist interactivo de 7 fases para armar tu propio homelab con Proxmox, Tailscale, Cloudflare, Dokploy, Hermes y backups, más presupuesto de arranque y roadmap.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%23f5f5f5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%23a1a1a1'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%235c5c5c'/%3E%3C/svg%3E">
+  <script src="./theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-nav" data-site-header>
+    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>homelab.aaronmoya.com.ar</span></a>
+    <noscript><nav class="noscript-nav" aria-label="Navegación sin JavaScript"><a href="./index.html">Inicio</a><a href="./hardware.html">Hardware</a><a href="./plataforma.html">Proxmox y Dokploy</a><a href="./red.html">Red y servicios</a><a href="./hermes.html">Hermes IA</a><a href="./entorno-g14.html">Entorno G14</a><a href="./armalo.html">Armalo</a></nav></noscript>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="page-kicker">Guía DIY y presupuesto</span>
+        <h1 class="page-title">Cómo armar y levantar todo esto en tu propia PC.</h1>
+        <p class="page-lead">Recorrido de cero a producción en una sola tarde (~2 horas). Usá el checklist interactivo para marcar lo que ya hiciste: tu progreso queda guardado en este navegador.</p>
+        <div class="page-chips"><a class="page-chip" href="#armalo">Checklist de 7 fases</a><a class="page-chip" href="#empezar">Paso 1 hoy vs roadmap</a></div>
+      </div>
+    </section>
+
+    <section id="armalo" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Cómo armar y levantar todo esto en tu propia PC</h2>
+          <p class="section-lead">
+            Recorrido completo de cero a producción en una sola tarde (~2 horas). Usá el checklist interactivo para marcar lo que ya hiciste: tu progreso queda guardado en este navegador.
+          </p>
+        </div>
+
+        <div class="diy-req-strip" aria-label="Requisitos mínimos para empezar">
+          <div class="diy-req">
+            <span>Procesador</span>
+            <strong>Cualquier x86_64 (4C ideal)</strong>
+          </div>
+          <div class="diy-req">
+            <span>Memoria RAM</span>
+            <strong>8 GB mín · 16–32 GB ideal</strong>
+          </div>
+          <div class="diy-req">
+            <span>Almacenamiento</span>
+            <strong>SSD 256 GB o superior</strong>
+          </div>
+          <div class="diy-req">
+            <span>Red</span>
+            <strong>Cable Ethernet al router</strong>
+          </div>
+          <div class="diy-req">
+            <span>Extras para instalar</span>
+            <strong>Pendrive 8 GB + monitor 15 min</strong>
+          </div>
+        </div>
+
+        <div class="diy-progress-bar">
+          <div class="diy-progress-head">
+            <strong>Tu avance armando el homelab</strong>
+            <span id="diy-progress-label" class="mono">0 / 7 pasos completados</span>
+          </div>
+          <div class="power-meter" style="margin-bottom:0" aria-hidden="true">
+            <div id="diy-progress-fill" class="power-seg" style="width:0%;background:var(--accent-signal)"></div>
+          </div>
+        </div>
+
+        <div class="diy-layout">
+          <div id="diy-nav" class="diy-nav" role="tablist" aria-label="Fases para armar tu propio homelab"></div>
+
+          <div class="diy-stage" aria-live="polite">
+            <div class="diy-stage-head">
+              <div class="step-title-group">
+                <div id="diy-logos" class="step-logos" aria-hidden="true"></div>
+                <div>
+                  <h3 id="diy-title">Preparar la PC, el BIOS y el pendrive</h3>
+                  <span id="diy-meta" class="step-stage-meta">Fase 1 · ~15 minutos</span>
+                </div>
+              </div>
+              <button type="button" id="diy-toggle-done" class="btn btn-secondary diy-check-btn">Marcar completado</button>
+            </div>
+
+            <p id="diy-summary" class="diy-summary"></p>
+
+            <div class="diy-checklist-box">
+              <h4>Qué hacés en este paso</h4>
+              <ol id="diy-actions" class="diy-action-list"></ol>
+            </div>
+
+            <div id="diy-code-wrap" class="code-block">
+              <div class="code-head">
+                <span id="diy-code-label">Comando</span>
+                <button type="button" id="diy-copy-btn" class="copy-btn">Copiar comandos</button>
+              </div>
+              <pre><code id="diy-code"></code></pre>
+            </div>
+
+            <div id="diy-verify" class="diy-verify"></div>
+
+            <div class="step-footer">
+              <button type="button" id="diy-prev" class="btn btn-secondary">Fase anterior</button>
+              <button type="button" id="diy-next" class="btn btn-primary">Siguiente fase</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    
+    </section>
+
+    <section id="empezar" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Por dónde empezar hoy (y hacia dónde crece)</h2>
+          <p class="section-lead">
+            Este homelab demuestra que no necesitás un rack ni varios nodos para empezar: todo corre hoy en una sola PC reciclada. Recién después, cuando dependés de la red, tiene sentido sumar UPS y un segundo nodo.
+          </p>
+        </div>
+
+        <div class="starter-grid">
+          <article class="starter-card is-highlighted">
+            <h3>Paso 1: Arrancar hoy con 1 solo nodo</h3>
+            <div class="starter-price">~ARS 200.000 – 265.000</div>
+            <p>
+              La misma filosofía que corre hoy en <span class="mono">pve</span>: una sola máquina con Proxmox VE, tu LXC de Hermes Agent 24/7 con Claude, AdGuard para la casa y Tailscale para operar desde tu notebook.
+            </p>
+            <table class="budget-table">
+              <tbody>
+                <tr>
+                  <td>PC vieja reutilizada o Mini PC usada (16–32 GB RAM)</td>
+                  <td>ARS 0 – 200.000</td>
+                </tr>
+                <tr>
+                  <td>SSD 256–512 GB para Proxmox + LXCs</td>
+                  <td>~ARS 50.000</td>
+                </tr>
+                <tr>
+                  <td>Proxmox VE + Tailscale + Cloudflare Tunnel</td>
+                  <td>ARS 0 (gratis)</td>
+                </tr>
+                <tr>
+                  <td>Modelos IA (Gemini gratis / Qwen / ChatGPT Plus / API)</td>
+                  <td>ARS 0 – 16.500</td>
+                </tr>
+                <tr>
+                  <td>GPU opcional (solo si querés LLMs locales)</td>
+                  <td>No requerida</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="starter-card">
+            <h3>Paso 2 (Roadmap futuro): Resiliencia y orden físico</h3>
+            <div class="starter-price">~ARS 910.000 (planificado)</div>
+            <p>
+              Lo que todavía no está armado pero es el siguiente salto lógico: separar DNS/túnel en un segundo nodo de bajo consumo para poder reiniciar <span class="mono">pve</span> sin cortar internet, más UPS y rack 10U.
+            </p>
+            <table class="budget-table">
+              <tbody>
+                <tr>
+                  <td>UPS 700–1000 VA (~40 min autonomía ZFS)</td>
+                  <td>~ARS 165.000</td>
+                </tr>
+                <tr>
+                  <td>Segundo nodo liviano (Athlon / Mini PC solo red)</td>
+                  <td>~ARS 182.000</td>
+                </tr>
+                <tr>
+                  <td>Router dedicado (MikroTik Hex S) + AP WiFi 6</td>
+                  <td>~ARS 331.000</td>
+                </tr>
+                <tr>
+                  <td>Rack 10U + bandejas + pasacables</td>
+                  <td>~ARS 232.000</td>
+                </tr>
+                <tr>
+                  <td>Estado actual</td>
+                  <td>Proyecto futuro</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+        <p class="price-note">Valores aproximados en pesos argentinos a diciembre de 2026; el precio de hardware usado y nuevos modelos varía según el mercado local.</p>
+      </div>
+    
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer></footer>
+</body>
+</html>

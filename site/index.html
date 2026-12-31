@@ -3,1310 +3,183 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Homelab · Un servidor en casa + un agente de IA 24/7</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171d'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%234f46e5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%230f766e'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%23be123c'/%3E%3C/svg%3E">
-  <meta name="description" content="Guía interactiva del homelab real de Aaron Moya: servidor Proxmox VE (i5-7400, 32 GB, RTX 3060), 19 servicios en vivo, Hermes Agent con Claude 24/7 y estación ROG Zephyrus G14 con Omarchy.">
-  <meta name="theme-color" content="#f4f5f3">
+  <title>Homelab en casa · Proxmox, Hermes y estación G14</title>
+  <meta name="description" content="El homelab real de Aaron Moya: un solo nodo Proxmox VE, Dokploy, Hermes Agent 24/7, TrueNAS, red privada con Tailscale y una estación ROG Zephyrus G14 con Omarchy.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%23f5f5f5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%23a1a1a1'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%235c5c5c'/%3E%3C/svg%3E">
+  <script src="./theme-init.js"></script>
   <script>
     (function () {
-      try {
-        var stored = localStorage.getItem('homelab-theme');
-        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = stored === 'dark' || stored === 'light' ? stored : (prefersDark ? 'dark' : 'light');
-        document.documentElement.dataset.theme = theme;
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e1117' : '#f4f5f3');
-      } catch (_) {}
+      var legacy = {
+        hardware: 'hardware.html',
+        proxmox: 'plataforma.html#proxmox',
+        dokploy: 'plataforma.html#dokploy',
+        red: 'red.html#red',
+        inventario: 'red.html#inventario',
+        acceso: 'red.html#acceso',
+        hermes: 'hermes.html#hermes',
+        cerebro: 'hermes.html#cerebro',
+        'entorno-g14': 'entorno-g14.html',
+        armalo: 'armalo.html#armalo',
+        empezar: 'armalo.html#empezar'
+      };
+      var target = legacy[location.hash.slice(1)];
+      if (target) location.replace(target);
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <header class="site-nav">
-    <div class="container nav-inner">
-      <a href="#hardware" class="nav-brand">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span>homelab.aaronmoya.com.ar</span>
-      </a>
-      <div class="nav-right">
-        <nav class="nav-links" aria-label="Secciones principales">
-          <a href="#hardware">Hardware 3D</a>
-          <a href="#proxmox">Proxmox</a>
-          <a href="#dokploy">Dokploy</a>
-          <a href="#red">Red y servicios</a>
-          <a href="#acceso">Cloudflare y Tailscale</a>
-          <a href="#cerebro">Obsidian</a>
-          <a href="#armalo">Armalo en tu PC</a>
-          <a href="#entorno-g14">Entorno G14</a>
-          <a href="#hermes" class="nav-cta">Guía Hermes IA</a>
-        </nav>
-        <button
-          type="button"
-          id="theme-toggle"
-          class="theme-toggle"
-          aria-label="Activar modo oscuro"
-          aria-pressed="false"
-          title="Cambiar tema claro/oscuro"
-        >
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-        </button>
-      </div>
-    </div>
+  <header class="site-nav" data-site-header>
+    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>homelab.aaronmoya.com.ar</span></a>
+    <noscript><nav class="noscript-nav" aria-label="Navegación sin JavaScript">
+      <a href="./index.html">Inicio</a>
+      <a href="./hardware.html">Hardware</a>
+      <a href="./plataforma.html">Proxmox y Dokploy</a>
+      <a href="./red.html">Red y servicios</a>
+      <a href="./hermes.html">Hermes IA</a>
+      <a href="./entorno-g14.html">Entorno G14</a>
+      <a href="./armalo.html">Armalo</a>
+    </nav></noscript>
   </header>
 
   <main>
-    <!-- ==================== 1. HERO + INTERACTIVE 3D HARDWARE ==================== -->
-    <section id="hardware" class="hero-section">
+    <section class="hero-section">
       <div class="container">
-        <div class="hero-header">
-          <div class="hero-headline-col">
-            <h1 class="hero-title">Un servidor en casa + un agente de IA 24/7.</h1>
-            <ul class="stack-strip" aria-label="Tecnologías principales del homelab">
-              <li><a href="https://www.proxmox.com/en/products/proxmox-virtual-environment/overview" target="_blank" rel="noopener noreferrer"><img src="./assets/logos/proxmox.svg" alt="" width="18" height="18">Proxmox VE</a></li>
-              <li><a href="https://dokploy.com" target="_blank" rel="noopener noreferrer"><img src="./assets/logos/dokploy.svg" alt="" width="18" height="18">Dokploy</a></li>
-              <li><a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/" target="_blank" rel="noopener noreferrer"><img src="./assets/logos/cloudflare.svg" alt="" width="18" height="18">Cloudflare</a></li>
-              <li><a href="https://tailscale.com" target="_blank" rel="noopener noreferrer"><img src="./assets/logos/tailscale.svg" alt="" width="18" height="18">Tailscale</a></li>
-              <li><a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer"><img src="./assets/logos/claude.svg" alt="" width="18" height="18">Claude</a></li>
-              <li><a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener noreferrer"><img class="is-rounded" src="./assets/logos/hermes.svg" alt="" width="18" height="18">Hermes Agent</a></li>
-            </ul>
-          </div>
-          <div class="hero-intro">
-            <p class="hero-lead">
-              Así funciona hoy este homelab real: una sola torre con Proxmox VE corriendo 19 servicios (incluida una RTX 3060 y Hermes Agent con Claude) y una ROG Zephyrus G14 con Omarchy para programar, conectada por Tailscale.
-            </p>
-            <div class="hero-actions">
-              <a href="#hermes" class="btn btn-primary">Levantar Hermes Agent</a>
-              <a href="#red" class="btn btn-secondary">Ver mapa de red</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="workbench" aria-label="Maqueta 3D interactiva del homelab real">
-          <div class="stage-column">
-            <div class="stage-toolbar">
-              <span class="stage-hint">Arrastrá para rotar, rueda para acercar y hacé clic en cada pieza física.</span>
-              <div class="stage-controls" role="group" aria-label="Vista de cámara">
-                <button type="button" class="stage-btn is-active" data-cam="iso">Vista general</button>
-              </div>
-            </div>
-
-            <div class="stage-viewport">
-              <canvas id="rack-canvas" aria-label="Modelo 3D del servidor pve y estación G14"></canvas>
-              <div id="stage-badge" class="stage-badge">PVE · ASRock H110M + i5-7400 + 32 GB DDR4</div>
-              <div id="rack-fallback" class="stage-fallback">
-                Tu navegador desactivó WebGL. Podés recorrer cada componente físico usando los botones de abajo y ver su ficha completa a la derecha.
-              </div>
-            </div>
-
-            <div class="unit-rail" role="group" aria-label="Seleccionar componente físico">
-              <button type="button" class="unit-chip is-selected" data-unit="pve-cpu">
-                <span class="chip-swatch" style="background:#4338ca"></span>PVE · i5 + 32 GB
-              </button>
-              <button type="button" class="unit-chip" data-unit="pve-gpu">
-                <span class="chip-swatch" style="background:#0f766e"></span>RTX 3060 12 GB
-              </button>
-              <button type="button" class="unit-chip" data-unit="pve-ssd240">
-                <span class="chip-swatch" style="background:#1d4ed8"></span>SSD 240 GB ZFS
-              </button>
-              <button type="button" class="unit-chip" data-unit="pve-ssd480">
-                <span class="chip-swatch" style="background:#6d28d9"></span>SSD 480 GB Apps
-              </button>
-              <button type="button" class="unit-chip" data-unit="pve-hdd">
-                <span class="chip-swatch" style="background:#b45309"></span>2×1 TB TrueNAS
-              </button>
-              <button type="button" class="unit-chip" data-unit="g14">
-                <span class="chip-swatch" style="background:#1d4ed8"></span>ROG Zephyrus G14
-              </button>
-              <button type="button" class="unit-chip" data-unit="router">
-                <span class="chip-swatch" style="background:#be123c"></span>Router (.1)
-              </button>
-            </div>
-          </div>
-
-          <aside class="inspector-column" aria-live="polite">
-            <div class="inspector-top">
-              <div class="inspector-slot-row">
-                <span id="ins-slot" class="slot-tag">Servidor · pve</span>
-                <span id="ins-status" class="slot-status">Online · 192.168.100.100</span>
-              </div>
-
-              <div>
-                <h2 id="ins-title" class="inspector-title">Nodo único Proxmox VE</h2>
-                <p id="ins-summary" class="inspector-summary"></p>
-              </div>
-
-              <div id="ins-specs" class="spec-grid"></div>
-
-              <div class="inspector-block">
-                <h4 id="ins-list-title">Qué coordina este nodo hoy</h4>
-                <ul id="ins-list" class="inspector-list"></ul>
-              </div>
-            </div>
-
-            <div id="ins-why" class="inspector-callout"></div>
-          </aside>
-        </div>
-
-        <div class="telemetry-strip">
-          <div class="resilience-bar">
-            <div class="strip-head">
-              <h3>Escenarios reales del día a día</h3>
-              <span>Probá cómo responde la arquitectura actual</span>
-            </div>
-            <div class="fault-buttons" role="group" aria-label="Seleccionar escenario de uso">
-              <button type="button" class="fault-btn is-active" data-fault="normal">Uso normal hoy</button>
-              <button type="button" class="fault-btn" data-fault="dev">Programando en G14</button>
-              <button type="button" class="fault-btn" data-fault="ai">Inferencia IA + GPU</button>
-              <button type="button" class="fault-btn" data-fault="reboot">Si se reinicia pve</button>
-            </div>
-            <p id="fault-readout" class="fault-readout"></p>
-          </div>
-
-          <div class="power-bar">
-            <div class="strip-head">
-              <h3>Carga real en pve</h3>
-              <span id="power-total">RAM 20 / 31 GiB (64%) · VRAM 8.4 / 12 GB</span>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.65rem">
-              <div class="power-meter" style="margin-bottom:0" aria-hidden="true">
-                <div id="seg-ram" class="power-seg is-ram" style="width:64%"></div>
-              </div>
-              <div class="power-meter" style="margin-bottom:0" aria-hidden="true">
-                <div id="seg-vram" class="power-seg is-vram" style="width:69%"></div>
-              </div>
-            </div>
-            <div class="power-legend">
-              <span><i class="swatch-ram"></i>RAM 32 GB DDR4</span>
-              <span><i class="swatch-vram"></i>VRAM RTX 3060 12 GB</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 2. PROXMOX VE & VIRTUALIZATION ==================== -->
-    <section id="proxmox" class="section">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-title-row">
-            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/proxmox.svg" alt="" width="26" height="26"></span>
-            <h2 class="section-title">El sistema operativo: por qué usamos Proxmox VE</h2>
-          </div>
-          <p class="section-lead">
-            En lugar de instalar Ubuntu directo en la PC y mezclar todos los programas en el mismo disco, instalamos un hipervisor. Proxmox divide una computadora física en 19 servidores pequeños y aislados.
+        <div class="hero-inner">
+          <a class="hero-pill hero-anim" style="--d:0ms" href="./hardware.html">
+            <span class="status-dot" aria-hidden="true"></span>
+            Relevado 31-dic-2026 · 1 nodo pve + G14
+            <span aria-hidden="true">→</span>
+          </a>
+          <h1 class="hero-title hero-anim" style="--d:70ms">Un servidor en casa, todo en marcha.</h1>
+          <p class="hero-lead hero-anim" style="--d:140ms">
+            Proxmox VE, Dokploy, Hermes Agent 24/7 y una ROG Zephyrus G14 con Omarchy.
+            Todo documentado con datos reales, sin humo y sin puertos abiertos.
           </p>
-        </div>
+          <div class="hero-actions hero-anim" style="--d:210ms">
+            <a href="./hardware.html" class="btn btn-primary">Ver hardware real <span aria-hidden="true">→</span></a>
+            <a href="./red.html" class="btn btn-secondary">Explorar servicios</a>
+          </div>
 
-        <div class="proxmox-grid">
-          <article class="why-proxmox">
-            <h3>Qué ganás instalando Proxmox VE</h3>
-            <p>
-              Proxmox es gratuito, de código abierto, corre sobre Debian Linux y se administra desde cualquier navegador en tu LAN (<span class="mono">https://&lt;IP-servidor&gt;:8006</span>). Para instalar contenedores listos en 1 minuto usamos <a href="https://community-scripts.github.io/ProxmoxVE/" target="_blank" rel="noopener noreferrer">Proxmox VE Helper-Scripts</a>.
-            </p>
-            <ul class="reason-list">
-              <li>
-                <strong>Snapshots antes de tocar nada</strong>
-                <span>Antes de actualizar un agente o probar una configuración, sacás una foto del estado actual. Si algo se rompe, volvés atrás en 5 segundos.</span>
-              </li>
-              <li>
-                <strong>Aislamiento real entre proyectos</strong>
-                <span>Si un script de finanzas o un servidor de pruebas consume toda su memoria, el límite del contenedor lo frena sin tumbar tu DNS ni tus fotos.</span>
-              </li>
-              <li>
-                <strong>Backups portables con vzdump</strong>
-                <span>Cada VM o LXC se respalda en un solo archivo con <span class="mono">vzdump</span>. El día que sumes una segunda PC, restaurás cualquier servicio ahí manteniendo su misma IP.</span>
-              </li>
-              <li>
-                <strong>ZFS y passthrough de hardware</strong>
-                <span>Pasamos los 2 discos de 1 TB directo a TrueNAS y la placa RTX 3060 a los contenedores de IA y Jellyfin sin perder rendimiento.</span>
-              </li>
-            </ul>
-          </article>
-
-          <div class="stack-explorer">
-            <div class="stack-tabs" role="tablist" aria-label="Comparar tipos de virtualización">
-              <button type="button" class="stack-tab" role="tab" aria-selected="false" data-stack="vm">
-                <strong>VM (KVM)</strong>
-                <span>Hardware emulado</span>
-              </button>
-              <button type="button" class="stack-tab is-active" role="tab" aria-selected="true" data-stack="lxc">
-                <strong>LXC</strong>
-                <span>Contenedor Linux</span>
-              </button>
-              <button type="button" class="stack-tab" role="tab" aria-selected="false" data-stack="docker">
-                <strong>Docker</strong>
-                <span>Contenedor de app</span>
-              </button>
+          <div class="hero-window hero-anim" style="--d:280ms" aria-label="Resumen visual de los cuatro bloques reales del homelab">
+            <div class="hero-window-bar">
+              <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="window-label mono">homelab · 4 bloques reales · 31-dic-2026</span>
+              <a class="window-link" href="./red.html">Ver red <span aria-hidden="true">→</span></a>
             </div>
-
-            <div class="stack-body">
-              <div id="stack-layers" class="layer-diagram" aria-label="Capas técnicas"></div>
-              <div class="stack-copy">
-                <h4 id="stack-title">Contenedor Linux (LXC)</h4>
-                <p id="stack-copy"></p>
-                <div class="stack-metrics">
-                  <div class="stack-metric">
-                    <span>Costo de recursos</span>
-                    <strong id="stack-overhead"></strong>
-                  </div>
-                  <div class="stack-metric">
-                    <span>Tiempo de arranque</span>
-                    <strong id="stack-boot"></strong>
-                  </div>
+            <div class="hero-window-body">
+              <div class="hero-map-grid">
+                <div class="hero-map-cell">
+                  <img src="./assets/logos/proxmox.svg" alt="" width="24" height="24">
+                  <div><strong>pve · Proxmox</strong><span>9.2.3 · i5-7400 · 32 GB · RTX 3060</span></div>
                 </div>
-                <div id="stack-example" class="stack-example"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 2.5 DOKPLOY: SELF-HOSTED PAAS ==================== -->
-    <section id="dokploy" class="section section-dokploy">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-title-row">
-            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/dokploy.svg" alt="" width="28" height="28"></span>
-            <h2 class="section-title">Dokploy: deploy de apps web desde el navegador</h2>
-          </div>
-          <p class="section-lead">
-            Proxmox te da la máquina; Dokploy te da la plataforma para publicar aplicaciones sin pelear con Docker a mano. Es un PaaS open source que corre dentro de la VM 115 (<span class="mono">192.168.100.115</span>, 4 vCPU / 6 GB RAM, 100 GB en <span class="mono">ssd480</span>) y convierte un <span class="mono">git push</span> en una app online.
-          </p>
-        </div>
-
-        <div class="dokploy-grid">
-          <article class="dokploy-overview">
-            <h3>Qué es Dokploy y por qué va en una VM aparte</h3>
-            <p>
-              Dokploy es una alternativa self-hosted a Vercel o Heroku: panel web, deploy desde GitHub, variables de entorno, dominios, logs, backups y bases de datos, todo sobre Docker Swarm y Traefik. En este homelab vive en una VM dedicada para que tus apps no ensucien el host Proxmox y puedas hacerle snapshot o reiniciarla sin tocar AdGuard, Hermes ni el resto de la red.
-            </p>
-            <div class="dokploy-flow" role="list" aria-label="Recorrido de un deploy con Dokploy">
-              <div class="dokploy-flow-step" role="listitem">
-                <span class="flow-icon"><img src="./assets/logos/github.svg" alt="" width="20" height="20"></span>
-                <div><strong>Git push</strong><span>Repo de GitHub conectado a Dokploy</span></div>
-              </div>
-              <div class="dokploy-flow-step" role="listitem">
-                <span class="flow-icon"><img src="./assets/logos/docker.svg" alt="" width="20" height="20"></span>
-                <div><strong>Build + contenedor</strong><span>Docker Swarm arma la imagen y la corre aislada</span></div>
-              </div>
-              <div class="dokploy-flow-step" role="listitem">
-                <span class="flow-icon"><img src="./assets/logos/nginx.svg" alt="" width="20" height="20"></span>
-                <div><strong>Proxy y dominio</strong><span>Traefik + NPM enrutan el subdominio al puerto correcto</span></div>
-              </div>
-              <div class="dokploy-flow-step" role="listitem">
-                <span class="flow-icon"><img src="./assets/logos/cloudflare.svg" alt="" width="20" height="20"></span>
-                <div><strong>Online y seguro</strong><span>Cloudflare o Tailscale lo hacen accesible desde donde estés</span></div>
-              </div>
-            </div>
-          </article>
-
-          <div class="dokploy-benefits">
-            <article class="dokploy-benefit">
-              <h3>Para qué le sirve a un desarrollador</h3>
-              <ul class="reason-list">
-                <li>
-                  <strong>Deploy automático desde GitHub</strong>
-                  <span>Conectás un repo y cada push redeploya la app. También podés desplegar una imagen Docker o un compose sin entrar por SSH.</span>
-                </li>
-                <li>
-                  <strong>Entornos y variables sin tocar el servidor</strong>
-                  <span>Cargás secretos y variables de entorno desde el panel; quedan separados por app y fuera del código.</span>
-                </li>
-                <li>
-                  <strong>Logs, terminal y rollback en el navegador</strong>
-                  <span>Si un deploy falla, ves los logs, entrás a la terminal del contenedor y volvés a la versión anterior sin romper el resto.</span>
-                </li>
-                <li>
-                  <strong>Bases de datos y backups gestionados</strong>
-                  <span>Podés levantar PostgreSQL, Redis o MySQL con backup programado sin instalar nada a mano en la VM.</span>
-                </li>
-              </ul>
-            </article>
-
-            <article class="dokploy-apps">
-              <div class="dokploy-apps-head">
-                <h3>Recursos oficiales para empezar con Dokploy</h3>
-                <a class="app-link" href="https://dokploy.com" target="_blank" rel="noopener noreferrer">
-                  <img src="./assets/logos/dokploy.svg" alt="" width="13" height="13">
-                  <span>Web oficial</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-                </a>
-              </div>
-              <div class="dokploy-app-links">
-                <a class="dokploy-app-link" href="https://docs.dokploy.com" target="_blank" rel="noopener noreferrer">Documentación Dokploy<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-                <a class="dokploy-app-link" href="https://github.com/Dokploy/dokploy" target="_blank" rel="noopener noreferrer"><img src="./assets/logos/github.svg" alt="" width="14" height="14">Repo GitHub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-                <a class="dokploy-app-link" href="https://www.docker.com" target="_blank" rel="noopener noreferrer"><img src="./assets/logos/docker.svg" alt="" width="14" height="14">Docker<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-                <a class="dokploy-app-link" href="https://traefik.io/traefik/" target="_blank" rel="noopener noreferrer">Traefik Proxy<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-              </div>
-              <p class="dokploy-note">
-                En este homelab Dokploy aloja apps web propias, bases PostgreSQL/Redis, RustDesk y esta misma landing (ver <a href="#entorno-g14">cómo se publica</a>). Nginx Proxy Manager, Cloudflare Tunnel y Tailscale se encargan de exponer lo público y mantener privado lo interno sin abrir puertos en el router.
-              </p>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. REAL NETWORK TOPOLOGY & SERVICE INVENTORY ==================== -->
-    <section id="red" class="section section-alt">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Cómo viaja el tráfico en la red hoy</h2>
-          <p class="section-lead">
-            Elegí un recorrido para ver cómo se conectan la red de casa (<span class="mono">192.168.100.0/24</span>), el nodo único <span class="mono">pve</span> y la estación <span class="mono">g14</span>, o hacé clic en cualquier bloque del diagrama.
-          </p>
-        </div>
-
-        <div class="flow-toolbar">
-          <div class="flow-filters" role="group" aria-label="Filtrar recorrido de red">
-            <button type="button" class="flow-btn is-active" data-flow="all">Vista completa</button>
-            <button type="button" class="flow-btn" data-flow="public">Tráfico público (Cloudflare)</button>
-            <button type="button" class="flow-btn" data-flow="dev">Programando en G14 (Tailscale)</button>
-            <button type="button" class="flow-btn" data-flow="dns">DNS local (AdGuard)</button>
-            <button type="button" class="flow-btn" data-flow="nfs">Storage NFS (TrueNAS)</button>
-          </div>
-        </div>
-
-        <p id="flow-caption" class="flow-caption">
-          Arquitectura real en vivo hoy: un servidor Proxmox (pve · 192.168.100.100) con los 19 servicios + tu estación ROG Zephyrus G14 conectada por Tailscale.
-        </p>
-
-        <div class="topology-shell">
-          <svg class="topology-svg" viewBox="0 0 1120 650" role="img" aria-label="Diagrama interactivo de la red real del homelab">
-            <defs>
-              <marker id="arr-gray" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                <polygon class="topo-arrow-gray" points="0 0, 8 3, 0 6" />
-              </marker>
-              <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                <polygon class="topo-arrow-blue" points="0 0, 8 3, 0 6" />
-              </marker>
-              <marker id="arr-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                <polygon class="topo-arrow-red" points="0 0, 8 3, 0 6" />
-              </marker>
-              <marker id="arr-teal" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                <polygon class="topo-arrow-teal" points="0 0, 8 3, 0 6" />
-              </marker>
-              <marker id="arr-ind" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                <polygon class="topo-arrow-ind" points="0 0, 8 3, 0 6" />
-              </marker>
-            </defs>
-
-            <!-- Single Real Node Boundary (PVE) -->
-            <rect class="topo-zone topo-zone-pve" x="28" y="218" width="760" height="412" rx="10" stroke-width="1.3" stroke-dasharray="6 4" />
-            <rect class="topo-badge-pve" x="42" y="207" width="522" height="22" rx="4" />
-            <text class="topo-badge-text-pve" x="52" y="222" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">NODO ÚNICO pve · Proxmox VE 9.2 (.100 · i5-7400 · 32 GB · RTX 3060)</text>
-
-            <!-- External Dev Station Boundary (G14) -->
-            <rect class="topo-zone topo-zone-g14" x="816" y="218" width="276" height="214" rx="10" stroke-width="1.3" stroke-dasharray="6 4" />
-            <rect class="topo-badge-g14" x="828" y="207" width="218" height="22" rx="4" />
-            <text class="topo-badge-text-g14" x="838" y="222" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">ESTACIÓN DEV · Omarchy Linux</text>
-
-            <!-- Links -->
-            <g fill="none" stroke-width="1.75">
-              <!-- Internet -> Router -->
-              <line id="l-inet-rt" class="topo-link link-gray" x1="408" y1="70" x2="408" y2="112" marker-end="url(#arr-gray)" />
-
-              <!-- Router -> AdGuard -->
-              <path id="l-rt-adg" class="topo-link link-teal" d="M 320 172 L 320 192 L 138 192 L 138 250" stroke-dasharray="5 4" marker-end="url(#arr-teal)" />
-
-              <!-- AdGuard -> NPM -->
-              <path id="l-adg-npm" class="topo-link link-teal" d="M 224 292 L 260 292" stroke-dasharray="5 4" marker-end="url(#arr-teal)" />
-
-              <!-- Cloudflare Tunnel: cloudflared -> Internet & cloudflared -> NPM -> Dokploy -->
-              <path id="l-cf-inet" class="topo-link link-red" d="M 656 254 C 656 105, 645 45, 558 45" stroke-dasharray="5 4" marker-end="url(#arr-red)" />
-              <path id="l-cf-npm" class="topo-link link-red" d="M 556 292 L 456 292" marker-end="url(#arr-red)" />
-              <path id="l-npm-dok" class="topo-link link-red" d="M 358 330 L 358 386" marker-end="url(#arr-red)" />
-
-              <!-- G14 -> Tailscale -> Hermes & Dokploy -->
-              <path id="l-g14-ts" class="topo-link link-blue" d="M 840 364 L 774 364 L 774 426 L 752 426" stroke-dasharray="5 4" marker-end="url(#arr-blue)" />
-              <path id="l-ts-hermes" class="topo-link link-blue" d="M 656 462 L 656 516" marker-end="url(#arr-blue)" />
-              <path id="l-ts-dok" class="topo-link link-blue" d="M 556 426 L 458 426" marker-end="url(#arr-blue)" />
-
-              <!-- NFS: TrueNAS -> Arr, GPU/Media & Hermes -->
-              <path id="l-nfs-arr" class="topo-link link-ind" d="M 138 466 L 138 516" stroke-dasharray="4 3" marker-end="url(#arr-ind)" />
-              <path id="l-nfs-gpu" class="topo-link link-ind" d="M 192 466 L 192 492 L 358 492 L 358 516" stroke-dasharray="4 3" marker-end="url(#arr-ind)" />
-              <path id="l-nfs-hermes" class="topo-link link-ind" d="M 218 466 L 218 480 L 620 480 L 620 516" stroke-dasharray="4 3" marker-end="url(#arr-ind)" />
-            </g>
-
-            <!-- Top Layer: Internet + Router -->
-            <g class="topo-node" data-node="internet" tabindex="0" role="button">
-              <rect class="node-box node-neutral" x="262" y="20" width="292" height="50" rx="6" stroke-width="1.5" />
-              <text class="node-title" x="408" y="42" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">Internet + Cloudflare Edge</text>
-              <text class="node-muted" x="408" y="59" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">*.aaronmoya.com.ar · HTTPS</text>
-            </g>
-
-            <g class="topo-node" data-node="router" tabindex="0" role="button">
-              <rect class="node-box node-wan-soft" x="262" y="114" width="292" height="58" rx="6" stroke-width="1.5" />
-              <text class="node-title" x="408" y="138" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">Router LAN · 192.168.100.1</text>
-              <text class="node-meta-wan" x="408" y="156" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">0 puertos abiertos · DNS → .116</text>
-            </g>
-
-            <!-- Row 1 inside PVE: Network Entry LXCs -->
-            <g class="topo-node" data-node="adguard" tabindex="0" role="button">
-              <rect class="node-box node-net-soft" x="52" y="254" width="172" height="76" rx="6" stroke-width="1.5" />
-              <text class="node-title" x="138" y="280" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC adguard · .116</text>
-              <text class="node-meta-net" x="138" y="299" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/1 GB · DNS LAN</text>
-              <text class="node-sub" x="138" y="317" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Bloquea ads + rewrites</text>
-            </g>
-
-            <g class="topo-node" data-node="npm" tabindex="0" role="button">
-              <rect class="node-box node-wan" x="264" y="254" width="188" height="76" rx="6" stroke-width="1.5" />
-              <text class="node-title" x="358" y="280" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC NPM · .103</text>
-              <text class="node-meta-wan" x="358" y="299" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/1 GB · Reverse Proxy</text>
-              <text class="node-sub" x="358" y="317" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">25+ subdominios internos</text>
-            </g>
-
-            <g class="topo-node" data-node="cloudflared" tabindex="0" role="button">
-              <rect class="node-box node-wan-soft" x="556" y="254" width="192" height="76" rx="6" stroke-width="1.5" />
-              <text class="node-title" x="652" y="280" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC cloudflared · .109</text>
-              <text class="node-meta-wan" x="652" y="299" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">1c/256 MB · Túnel 443</text>
-              <text class="node-sub" x="652" y="317" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Publica sin abrir puertos</text>
-            </g>
-
-            <!-- Row 2 inside PVE: Storage VM, Dokploy VM, Tailscale LXC -->
-            <g class="topo-node" data-node="truenas" tabindex="0" role="button">
-              <rect class="node-box node-compute-soft" x="52" y="390" width="172" height="76" rx="6" stroke-width="1.5" />
-              <text class="node-title" x="138" y="416" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">VM truenas · .101</text>
-              <text class="node-meta-compute" x="138" y="435" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/4 GB · 2×1 TB ZFS</text>
-              <text class="node-sub" x="138" y="453" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">NFS + Cloud Sync R2</text>
-            </g>
-
-            <g class="topo-node" data-node="dokploy" tabindex="0" role="button">
-              <rect class="node-box node-compute" x="264" y="390" width="188" height="76" rx="6" stroke-width="1.5" />
-              <text class="node-title" x="358" y="416" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">VM dokploy · .115</text>
-              <text class="node-meta-compute" x="358" y="435" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">4c/6 GB · Docker Swarm</text>
-              <text class="node-sub" x="358" y="453" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Apps web + RustDesk</text>
-            </g>
-
-            <g class="topo-node" data-node="tailscale" tabindex="0" role="button">
-              <rect class="node-box node-signal-soft" x="556" y="390" width="192" height="72" rx="6" stroke-width="1.5" />
-              <text class="node-title" x="652" y="416" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC tailscale · .104</text>
-              <text class="node-meta-signal" x="652" y="435" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">1c/256 MB · WireGuard</text>
-              <text class="node-sub" x="652" y="451" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Subnet router a la LAN</text>
-            </g>
-
-            <!-- Row 3 inside PVE: Arr VM, GPU/Media/Obs LXCs, Hermes AI LXC -->
-            <g class="topo-node" data-node="arr" tabindex="0" role="button">
-              <rect class="node-box node-compute" x="52" y="520" width="172" height="86" rx="6" stroke-width="1.5" />
-              <text class="node-title" x="138" y="547" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">VM arr · .110</text>
-              <text class="node-meta-compute" x="138" y="566" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/4 GB · VM 100</text>
-              <text class="node-sub" x="138" y="585" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Sonarr · Radarr · qBit</text>
-            </g>
-
-            <g class="topo-node" data-node="gpuapps" tabindex="0" role="button">
-              <rect class="node-box node-net" x="242" y="520" width="268" height="86" rx="6" stroke-width="1.5" />
-              <text class="node-title" x="376" y="547" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">GPU, Media y Observabilidad</text>
-              <text class="node-meta-net" x="376" y="566" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">Jellyfin .102 · Ollama .111 · Immich .108</text>
-              <text class="node-sub" x="376" y="585" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Kuma .107 · Glance .113 · Speedtest .114</text>
-            </g>
-
-            <g class="topo-node" data-node="hermes" tabindex="0" role="button">
-              <rect class="node-box node-hermes" x="530" y="520" width="218" height="86" rx="6" stroke-width="2" />
-              <text class="node-hermes-title" x="639" y="547" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC hermes · .120</text>
-              <text class="node-hermes-meta" x="639" y="566" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/6 GB · Claude + SearxNG .121</text>
-              <text class="node-hermes-sub" x="639" y="585" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Telegram · Crons · /mnt/notes</text>
-            </g>
-
-            <!-- External: ROG Zephyrus G14 -->
-            <g class="topo-node" data-node="g14" tabindex="0" role="button">
-              <rect class="node-box node-signal" x="840" y="254" width="228" height="154" rx="8" stroke-width="1.8" />
-              <text class="node-title" x="954" y="286" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700">ROG Zephyrus G14</text>
-              <text class="node-meta-signal" x="954" y="308" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11">Tailscale · 100.82.58.68</text>
-              <text class="node-sub" x="954" y="334" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11.5">Ryzen 7 5800HS · 16 GB · 1 TB</text>
-              <text class="node-sub" x="954" y="356" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11.5">Agentes de código + SSH + Deploys</text>
-              <text class="node-meta-signal" x="954" y="384" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10">Opera pve, hermes y dokploy</text>
-            </g>
-          </svg>
-
-          <div class="topo-detail-bar" aria-live="polite">
-            <strong id="topo-detail-title">LXC 120 · Hermes Agent + SearxNG</strong>
-            <span id="topo-detail-ip" class="topo-detail-ip">192.168.100.120 · .121</span>
-            <p id="topo-detail-desc"></p>
-            <a id="topo-detail-link" class="app-link" target="_blank" rel="noopener noreferrer" hidden></a>
-          </div>
-        </div>
-
-        <!-- Searchable Inventory -->
-        <div class="inventory-wrap">
-          <div class="inventory-controls">
-            <div class="inventory-tabs" role="group" aria-label="Filtrar inventario">
-              <button type="button" class="flow-btn is-active" data-inv="all">Todos en pve (20)</button>
-              <button type="button" class="flow-btn" data-inv="vm">VMs (3 + 1 off)</button>
-              <button type="button" class="flow-btn" data-inv="lxc">LXCs (16)</button>
-              <button type="button" class="flow-btn" data-inv="ai">IA y GPU (4)</button>
-            </div>
-            <label for="inv-search" class="sr-only">Buscar servicio o IP</label>
-            <input id="inv-search" class="inv-search" type="search" placeholder="Buscar por nombre, IP, RAM o función...">
-          </div>
-
-          <div class="inventory-table-wrap">
-            <table class="inventory-table">
-              <thead>
-                <tr>
-                  <th>Servicio</th>
-                  <th>Tipo / ID</th>
-                  <th>Recursos reales</th>
-                  <th>IP fija</th>
-                  <th>Función en pve</th>
-                  <th>Web oficial / Script LXC</th>
-                </tr>
-              </thead>
-              <tbody id="inv-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 4. CLOUDFLARE TUNNEL VS TAILSCALE ==================== -->
-    <section id="acceso" class="section">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Cloudflare Tunnel y Tailscale: dos problemas distintos</h2>
-          <p class="section-lead">
-            Muchos se confunden al arrancar y tratan de usar uno para todo. En este homelab se complementan: uno publica páginas para cualquiera sin abrir puertos; el otro conecta tu G14 y tu celular a tu red privada.
-          </p>
-        </div>
-
-        <div class="access-compare">
-          <article class="access-panel">
-            <div class="access-panel-head">
-              <div class="panel-title">
-                <span class="logo-tile"><img src="./assets/logos/cloudflare.svg" alt="" width="20" height="20"></span>
-                <h3>Cloudflare Tunnel</h3>
-              </div>
-              <span class="access-tag is-public">Acceso público HTTPS</span>
-            </div>
-            <p>
-              Sirve cuando querés que otra persona (o vos desde cualquier navegador sin instalar nada) abra una URL como <span class="mono">homelab.aaronmoya.com.ar</span>.
-            </p>
-            <div class="packet-steps">
-              <div class="packet-step">
-                <span class="step-num">01</span>
-                <p><strong>Conexión saliente:</strong> el LXC <span class="mono">cloudflared</span> (.109) inicia un túnel cifrado hacia Cloudflare. Tu router no tiene ningún puerto entrante abierto.</p>
-              </div>
-              <div class="packet-step">
-                <span class="step-num">02</span>
-                <p><strong>Escudo en el borde:</strong> Cloudflare entrega el certificado HTTPS, oculta la IP de tu casa y frena bots o escaneos antes de que lleguen al servidor.</p>
-              </div>
-              <div class="packet-step">
-                <span class="step-num">03</span>
-                <p><strong>Despacho interno:</strong> el túnel entrega la petición a Nginx Proxy Manager (.103), que la redirige a Dokploy (.115) o al contenedor correspondiente.</p>
-              </div>
-            </div>
-            <p class="access-rule">
-              <strong>Cuándo usarlo:</strong> webs públicas, portfolio, apps compartidas con amigos o webhooks externos. · <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/" target="_blank" rel="noopener noreferrer">Docs de Cloudflare Tunnel</a>
-            </p>
-          </article>
-
-          <article class="access-panel">
-            <div class="access-panel-head">
-              <div class="panel-title">
-                <span class="logo-tile"><img src="./assets/logos/tailscale.svg" alt="" width="20" height="20"></span>
-                <h3>Tailscale</h3>
-              </div>
-              <span class="access-tag is-private">Red privada WireGuard</span>
-            </div>
-            <p>
-              Sirve cuando querés entrar desde la G14 o el celular como si estuvieras conectado al cable de casa, sin exponer consolas de administración a internet.
-            </p>
-            <div class="packet-steps">
-              <div class="packet-step">
-                <span class="step-num">01</span>
-                <p><strong>Identidad primero:</strong> instalás Tailscale en tu notebook (<span class="mono">g14</span>), celular y en el LXC <span class="mono">tailscale</span> (.104) usando tu misma cuenta.</p>
-              </div>
-              <div class="packet-step">
-                <span class="step-num">02</span>
-                <p><strong>Túnel cifrado directo:</strong> arma una malla WireGuard punto a punto sin port forwarding ni lidiar con IP dinámica o CGNAT del proveedor.</p>
-              </div>
-              <div class="packet-step">
-                <span class="step-num">03</span>
-                <p><strong>Acceso a toda la LAN:</strong> como subnet router y exit node te deja abrir Proxmox (:8006), SSH a Hermes (.120) y Dokploy (.115) por su IP interna.</p>
-              </div>
-            </div>
-            <p class="access-rule">
-              <strong>Cuándo usarlo:</strong> consola de Proxmox, SSH a tu servidor de agentes IA, bases de datos y programación remota. · <a href="https://tailscale.com/kb/1019/subnets" target="_blank" rel="noopener noreferrer">Guía de Subnet Router</a>
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 5. HERMES AGENT INTERACTIVE GUIDE ==================== -->
-    <section id="hermes" class="section section-alt">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-title-row">
-            <span class="logo-tile logo-tile-lg is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="44" height="44"></span>
-            <h2 class="section-title">Cómo levantar tu propio servidor de agentes con Hermes Agent</h2>
-          </div>
-          <p class="section-lead">
-            Un agente de IA en un chat web se apaga cuando cerrás la pestaña; el trabajo pesado de código corre en la G14 (<a href="#entorno-g14">ver entorno G14</a>). En un homelab corre 24/7 en su propio LXC (<span class="mono">CT 120</span> acá), se conecta al modelo que prefieras (OpenAI, Claude, Gemini, OpenCode, OpenRouter u Ollama local), ejecuta scripts y te responde por Telegram.
-          </p>
-        </div>
-
-        <div class="hermes-layout">
-          <div id="hermes-step-nav" class="step-nav" role="tablist" aria-label="Pasos para instalar Hermes Agent"></div>
-
-          <div class="step-stage" aria-live="polite">
-            <div class="step-stage-head">
-              <div class="step-title-group">
-                <div id="step-logos" class="step-logos" aria-hidden="true"></div>
-                <h3 id="step-title">Crear un contenedor LXC dedicado para Hermes</h3>
-              </div>
-              <span id="step-meta" class="step-stage-meta">Host Proxmox · ~2 minutos</span>
-            </div>
-
-            <p id="step-desc"></p>
-
-            <div class="code-block">
-              <div class="code-head">
-                <span id="step-code-label">Terminal</span>
-                <button type="button" id="copy-step-btn" class="copy-btn">Copiar comandos</button>
-              </div>
-              <pre><code id="step-code"></code></pre>
-            </div>
-
-            <div id="step-note" class="step-note"></div>
-
-            <div class="step-footer">
-              <button type="button" id="step-prev" class="btn btn-secondary">Paso anterior</button>
-              <button type="button" id="step-next" class="btn btn-primary">Siguiente paso</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Providers & Subscriptions Comparison -->
-        <div class="providers-panel">
-          <div class="providers-head">
-            <div>
-              <h3>¿Hace falta usar Claude y pagar API sí o sí? No.</h3>
-              <p>
-                Hermes Agent soporta más de 25 proveedores: podés usar tu suscripción mensual actual por OAuth en algunos casos, empezar gratis con Gemini/Qwen/Ollama, o cargar saldo prepago por API. Además, cada perfil puede usar un proveedor distinto y cambiás de modelo en segundos con <span class="mono">hermes model</span>.
-              </p>
-            </div>
-          </div>
-
-          <div class="inventory-table-wrap providers-table-wrap">
-            <table class="inventory-table providers-table">
-              <thead>
-                <tr>
-                  <th>Proveedor / Suscripción</th>
-                  <th>Acceso en Hermes</th>
-                  <th>¿Sirve suscripción (~ARS 33.000/mes) o pide API?</th>
-                  <th>Cuándo conviene</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <div class="service-cell">
-                      <span class="service-logo"><img src="./assets/logos/openai.svg" alt="" width="17" height="17" loading="lazy"></span>
-                      <a href="https://chatgpt.com/codex" target="_blank" rel="noopener noreferrer"><strong>OpenAI Codex (ChatGPT Plus/Pro)</strong></a>
-                    </div>
-                  </td>
-                  <td><span class="kind-pill kind-lxc">OAuth · suscripción</span></td>
-                  <td><strong>Sí funciona con tu suscripción.</strong> Iniciás sesión con <span class="mono">hermes login --provider openai-codex</span> sin pagar tokens aparte.</td>
-                  <td>Ideal si ya pagás ChatGPT Plus y querés un agente 24/7 sin gastar extra.</td>
-                </tr>
-                <tr>
-                  <td>
-                    <div class="service-cell">
-                      <span class="service-logo"><img src="./assets/logos/opencode.svg" alt="" width="17" height="17" loading="lazy"></span>
-                      <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer"><strong>OpenCode Go / Zen</strong></a>
-                    </div>
-                  </td>
-                  <td><span class="kind-pill kind-vm">Plan Go / Créditos</span></td>
-                  <td><strong>Soportado nativamente</strong> (<span class="mono">opencode-go</span> y <span class="mono">opencode-zen</span>). Pegás tu clave de OpenCode y accedés a varios modelos (Claude, GPT, Gemini y open-weight).</td>
-                  <td>Si ya usás OpenCode y querés centralizar modelos y facturación en un solo lugar.</td>
-                </tr>
-                <tr>
-                  <td>
-                    <div class="service-cell">
-                      <span class="service-logo"><img src="./assets/logos/claude.svg" alt="" width="17" height="17" loading="lazy"></span>
-                      <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer"><strong>Claude (Anthropic)</strong></a>
-                    </div>
-                  </td>
-                  <td><span class="kind-pill kind-node2">Requiere API Key</span></td>
-                  <td><strong>Requiere API Key por consumo.</strong> Anthropic restringe el uso del login OAuth de Claude Pro / Claude Code en apps de terceros (devuelve errores 401/429).</td>
-                  <td>Máxima calidad de razonamiento cargando saldo prepago con tope mensual fijo.</td>
-                </tr>
-                <tr>
-                  <td>
-                    <div class="service-cell">
-                      <span class="service-logo"><img src="./assets/logos/gemini.svg" alt="" width="17" height="17" loading="lazy"></span>
-                      <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer"><strong>Google Gemini / Antigravity</strong></a>
-                    </div>
-                  </td>
-                  <td><span class="kind-pill kind-lxc">API gratis · Ultra OAuth</span></td>
-                  <td><strong>Gemini API tiene capa gratuita</strong> en AI Studio (y OAuth nativo en el plan Google AI Ultra). <strong>Antigravity</strong> es un entorno de código local, no un backend OAuth de Hermes.</td>
-                  <td>Arrancar a costo cero, resúmenes diarios y tareas rápidas por cron.</td>
-                </tr>
-                <tr>
-                  <td>
-                    <div class="service-cell">
-                      <span class="service-logo is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="28" height="28" loading="lazy"></span>
-                      <a href="https://portal.nousresearch.com" target="_blank" rel="noopener noreferrer"><strong>Nous Portal · Qwen · SuperGrok</strong></a>
-                    </div>
-                  </td>
-                  <td><span class="kind-pill kind-lxc">OAuth nativo</span></td>
-                  <td><strong>Sí, login OAuth directo</strong> (<span class="mono">nous</span>, <span class="mono">qwen-oauth</span>, <span class="mono">xai-oauth</span>, <span class="mono">minimax-oauth</span>). Qwen y Nous incluyen cuota inicial sin tarjeta.</td>
-                  <td>Probar Hermes en 2 minutos antes de decidir qué proveedor pagar.</td>
-                </tr>
-                <tr>
-                  <td>
-                    <div class="service-cell">
-                      <span class="service-logo"><img src="./assets/logos/ollama.svg" alt="" width="17" height="17" loading="lazy"></span>
-                      <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer"><strong>OpenRouter · Ollama / LM Studio</strong></a>
-                    </div>
-                  </td>
-                  <td><span class="kind-pill kind-vm">Prepago o Gratis</span></td>
-                  <td><strong>OpenRouter</strong> reúne cientos de modelos (Claude, GPT, DeepSeek, Gemini) con una sola API key; <strong>Ollama / LM Studio</strong> corren 100% gratis en tu propia PC/GPU.</td>
-                  <td>Flexibilidad total para elegir el modelo más barato o privado según cada tarea.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="providers-foot">
-            <strong>Resumen honesto sobre las suscripciones mensuales (~ARS 33.000/mes):</strong> hoy podés loguearte con tu suscripción sin pagar API aparte en <strong>ChatGPT Plus (OpenAI Codex)</strong>, <strong>SuperGrok</strong>, <strong>OpenCode Go</strong> y <strong>Google AI Ultra</strong>. En cambio, las suscripciones de <strong>Claude Code / Claude Pro</strong> y apps de escritorio como <strong>Antigravity</strong> están acotadas a sus clientes oficiales; para usar Claude o Gemini en un agente 24/7 en el servidor conviene API Key (con tope mensual) o pasar por OpenCode / OpenRouter.
-          </p>
-        </div>
-
-        <!-- Conversational Configuration -->
-        <div class="agent-talk-panel">
-          <div class="agent-talk-head">
-            <span class="logo-tile logo-tile-lg is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="44" height="44"></span>
-            <div>
-              <h3>Configurar hablando con Hermes, sin tocar archivos</h3>
-              <p>
-                Aunque por dentro todo sean archivos de texto, no hace falta editar <span class="mono">SOUL.md</span> ni <span class="mono">config.yaml</span> a mano. Le pedís a Hermes en el chat (Telegram o terminal) que cree perfiles, reglas, skills y tareas programadas, y él escribe y mantiene los archivos por vos.
-              </p>
-            </div>
-          </div>
-
-          <ol class="agent-prompts">
-            <li class="agent-prompt">
-              <div class="agent-prompt-meta">
-                <span class="prompt-tag">Crear un perfil</span>
-                <button type="button" class="copy-prompt-btn" data-copy-target="prompt-1">Copiar</button>
-              </div>
-              <p id="prompt-1" class="prompt-text">Creá un perfil llamado finanzas con su propio SOUL.md. Registrá cada gasto en ~/finanzas/gastos.db con fecha, monto, categoría y medio de pago. No inventes saldos ni guardes datos de tarjetas. Avisame por Telegram si supero el 85% del presupuesto mensual.</p>
-            </li>
-            <li class="agent-prompt">
-              <div class="agent-prompt-meta">
-                <span class="prompt-tag">Crear un agente para proyectos</span>
-                <button type="button" class="copy-prompt-btn" data-copy-target="prompt-2">Copiar</button>
-              </div>
-              <p id="prompt-2" class="prompt-text">Creá un perfil llamado proyectos con reglas para revisar tests y PRs de ~/projects. Nunca hagas push ni merge sin mi confirmación. Respondeme por Telegram con un resumen corto de lo que encontraste.</p>
-            </li>
-            <li class="agent-prompt">
-              <div class="agent-prompt-meta">
-                <span class="prompt-tag">Programar una rutina</span>
-                <button type="button" class="copy-prompt-btn" data-copy-target="prompt-3">Copiar</button>
-              </div>
-              <p id="prompt-3" class="prompt-text">En el perfil finanzas, programá un cron todos los días a las 08:00 que revise nuevos movimientos y me mande por Telegram solo los gastos sin categorizar, con un resumen de lo que llevo gastado en el mes.</p>
-            </li>
-          </ol>
-
-          <p class="agent-talk-foot">
-            ¿Y si algo queda mal? Le hablás igual que a una persona: “mostrame qué archivos creaste”, “cambiá la regla de presupuesto al 80%” o “borrá ese cron”. Para auditar o respaldar, todo queda en <span class="mono">~/.hermes/profiles/</span>.
-          </p>
-        </div>
-
-        <!-- Interactive Profile Preview -->
-        <div class="profile-workbench">
-          <div class="profile-header">
-            <h3>Cómo se ve por dentro lo que Hermes crea cuando le hablás</h3>
-            <div class="profile-switcher" role="group" aria-label="Cambiar perfil de ejemplo">
-              <button type="button" class="flow-btn is-active" data-profile="finanzas">Perfil: finanzas</button>
-              <button type="button" class="flow-btn" data-profile="proyectos">Perfil: proyectos</button>
-            </div>
-          </div>
-
-          <div class="profile-grid">
-            <div class="profile-config-col">
-              <div class="code-block">
-                <div class="code-head"><span>Estructura en disco (archivos planos)</span></div>
-                <pre><code id="prof-tree"></code></pre>
-              </div>
-              <div class="code-block">
-                <div class="code-head"><span>config.yaml + cron del perfil</span></div>
-                <pre><code id="prof-config"></code></pre>
-              </div>
-            </div>
-
-            <div class="profile-chat-col">
-              <span id="prof-chat-meta" class="chat-meta">Telegram · Gateway activo · perfil @finanzas</span>
-              <div id="prof-user-msg" class="chat-bubble chat-user"></div>
-              <div id="prof-bot-msg" class="chat-bubble chat-bot"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Digital Brain: Obsidian + Hermes -->
-        <div id="cerebro" class="brain-panel">
-          <div class="brain-head">
-            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/obsidian.svg" alt="" width="26" height="26"></span>
-            <span class="brain-plus" aria-hidden="true">+</span>
-            <span class="logo-tile logo-tile-lg is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="44" height="44"></span>
-            <div>
-              <h3>Cerebro digital con Obsidian + Hermes</h3>
-              <p>
-                <a href="https://obsidian.md" target="_blank" rel="noopener noreferrer">Obsidian</a> es la interfaz humana para escribir, leer y conectar notas; <a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener noreferrer">Hermes</a> es el agente que las busca, las resume y las mantiene al día. Como todo son archivos Markdown en <span class="mono">/mnt/notes</span>, los dos trabajan sobre el mismo cerebro sin exportar ni duplicar nada.
-              </p>
-            </div>
-          </div>
-
-          <div class="brain-grid">
-            <div class="brain-flow">
-              <h4>Cómo viaja una nota en este homelab</h4>
-              <ol class="brain-steps">
-                <li>
-                  <strong>Vos escribís en Obsidian</strong>
-                  <span>En la G14 abrís el vault desde Obsidian: puede ser una copia local sincronizada o el mismo share montado desde TrueNAS.</span>
-                </li>
-                <li>
-                  <strong>TrueNAS guarda el vault</strong>
-                  <span>La carpeta <span class="mono">notes</span> vive en el pool ZFS de 2×1 TB (Seagate + Toshiba) y se exporta por NFS.</span>
-                </li>
-                <li>
-                  <strong>Hermes lo monta en su LXC</strong>
-                  <span><span class="mono">pve</span> monta ese share en <span class="mono">/mnt/pool-notes</span> y el contenedor 120 lo ve en <span class="mono">/mnt/notes</span>, donde puede leer, buscar, crear y editar Markdown.</span>
-                </li>
-                <li>
-                  <strong>Le hablás y trabaja con contexto</strong>
-                  <span>Antes de responder puede buscar en tus notas; cuando termina una tarea, guarda el resumen en la carpeta que le indiques.</span>
-                </li>
-              </ol>
-            </div>
-
-            <div class="brain-examples">
-              <h4>Pedidos reales para tu cerebro digital</h4>
-              <div class="brain-prompt">
-                <p id="brain-prompt-1">Leé /mnt/notes/10-proyectos/mi-api.md y agregá al final el resumen del último deploy con fecha y qué cambió.</p>
-                <button type="button" class="copy-prompt-btn" data-copy-target="brain-prompt-1">Copiar</button>
-              </div>
-              <div class="brain-prompt">
-                <p id="brain-prompt-2">Buscá en /mnt/notes todas las notas que mencionen “Hermes” y armame una nota nueva en 00-inbox con los pendientes que detectaste.</p>
-                <button type="button" class="copy-prompt-btn" data-copy-target="brain-prompt-2">Copiar</button>
-              </div>
-              <div class="brain-prompt">
-                <p id="brain-prompt-3">Al terminar el resumen diario de finanzas, guardalo como nota en /mnt/notes/20-finanzas/ con el formato año-mes-día.</p>
-                <button type="button" class="copy-prompt-btn" data-copy-target="brain-prompt-3">Copiar</button>
-              </div>
-              <p class="brain-note">
-                Estructura sugerida del vault: <span class="mono">00-inbox/</span>, <span class="mono">10-proyectos/</span>, <span class="mono">20-finanzas/</span>, <span class="mono">30-aprendizaje/</span>. Cada perfil de Hermes puede tener permiso solo sobre su carpeta para no mezclar contexto.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-
-    <!-- ==================== 5.3 ENTORNO DE DESARROLLO G14 ==================== -->
-    <section id="entorno-g14" class="section">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-title-row">
-            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/terminal.svg" alt="" width="26" height="26"></span>
-            <h2 class="section-title">Entorno de desarrollo en la G14 y cómo salen los cambios</h2>
-          </div>
-          <p class="section-lead">
-            El código se trabaja en la ASUS ROG Zephyrus G14 con Omarchy Linux y threads de T3 Code; el servidor en casa queda para lo que corre 24/7. El hardware y las specs están en la <a href="#hardware">ficha de la G14</a>.
-          </p>
-        </div>
-
-        <div class="g14-flow-shell">
-          <p class="g14-flow-label">De un pedido al sitio en vivo</p>
-          <div class="g14-flow-diagram" role="group" aria-label="Flujo de un cambio: Paco, Grok Bot, T3 Code directo o Hermes, worktree en la G14, rama en GitHub, review, merge con ok de Paco y deploy">
-            <div class="g14-node g14-node-paco">
-              <span class="g14-node-kicker">Entrada</span>
-              <strong>Paco</strong>
-              <span class="g14-desc">Pide el cambio o decide qué se hace.</span>
-            </div>
-            <span class="g14-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg></span>
-            <div class="g14-entry-grid">
-              <div class="g14-node">
-                <div class="g14-node-head">
-                  <span class="logo-tile"><img src="./assets/logos/tailscale.svg" alt="" width="15" height="15"></span>
-                  <strong>Grok Bot ("El Jefe")</strong>
+                <div class="hero-map-cell">
+                  <img src="./assets/logos/truenas.svg" alt="" width="24" height="24">
+                  <div><strong>TrueNAS · VM 101</strong><span>2×1 TB ZFS · NFS · Cloud Sync a R2</span></div>
                 </div>
-                <p>Orquesta a los agentes. Entra a la G14 por Tailscale SSH y scp, lanza threads de T3, prueba y pushea ramas.</p>
-                <span class="g14-tag">Orquesta</span>
-              </div>
-              <div class="g14-node">
-                <div class="g14-node-head">
-                  <span class="logo-tile"><img src="./assets/logos/terminal.svg" alt="" width="15" height="15"></span>
-                  <strong>T3 Code directo</strong>
+                <div class="hero-map-cell">
+                  <img src="./assets/logos/terminal.svg" alt="" width="24" height="24">
+                  <div><strong>G14 · Omarchy</strong><span>Ryzen 7 5800HS · Hyprland · T3 Code</span></div>
                 </div>
-                <p>Paco abre el thread en T3 Code desde la app, la web o el celular.</p>
-                <span class="g14-tag">Directo</span>
-              </div>
-              <div class="g14-node">
-                <div class="g14-node-head">
-                  <span class="logo-tile"><img class="is-rounded" src="./assets/logos/hermes.svg" alt="" width="15" height="15"></span>
-                  <strong>Hermes Agent · CT 120</strong>
-                </div>
-                <p>Bots de Telegram y crons para avisos. También puede derivar trabajo de código a T3 en la G14.</p>
-                <span class="g14-tag is-net">Avisos y Telegram</span>
-              </div>
-            </div>
-            <span class="g14-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg></span>
-            <div class="g14-node g14-node-g14">
-              <div class="g14-node-head">
-                <span class="logo-tile"><img src="./assets/logos/opencode.svg" alt="" width="15" height="15"></span>
-                <strong>Threads de T3 en la G14</strong>
-              </div>
-              <p>Worktree de git en <span class="mono">~/wt</span>: plan con agy Gemini e implementación con OpenCode DeepSeek. Los cambios de código corren acá.</p>
-            </div>
-            <span class="g14-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg></span>
-            <div class="g14-flow-pipeline">
-              <div class="g14-node">
-                <span class="g14-node-kicker">Git</span>
-                <strong>Rama en GitHub</strong>
-                <span class="g14-desc">Push sin force.</span>
-              </div>
-              <span class="g14-arrow g14-arrow-side" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span>
-              <div class="g14-node">
-                <span class="g14-node-kicker">Control</span>
-                <strong>Review</strong>
-                <span class="g14-desc">agy Gemini en xhigh.</span>
-              </div>
-              <span class="g14-arrow g14-arrow-side" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span>
-              <div class="g14-node g14-node-gate">
-                <span class="g14-node-kicker">Tu ok</span>
-                <strong>Merge a master</strong>
-                <span class="g14-desc">Solo con el ok de Paco.</span>
-              </div>
-              <span class="g14-arrow g14-arrow-side" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span>
-              <div class="g14-node">
-                <span class="g14-node-kicker">Producción</span>
-                <strong>Deploy</strong>
-                <span class="g14-desc">Dokploy para este sitio y apps; Vercel en otros proyectos.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="g14-grid">
-          <article class="g14-card">
-            <div class="g14-card-head">
-              <span class="logo-tile"><img src="./assets/logos/terminal.svg" alt="" width="17" height="17"></span>
-              <h3>Cómo está armada la G14</h3>
-            </div>
-            <ul class="reason-list">
-              <li>
-                <strong>Sistema</strong>
-                <span>Omarchy 4.6.1 (Arch Linux) con Hyprland 0.57.2. Hostname <span class="mono">g14</span>, usuario <span class="mono">aaron</span>, shell <span class="mono">bash</span>.</span>
-              </li>
-              <li>
-                <strong>Disco y batería</strong>
-                <span>Disco cifrado con LUKS y btrfs: al reiniciar pide la contraseña en pantalla. La carga de la batería está limitada al 80%.</span>
-              </li>
-              <li>
-                <strong>Carpetas</strong>
-                <span>Los repos viven en <span class="mono">~/Repos</span> y los worktrees de git en <span class="mono">~/wt</span>.</span>
-              </li>
-              <li>
-                <strong>Servicio T3</strong>
-                <span><span class="mono">t3code.service</span> corre como servicio de usuario de systemd, habilitado con linger. Sigue disponible aunque cierres la app de escritorio, y los threads se siguen desde la web o el celular.</span>
-              </li>
-              <li>
-                <strong>Accesos secundarios</strong>
-                <span>MacBook M5 como respaldo para programar y Samsung S25 Ultra con Termux + Tailscale para entrar por SSH al homelab desde el celular. Más detalle en <a href="#acceso">Cloudflare y Tailscale</a>.</span>
-              </li>
-              <li>
-                <strong>Runtime</strong>
-                <span>Node, pnpm y npm se manejan con <span class="mono">mise 2026.12.6</span>.</span>
-              </li>
-            </ul>
-          </article>
-
-          <article class="g14-card">
-            <div class="g14-card-head">
-              <span class="logo-tile"><img src="./assets/logos/gemini.svg" alt="" width="17" height="17"></span>
-              <h3>Cada cambio, en 3 threads de T3 Code</h3>
-            </div>
-            <div class="packet-steps">
-              <div class="packet-step">
-                <span class="step-num">01</span>
-                <p><strong>Plan:</strong> <span class="mono">agy</span> (Antigravity) con Gemini <span class="mono">gemini-4-neon</span>.</p>
-              </div>
-              <div class="packet-step">
-                <span class="step-num">02</span>
-                <p><strong>Implementación:</strong> OpenCode con DeepSeek V4.1 Flash (<span class="mono">opencode-go/deepseek-v4.1-flash</span>, plan OpenCode Go).</p>
-              </div>
-              <div class="packet-step">
-                <span class="step-num">03</span>
-                <p><strong>Review final:</strong> <span class="mono">agy</span> con Gemini Neon en razonamiento <span class="mono">xhigh</span>.</p>
-              </div>
-            </div>
-            <p class="access-rule">
-              <strong>Excepción:</strong> solo si un modelo no puede correr por T3 se usa la CLI directa, y se le avisa a Paco.
-            </p>
-          </article>
-        </div>
-
-        <div class="g14-grid">
-          <article class="g14-card">
-            <div class="g14-card-head">
-              <span class="logo-tile"><img class="is-rounded" src="./assets/logos/hermes.svg" alt="" width="17" height="17"></span>
-              <h3>Quién hace qué</h3>
-            </div>
-            <ul class="reason-list">
-              <li>
-                <strong>Grok Bot ("El Jefe")</strong>
-                <span>Orquesta a los demás agentes de Paco. Desde su computadora entra a la G14 por Tailscale SSH (<span class="mono">ssh aaron@g14</span>) y pasa archivos con <span class="mono">scp</span>. Lanza los threads de T3, verifica con tests y build reales, pushea ramas, mergea después del ok de Paco y revisa el deploy en el sitio en vivo (Dokploy o Vercel). Los lunes y jueves revisa CVEs: las críticas de repos de desarrollo las parchea solo, en ramas, y no las despliega sin confirmación.</span>
-              </li>
-              <li>
-                <strong>Hermes Agent (CT 120 en pve)</strong>
-                <span>Corre bots de Telegram y crons para avisos recurrentes. Cadena de modelos: <span class="mono">opencode-go deepseek-v4.1-flash</span> → <span class="mono">Gemini gemini-3-flash-preview</span> → <span class="mono">xai-oauth grok-4-fast-non-reasoning</span> → <span class="mono">bonsai</span> local. El trabajo pesado de código no corre en Hermes: va a la G14. Ver <a href="#hermes">guía de Hermes</a>.</span>
-              </li>
-            </ul>
-          </article>
-
-          <article class="g14-card">
-            <div class="g14-card-head">
-              <span class="logo-tile"><img src="./assets/logos/github.svg" alt="" width="17" height="17"></span>
-              <h3>Reglas de Git y deploy</h3>
-            </div>
-            <ul class="reason-list">
-              <li>
-                <strong>Worktrees y ramas</strong>
-                <span>Siempre en <span class="mono">~/wt</span> sobre ramas de trabajo. Las ramas de trabajo se pushean sin force; <span class="mono">main</span>/<span class="mono">master</span> solo con el ok de Paco; los deploys a producción necesitan su confirmación.</span>
-              </li>
-              <li>
-                <strong>Convenciones</strong>
-                <span><span class="mono">pnpm</span> para Node, <span class="mono">uv</span> o <span class="mono">venv</span> para Python y commits en castellano. Antes de tocar un server, backup.</span>
-              </li>
-              <li>
-                <strong>Esta web</strong>
-                <span>El <span class="mono">Dockerfile</span> arma una imagen nginx estática con <span class="mono">site/</span> y Dokploy despliega <span class="mono">master</span> automáticamente. Más en <a href="#dokploy">Dokploy</a>.</span>
-              </li>
-            </ul>
-          </article>
-        </div>
-
-        <article class="g14-card g14-tools-card">
-          <div class="g14-card-head">
-            <span class="logo-tile"><img src="./assets/logos/docker.svg" alt="" width="17" height="17"></span>
-            <h3>CLIs y versiones en la G14</h3>
-            <span class="access-tag is-private">Verificado 31-dic-2026</span>
-          </div>
-          <div class="g14-tools">
-            <div class="g14-tool-group">
-              <h4>Agentes y T3</h4>
-              <ul class="g14-tool-list">
-                <li>t3 0.1.15</li>
-                <li>opencode 2.5.1</li>
-                <li>agy 1.6.7</li>
-                <li>cursor-agent 2026.12.10-bbb5732</li>
-              </ul>
-            </div>
-            <div class="g14-tool-group">
-              <h4>Runtime y gestores · mise 2026.12.6</h4>
-              <ul class="g14-tool-list">
-                <li>node v26.15.0</li>
-                <li>pnpm 12.28.0</li>
-                <li>uv 0.13.12</li>
-              </ul>
-            </div>
-            <div class="g14-tool-group">
-              <h4>Git, red y contenedores</h4>
-              <ul class="g14-tool-list">
-                <li>git 2.56.1</li>
-                <li>gh 2.106.0</li>
-                <li>tailscale 1.104.7</li>
-                <li>docker 29.10.1</li>
-                <li>podman 6.2.1</li>
-              </ul>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- ==================== 5.5 DIY STEP-BY-STEP ON YOUR OWN PC ==================== -->
-    <section id="armalo" class="section section-alt">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Cómo armar y levantar todo esto en tu propia PC</h2>
-          <p class="section-lead">
-            Recorrido completo de cero a producción en una sola tarde (~2 horas). Usá el checklist interactivo para marcar lo que ya hiciste: tu progreso queda guardado en este navegador.
-          </p>
-        </div>
-
-        <div class="diy-req-strip" aria-label="Requisitos mínimos para empezar">
-          <div class="diy-req">
-            <span>Procesador</span>
-            <strong>Cualquier x86_64 (4C ideal)</strong>
-          </div>
-          <div class="diy-req">
-            <span>Memoria RAM</span>
-            <strong>8 GB mín · 16–32 GB ideal</strong>
-          </div>
-          <div class="diy-req">
-            <span>Almacenamiento</span>
-            <strong>SSD 256 GB o superior</strong>
-          </div>
-          <div class="diy-req">
-            <span>Red</span>
-            <strong>Cable Ethernet al router</strong>
-          </div>
-          <div class="diy-req">
-            <span>Extras para instalar</span>
-            <strong>Pendrive 8 GB + monitor 15 min</strong>
-          </div>
-        </div>
-
-        <div class="diy-progress-bar">
-          <div class="diy-progress-head">
-            <strong>Tu avance armando el homelab</strong>
-            <span id="diy-progress-label" class="mono">0 / 7 pasos completados</span>
-          </div>
-          <div class="power-meter" style="margin-bottom:0" aria-hidden="true">
-            <div id="diy-progress-fill" class="power-seg" style="width:0%;background:var(--accent-signal)"></div>
-          </div>
-        </div>
-
-        <div class="diy-layout">
-          <div id="diy-nav" class="diy-nav" role="tablist" aria-label="Fases para armar tu propio homelab"></div>
-
-          <div class="diy-stage" aria-live="polite">
-            <div class="diy-stage-head">
-              <div class="step-title-group">
-                <div id="diy-logos" class="step-logos" aria-hidden="true"></div>
-                <div>
-                  <h3 id="diy-title">Preparar la PC, el BIOS y el pendrive</h3>
-                  <span id="diy-meta" class="step-stage-meta">Fase 1 · ~15 minutos</span>
+                <div class="hero-map-cell">
+                  <img class="is-rounded" src="./assets/logos/hermes.svg" alt="" width="24" height="24">
+                  <div><strong>Hermes · CT 120</strong><span>Telegram · crons · /mnt/notes</span></div>
                 </div>
               </div>
-              <button type="button" id="diy-toggle-done" class="btn btn-secondary diy-check-btn">Marcar completado</button>
-            </div>
-
-            <p id="diy-summary" class="diy-summary"></p>
-
-            <div class="diy-checklist-box">
-              <h4>Qué hacés en este paso</h4>
-              <ol id="diy-actions" class="diy-action-list"></ol>
-            </div>
-
-            <div id="diy-code-wrap" class="code-block">
-              <div class="code-head">
-                <span id="diy-code-label">Comando</span>
-                <button type="button" id="diy-copy-btn" class="copy-btn">Copiar comandos</button>
-              </div>
-              <pre><code id="diy-code"></code></pre>
-            </div>
-
-            <div id="diy-verify" class="diy-verify"></div>
-
-            <div class="step-footer">
-              <button type="button" id="diy-prev" class="btn btn-secondary">Fase anterior</button>
-              <button type="button" id="diy-next" class="btn btn-primary">Siguiente fase</button>
+              <p class="hero-map-note">Un solo servidor físico sostiene la red, las apps y los agentes; la G14 programa y despacha los cambios.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 6. STARTER PATH & FUTURE ROADMAP ==================== -->
-    <section id="empezar" class="section">
+    <section class="section landing-capabilities" aria-labelledby="capacidades-title">
       <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Por dónde empezar hoy (y hacia dónde crece)</h2>
-          <p class="section-lead">
-            Este homelab demuestra que no necesitás un rack ni varios nodos para empezar: todo corre hoy en una sola PC reciclada. Recién después, cuando dependés de la red, tiene sentido sumar UPS y un segundo nodo.
-          </p>
+        <div class="section-header center reveal">
+          <span class="page-kicker">Capacidades</span>
+          <h2 class="section-title" id="capacidades-title">Qué deja hacer este homelab</h2>
+          <p class="section-lead">Cada tarjeta abre la página donde vive el detalle, los servicios reales y las guías interactivas.</p>
         </div>
 
-        <div class="starter-grid">
-          <article class="starter-card is-highlighted">
-            <h3>Paso 1: Arrancar hoy con 1 solo nodo</h3>
-            <div class="starter-price">~ARS 200.000 – 265.000</div>
-            <p>
-              La misma filosofía que corre hoy en <span class="mono">pve</span>: una sola máquina con Proxmox VE, tu LXC de Hermes Agent 24/7 con Claude, AdGuard para la casa y Tailscale para operar desde tu notebook.
-            </p>
-            <table class="budget-table">
-              <tbody>
-                <tr>
-                  <td>PC vieja reutilizada o Mini PC usada (16–32 GB RAM)</td>
-                  <td>ARS 0 – 200.000</td>
-                </tr>
-                <tr>
-                  <td>SSD 256–512 GB para Proxmox + LXCs</td>
-                  <td>~ARS 50.000</td>
-                </tr>
-                <tr>
-                  <td>Proxmox VE + Tailscale + Cloudflare Tunnel</td>
-                  <td>ARS 0 (gratis)</td>
-                </tr>
-                <tr>
-                  <td>Modelos IA (Gemini gratis / Qwen / ChatGPT Plus / API)</td>
-                  <td>ARS 0 – 16.500</td>
-                </tr>
-                <tr>
-                  <td>GPU opcional (solo si querés LLMs locales)</td>
-                  <td>No requerida</td>
-                </tr>
-              </tbody>
-            </table>
-          </article>
+        <div class="cap-grid reveal">
+          <a class="cap-card" href="./plataforma.html#dokploy">
+            <div class="cap-card-head">
+              <span class="logo-tile"><img src="./assets/logos/dokploy.svg" alt="" width="22" height="22"></span>
+              <h3>Levantar páginas y apps web</h3>
+            </div>
+            <p>Deploy automático desde GitHub con Dokploy en una VM aparte, bases PostgreSQL/Redis, RustDesk, Nginx Proxy Manager y el preview del blog en Astro.</p>
+            <span class="cap-services mono">Dokploy VM 115 · Docker Swarm + Traefik · NPM</span>
+            <span class="cap-arrow">Ver plataforma <span aria-hidden="true">→</span></span>
+          </a>
 
-          <article class="starter-card">
-            <h3>Paso 2 (Roadmap futuro): Resiliencia y orden físico</h3>
-            <div class="starter-price">~ARS 910.000 (planificado)</div>
-            <p>
-              Lo que todavía no está armado pero es el siguiente salto lógico: separar DNS/túnel en un segundo nodo de bajo consumo para poder reiniciar <span class="mono">pve</span> sin cortar internet, más UPS y rack 10U.
-            </p>
-            <table class="budget-table">
-              <tbody>
-                <tr>
-                  <td>UPS 700–1000 VA (~40 min autonomía ZFS)</td>
-                  <td>~ARS 165.000</td>
-                </tr>
-                <tr>
-                  <td>Segundo nodo liviano (Athlon / Mini PC solo red)</td>
-                  <td>~ARS 182.000</td>
-                </tr>
-                <tr>
-                  <td>Router dedicado (MikroTik Hex S) + AP WiFi 6</td>
-                  <td>~ARS 331.000</td>
-                </tr>
-                <tr>
-                  <td>Rack 10U + bandejas + pasacables</td>
-                  <td>~ARS 232.000</td>
-                </tr>
-                <tr>
-                  <td>Estado actual</td>
-                  <td>Proyecto futuro</td>
-                </tr>
-              </tbody>
-            </table>
-          </article>
+          <a class="cap-card" href="./hermes.html">
+            <div class="cap-card-head">
+              <span class="logo-tile is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="22" height="22"></span>
+              <h3>Agentes de IA 24/7 y cerebro digital</h3>
+            </div>
+            <p>Hermes Agent en Telegram con crons y perfiles aislados (finanzas, proyectos), Obsidian compartido en /mnt/notes, búsqueda privada con SearxNG e inferencia local con Ollama.</p>
+            <span class="cap-services mono">Hermes CT 120 · Obsidian · SearxNG CT 121 · Ollama CT 111</span>
+            <span class="cap-arrow">Ver Hermes <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="cap-card" href="./entorno-g14.html">
+            <div class="cap-card-head">
+              <span class="logo-tile"><img src="./assets/logos/terminal.svg" alt="" width="22" height="22"></span>
+              <h3>Programar y despachar cambios desde la G14</h3>
+            </div>
+            <p>Estación ASUS ROG Zephyrus G14 con Omarchy, threads de T3 Code en background, Grok Bot orquestando por Tailscale SSH y worktrees en ~/wt.</p>
+            <span class="cap-services mono">T3 Code · Grok Bot · Tailscale SSH/scp · merge con ok de Paco</span>
+            <span class="cap-arrow">Ver entorno G14 <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="cap-card" href="./red.html?inv=media#inventario">
+            <div class="cap-card-head">
+              <span class="logo-tile"><img src="./assets/logos/media.svg" alt="" width="22" height="22"></span>
+              <h3>Multimedia, fotos y servidores de juegos</h3>
+            </div>
+            <p>Streaming con Jellyfin y transcodificación en la RTX 3060, automatización *arr completa, fotos en Immich y Minecraft con Crafty Controller.</p>
+            <span class="cap-services mono">Jellyfin CT 102 · *arr VM 100 · Immich CT 108 · Crafty CT 106</span>
+            <span class="cap-arrow">Ver multimedia <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="cap-card" href="./red.html#acceso">
+            <div class="cap-card-head">
+              <span class="logo-tile"><img src="./assets/logos/tailscale.svg" alt="" width="22" height="22"></span>
+              <h3>Red privada, seguridad, monitoreo y backups</h3>
+            </div>
+            <p>Tailscale para entrar sin abrir puertos, Cloudflare Tunnel para lo público, AdGuard Home, TrueNAS ZFS con Cloud Sync a R2, pgmirror, snapshots, monitoreo y chequeos de CVE.</p>
+            <span class="cap-services mono">Tailscale CT 104 · Cloudflare CT 109 · AdGuard CT 116 · TrueNAS · pgmirror · Kuma · Glance · Speedtest · Docmost</span>
+            <span class="cap-arrow">Ver red y acceso <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="cap-card" href="./hardware.html">
+            <div class="cap-card-head">
+              <span class="logo-tile"><img src="./assets/logos/proxmox.svg" alt="" width="22" height="22"></span>
+              <h3>Hardware real y virtualización</h3>
+            </div>
+            <p>Un solo servidor Proxmox VE 9.2 con 20 invitados, TrueNAS, la G14 y el contraste honesto entre lo que corre hoy y el roadmap de rack y red.</p>
+            <span class="cap-services mono">i5-7400 · 31 GiB visibles · RTX 3060 · 4 VMs + 16 LXC</span>
+            <span class="cap-arrow">Ver hardware <span aria-hidden="true">→</span></span>
+          </a>
         </div>
-        <p class="price-note">Valores aproximados en pesos argentinos a diciembre de 2026; el precio de hardware usado y nuevos modelos varía según el mercado local.</p>
+      </div>
+    </section>
+
+    <section class="closing-band">
+      <div class="container reveal">
+        <span class="page-kicker">Guía DIY</span>
+        <h2 class="section-title">¿Querés armar uno en tu PC?</h2>
+        <p class="section-lead">Checklist de 7 fases, comandos copiables y presupuesto real para arrancar con una sola máquina.</p>
+        <a href="./armalo.html" class="btn btn-primary">Armalo en tu PC <span aria-hidden="true">→</span></a>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>Homelab real · 1 nodo Proxmox VE 9.2 (i5-7400 · 32 GB · RTX 3060) + Hermes Agent 24/7</span>
-      <span class="mono">homelab.aaronmoya.com.ar</span>
-    </div>
-  </footer>
+  <footer class="site-footer" data-site-footer></footer>
 </body>
 </html>

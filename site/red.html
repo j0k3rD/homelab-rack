@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Red, inventario y acceso seguro · Homelab</title>
+  <meta name="description" content="Topología interactiva del homelab, inventario buscable de los 20 invitados de pve, y comparación entre Cloudflare Tunnel y Tailscale para acceso público y privado.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%23f5f5f5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%23a1a1a1'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%235c5c5c'/%3E%3C/svg%3E">
+  <script src="./theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Lexend:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-nav" data-site-header>
+    <a class="nav-brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>homelab.aaronmoya.com.ar</span></a>
+    <noscript><nav class="noscript-nav" aria-label="Navegación sin JavaScript"><a href="./index.html">Inicio</a><a href="./hardware.html">Hardware</a><a href="./plataforma.html">Proxmox y Dokploy</a><a href="./red.html">Red y servicios</a><a href="./hermes.html">Hermes IA</a><a href="./entorno-g14.html">Entorno G14</a><a href="./armalo.html">Armalo</a></nav></noscript>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="page-kicker">Red y servicios · relevamiento 31-dic-2026</span>
+        <h1 class="page-title">Cómo viaja el tráfico en casa.</h1>
+        <p class="page-lead">Topología interactiva, inventario de los 20 invitados de pve y la diferencia entre publicar con Cloudflare Tunnel y entrar en privado con Tailscale.</p>
+        <div class="page-chips"><a class="page-chip" href="#red">Topología</a><a class="page-chip" href="#inventario">Inventario</a><a class="page-chip" href="#acceso">Cloudflare y Tailscale</a></div>
+      </div>
+    </section>
+
+    <section id="red" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Cómo viaja el tráfico en la red hoy</h2>
+          <p class="section-lead">
+            Elegí un recorrido para ver cómo se conectan la red de casa (<span class="mono">192.168.100.0/24</span>), el nodo único <span class="mono">pve</span> y la estación <span class="mono">g14</span>, o hacé clic en cualquier bloque del diagrama.
+          </p>
+        </div>
+
+        <div class="flow-toolbar">
+          <div class="flow-filters" role="group" aria-label="Filtrar recorrido de red">
+            <button type="button" class="flow-btn is-active" data-flow="all">Vista completa</button>
+            <button type="button" class="flow-btn" data-flow="public">Tráfico público (Cloudflare)</button>
+            <button type="button" class="flow-btn" data-flow="dev">Programando en G14 (Tailscale)</button>
+            <button type="button" class="flow-btn" data-flow="dns">DNS local (AdGuard)</button>
+            <button type="button" class="flow-btn" data-flow="nfs">Storage NFS (TrueNAS)</button>
+          </div>
+        </div>
+
+        <p id="flow-caption" class="flow-caption">
+          Arquitectura real · relevamiento 31-dic-2026: un servidor Proxmox (pve · 192.168.100.100) con los 19 servicios + tu estación ROG Zephyrus G14 conectada por Tailscale.
+        </p>
+
+        <div class="topology-shell">
+          <div class="topology-scroll"><svg class="topology-svg" viewBox="0 0 1120 650" role="img" aria-label="Diagrama interactivo de la red real del homelab">
+            <defs>
+              <marker id="arr-gray" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                <polygon class="topo-arrow-gray" points="0 0, 8 3, 0 6" />
+              </marker>
+              <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                <polygon class="topo-arrow-blue" points="0 0, 8 3, 0 6" />
+              </marker>
+              <marker id="arr-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                <polygon class="topo-arrow-red" points="0 0, 8 3, 0 6" />
+              </marker>
+              <marker id="arr-teal" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                <polygon class="topo-arrow-teal" points="0 0, 8 3, 0 6" />
+              </marker>
+              <marker id="arr-ind" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                <polygon class="topo-arrow-ind" points="0 0, 8 3, 0 6" />
+              </marker>
+            </defs>
+
+            <!-- Single Real Node Boundary (PVE) -->
+            <rect class="topo-zone topo-zone-pve" x="28" y="218" width="760" height="412" rx="10" stroke-width="1.3" stroke-dasharray="6 4" />
+            <rect class="topo-badge-pve" x="42" y="207" width="522" height="22" rx="4" />
+            <text class="topo-badge-text-pve" x="52" y="222" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">NODO ÚNICO pve · Proxmox VE 9.2 (.100 · i5-7400 · 32 GB · RTX 3060)</text>
+
+            <!-- External Dev Station Boundary (G14) -->
+            <rect class="topo-zone topo-zone-g14" x="816" y="218" width="276" height="214" rx="10" stroke-width="1.3" stroke-dasharray="6 4" />
+            <rect class="topo-badge-g14" x="828" y="207" width="218" height="22" rx="4" />
+            <text class="topo-badge-text-g14" x="838" y="222" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600">ESTACIÓN DEV · Omarchy Linux</text>
+
+            <!-- Links -->
+            <g fill="none" stroke-width="1.75">
+              <!-- Internet -> Router -->
+              <line id="l-inet-rt" class="topo-link link-gray" x1="408" y1="70" x2="408" y2="112" marker-end="url(#arr-gray)" />
+
+              <!-- Router -> AdGuard -->
+              <path id="l-rt-adg" class="topo-link link-teal" d="M 320 172 L 320 192 L 138 192 L 138 250" stroke-dasharray="5 4" marker-end="url(#arr-teal)" />
+
+              <!-- AdGuard -> NPM -->
+              <path id="l-adg-npm" class="topo-link link-teal" d="M 224 292 L 260 292" stroke-dasharray="5 4" marker-end="url(#arr-teal)" />
+
+              <!-- Cloudflare Tunnel: cloudflared -> Internet & cloudflared -> NPM -> Dokploy -->
+              <path id="l-cf-inet" class="topo-link link-red" d="M 656 254 C 656 105, 645 45, 558 45" stroke-dasharray="5 4" marker-end="url(#arr-red)" />
+              <path id="l-cf-npm" class="topo-link link-red" d="M 556 292 L 456 292" marker-end="url(#arr-red)" />
+              <path id="l-npm-dok" class="topo-link link-red" d="M 358 330 L 358 386" marker-end="url(#arr-red)" />
+
+              <!-- G14 -> Tailscale -> Hermes & Dokploy -->
+              <path id="l-g14-ts" class="topo-link link-blue" d="M 840 364 L 774 364 L 774 426 L 752 426" stroke-dasharray="5 4" marker-end="url(#arr-blue)" />
+              <path id="l-ts-hermes" class="topo-link link-blue" d="M 656 462 L 656 516" marker-end="url(#arr-blue)" />
+              <path id="l-ts-dok" class="topo-link link-blue" d="M 556 426 L 458 426" marker-end="url(#arr-blue)" />
+
+              <!-- NFS: TrueNAS -> Arr, GPU/Media & Hermes -->
+              <path id="l-nfs-arr" class="topo-link link-ind" d="M 138 466 L 138 516" stroke-dasharray="4 3" marker-end="url(#arr-ind)" />
+              <path id="l-nfs-gpu" class="topo-link link-ind" d="M 192 466 L 192 492 L 358 492 L 358 516" stroke-dasharray="4 3" marker-end="url(#arr-ind)" />
+              <path id="l-nfs-hermes" class="topo-link link-ind" d="M 218 466 L 218 480 L 620 480 L 620 516" stroke-dasharray="4 3" marker-end="url(#arr-ind)" />
+            </g>
+
+            <!-- Top Layer: Internet + Router -->
+            <g class="topo-node" data-node="internet" tabindex="0" role="button">
+              <rect class="node-box node-neutral" x="262" y="20" width="292" height="50" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="408" y="42" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">Internet + Cloudflare Edge</text>
+              <text class="node-muted" x="408" y="59" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">*.aaronmoya.com.ar · HTTPS</text>
+            </g>
+
+            <g class="topo-node" data-node="router" tabindex="0" role="button">
+              <rect class="node-box node-wan-soft" x="262" y="114" width="292" height="58" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="408" y="138" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">Router LAN · 192.168.100.1</text>
+              <text class="node-meta-wan" x="408" y="156" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">0 puertos abiertos · DNS → .116</text>
+            </g>
+
+            <!-- Row 1 inside PVE: Network Entry LXCs -->
+            <g class="topo-node" data-node="adguard" tabindex="0" role="button">
+              <rect class="node-box node-net-soft" x="52" y="254" width="172" height="76" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="138" y="280" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC adguard · .116</text>
+              <text class="node-meta-net" x="138" y="299" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/1 GB · DNS LAN</text>
+              <text class="node-sub" x="138" y="317" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Bloquea ads + rewrites</text>
+            </g>
+
+            <g class="topo-node" data-node="npm" tabindex="0" role="button">
+              <rect class="node-box node-wan" x="264" y="254" width="188" height="76" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="358" y="280" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC NPM · .103</text>
+              <text class="node-meta-wan" x="358" y="299" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/1 GB · Reverse Proxy</text>
+              <text class="node-sub" x="358" y="317" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">25+ subdominios internos</text>
+            </g>
+
+            <g class="topo-node" data-node="cloudflared" tabindex="0" role="button">
+              <rect class="node-box node-wan-soft" x="556" y="254" width="192" height="76" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="652" y="280" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC cloudflared · .109</text>
+              <text class="node-meta-wan" x="652" y="299" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">1c/256 MB · Túnel 443</text>
+              <text class="node-sub" x="652" y="317" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Publica sin abrir puertos</text>
+            </g>
+
+            <!-- Row 2 inside PVE: Storage VM, Dokploy VM, Tailscale LXC -->
+            <g class="topo-node" data-node="truenas" tabindex="0" role="button">
+              <rect class="node-box node-compute-soft" x="52" y="390" width="172" height="76" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="138" y="416" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">VM truenas · .101</text>
+              <text class="node-meta-compute" x="138" y="435" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/4 GB · 2×1 TB ZFS</text>
+              <text class="node-sub" x="138" y="453" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">NFS + Cloud Sync R2</text>
+            </g>
+
+            <g class="topo-node" data-node="dokploy" tabindex="0" role="button">
+              <rect class="node-box node-compute" x="264" y="390" width="188" height="76" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="358" y="416" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">VM dokploy · .115</text>
+              <text class="node-meta-compute" x="358" y="435" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">4c/6 GB · Docker Swarm</text>
+              <text class="node-sub" x="358" y="453" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Apps web + RustDesk</text>
+            </g>
+
+            <g class="topo-node" data-node="tailscale" tabindex="0" role="button">
+              <rect class="node-box node-signal-soft" x="556" y="390" width="192" height="72" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="652" y="416" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC tailscale · .104</text>
+              <text class="node-meta-signal" x="652" y="435" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">1c/256 MB · WireGuard</text>
+              <text class="node-sub" x="652" y="451" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Subnet router a la LAN</text>
+            </g>
+
+            <!-- Row 3 inside PVE: Arr VM, GPU/Media/Obs LXCs, Hermes AI LXC -->
+            <g class="topo-node" data-node="arr" tabindex="0" role="button">
+              <rect class="node-box node-compute" x="52" y="520" width="172" height="86" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="138" y="547" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">VM arr · .110</text>
+              <text class="node-meta-compute" x="138" y="566" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/4 GB · VM 100</text>
+              <text class="node-sub" x="138" y="585" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Sonarr · Radarr · qBit</text>
+            </g>
+
+            <g class="topo-node" data-node="gpuapps" tabindex="0" role="button">
+              <rect class="node-box node-net" x="242" y="520" width="268" height="86" rx="6" stroke-width="1.5" />
+              <text class="node-title" x="376" y="547" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">GPU, Media y Observabilidad</text>
+              <text class="node-meta-net" x="376" y="566" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">Jellyfin .102 · Ollama .111 · Immich .108</text>
+              <text class="node-sub" x="376" y="585" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Kuma .107 · Glance .113 · Speedtest .114</text>
+            </g>
+
+            <g class="topo-node" data-node="hermes" tabindex="0" role="button">
+              <rect class="node-box node-hermes" x="530" y="520" width="218" height="86" rx="6" stroke-width="2" />
+              <text class="node-hermes-title" x="639" y="547" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">LXC hermes · .120</text>
+              <text class="node-hermes-meta" x="639" y="566" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5">2c/6 GB · Claude + SearxNG .121</text>
+              <text class="node-hermes-sub" x="639" y="585" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11">Telegram · Crons · /mnt/notes</text>
+            </g>
+
+            <!-- External: ROG Zephyrus G14 -->
+            <g class="topo-node" data-node="g14" tabindex="0" role="button">
+              <rect class="node-box node-signal" x="840" y="254" width="228" height="154" rx="8" stroke-width="1.8" />
+              <text class="node-title" x="954" y="286" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700">ROG Zephyrus G14</text>
+              <text class="node-meta-signal" x="954" y="308" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11">Tailscale · 100.82.58.68</text>
+              <text class="node-sub" x="954" y="334" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11.5">Ryzen 7 5800HS · 16 GB · 1 TB</text>
+              <text class="node-sub" x="954" y="356" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="11.5">Agentes de código + SSH + Deploys</text>
+              <text class="node-meta-signal" x="954" y="384" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10">Opera pve, hermes y dokploy</text>
+            </g>
+          </svg></div>
+          <div class="topo-detail-bar" aria-live="polite">
+            <strong id="topo-detail-title">LXC 120 · Hermes Agent + SearxNG</strong>
+            <span id="topo-detail-ip" class="topo-detail-ip">192.168.100.120 · .121</span>
+            <p id="topo-detail-desc"></p>
+            <a id="topo-detail-link" class="app-link" target="_blank" rel="noopener noreferrer" hidden></a>
+          </div>
+        </div>
+
+        <!-- Searchable Inventory -->
+        <div class="section-header inventory-intro" id="inventario">
+          <h2 class="section-title">Inventario de invitados en pve</h2>
+          <p class="section-lead">20 invitados configurados (19 activos y la VM dev apagada), con datos del relevamiento del 31-dic-2026. Buscá por nombre, IP, recursos o función.</p>
+        </div>
+        <div class="inventory-wrap" id="inventario-tabla">
+          <div class="inventory-controls">
+            <div class="inventory-tabs" role="group" aria-label="Filtrar inventario">
+              <button type="button" class="flow-btn is-active" data-inv="all">Todos (20)</button>
+              <button type="button" class="flow-btn" data-inv="vm">VMs (3 + 1 off)</button>
+              <button type="button" class="flow-btn" data-inv="lxc">LXCs (16)</button>
+              <button type="button" class="flow-btn" data-inv="ai">IA y GPU (4)</button>
+              <button type="button" class="flow-btn" data-inv="media">Multimedia (4)</button>
+            </div>
+            <label for="inv-search" class="sr-only">Buscar servicio o IP</label>
+            <input id="inv-search" class="inv-search" type="search" placeholder="Buscar por nombre, IP, RAM o función...">
+          </div>
+
+          <div class="inventory-table-wrap">
+            <table class="inventory-table">
+              <thead>
+                <tr>
+                  <th>Servicio</th>
+                  <th>Tipo / ID</th>
+                  <th>Recursos reales</th>
+                  <th>IP fija</th>
+                  <th>Función en pve</th>
+                  <th>Web oficial / Script LXC</th>
+                </tr>
+              </thead>
+              <tbody id="inv-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    
+    </section>
+
+    <section id="acceso" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Cloudflare Tunnel y Tailscale: dos problemas distintos</h2>
+          <p class="section-lead">
+            Muchos se confunden al arrancar y tratan de usar uno para todo. En este homelab se complementan: uno publica páginas para cualquiera sin abrir puertos; el otro conecta tu G14 y tu celular a tu red privada.
+          </p>
+        </div>
+
+        <div class="access-compare">
+          <article class="access-panel">
+            <div class="access-panel-head">
+              <div class="panel-title">
+                <span class="logo-tile"><img src="./assets/logos/cloudflare.svg" alt="" width="20" height="20"></span>
+                <h3>Cloudflare Tunnel</h3>
+              </div>
+              <span class="access-tag is-public">Acceso público HTTPS</span>
+            </div>
+            <p>
+              Sirve cuando querés que otra persona (o vos desde cualquier navegador sin instalar nada) abra una URL como <span class="mono">homelab.aaronmoya.com.ar</span>.
+            </p>
+            <div class="packet-steps">
+              <div class="packet-step">
+                <span class="step-num">01</span>
+                <p><strong>Conexión saliente:</strong> el LXC <span class="mono">cloudflared</span> (.109) inicia un túnel cifrado hacia Cloudflare. Tu router no tiene ningún puerto entrante abierto.</p>
+              </div>
+              <div class="packet-step">
+                <span class="step-num">02</span>
+                <p><strong>Escudo en el borde:</strong> Cloudflare entrega el certificado HTTPS, oculta la IP de tu casa y frena bots o escaneos antes de que lleguen al servidor.</p>
+              </div>
+              <div class="packet-step">
+                <span class="step-num">03</span>
+                <p><strong>Despacho interno:</strong> el túnel entrega la petición a Nginx Proxy Manager (.103), que la redirige a Dokploy (.115) o al contenedor correspondiente.</p>
+              </div>
+            </div>
+            <p class="access-rule">
+              <strong>Cuándo usarlo:</strong> webs públicas, portfolio, apps compartidas con amigos o webhooks externos. · <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/" target="_blank" rel="noopener noreferrer">Docs de Cloudflare Tunnel</a>
+            </p>
+          </article>
+
+          <article class="access-panel">
+            <div class="access-panel-head">
+              <div class="panel-title">
+                <span class="logo-tile"><img src="./assets/logos/tailscale.svg" alt="" width="20" height="20"></span>
+                <h3>Tailscale</h3>
+              </div>
+              <span class="access-tag is-private">Red privada WireGuard</span>
+            </div>
+            <p>
+              Sirve cuando querés entrar desde la G14 o el celular como si estuvieras conectado al cable de casa, sin exponer consolas de administración a internet.
+            </p>
+            <div class="packet-steps">
+              <div class="packet-step">
+                <span class="step-num">01</span>
+                <p><strong>Identidad primero:</strong> instalás Tailscale en tu notebook (<span class="mono">g14</span>), celular y en el LXC <span class="mono">tailscale</span> (.104) usando tu misma cuenta.</p>
+              </div>
+              <div class="packet-step">
+                <span class="step-num">02</span>
+                <p><strong>Túnel cifrado directo:</strong> arma una malla WireGuard punto a punto sin port forwarding ni lidiar con IP dinámica o CGNAT del proveedor.</p>
+              </div>
+              <div class="packet-step">
+                <span class="step-num">03</span>
+                <p><strong>Acceso a toda la LAN:</strong> como subnet router y exit node te deja abrir Proxmox (:8006), SSH a Hermes (.120) y Dokploy (.115) por su IP interna.</p>
+              </div>
+            </div>
+            <p class="access-rule">
+              <strong>Cuándo usarlo:</strong> consola de Proxmox, SSH a tu servidor de agentes IA, bases de datos y programación remota. · <a href="https://tailscale.com/kb/1019/subnets" target="_blank" rel="noopener noreferrer">Guía de Subnet Router</a>
+            </p>
+          </article>
+        </div>
+      </div>
+    
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer></footer>
+</body>
+</html>
