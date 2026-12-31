@@ -1336,6 +1336,69 @@ function initCopyPrompts() {
   });
 }
 
+// ---------- 7b. Showcase "Cómo usamos Hermes" (hermes.html) ----------
+const HERMES_DEMOS = {
+  visuals: {
+    channel: 'App Hermes / Telegram · perfil @finanzas',
+    prompt: 'Mostrame un gráfico de mis gastos del mes por categoría y un diagrama de cómo se respalda el homelab.',
+    reply:
+      'Consulté <code>~/finanzas/gastos.db</code> y armé las dos imágenes: total del mes <strong>$282.400</strong> (Comida 50,6%). Te dejo el gráfico de barras y el flujo de backup hacia Cloudflare R2.',
+    footnote: 'Hermes ejecuta Python (matplotlib/Pillow) o renderiza Mermaid/SVG dentro del LXC y te manda el PNG/SVG directo al chat.'
+  },
+  skills: {
+    channel: 'App Hermes / Telegram · perfil @homelab',
+    prompt: 'Creá un skill para que cuando te pida una película la busques en Radarr y la mandes a descargar a Jellyfin.',
+    reply:
+      'Listo: creé <code>~/.hermes/skills/radarr-jellyfin/</code> con <code>SKILL.md</code> y <code>enqueue.py</code>, probé conexión contra Radarr (.110) y quedó guardado. La próxima vez alcanza con decir “agregá tal película a Jellyfin”.',
+    footnote: 'Cada skill es una carpeta de texto y scripts que Hermes escribe, versiona y reutiliza en futuras conversaciones.'
+  },
+  telegram: {
+    channel: 'Telegram · @proyectos + subagentes paralelos',
+    prompt: '@proyectos revisá los 3 repos en paralelo: tests, dependencias desactualizadas y PRs abiertos, y mandame el resumen acá.',
+    reply:
+      'Lancé <strong>3 subagentes en paralelo</strong> sin bloquear el chat: <code>mi-api</code> (42/42 tests OK, 1 PR abierto), <code>homelab-rack</code> (limpio) y <code>gastos-app</code> (2 paquetes menores pendientes). Ninguno tocó <code>master</code>.',
+    footnote: 'Cada perfil tiene su propio SOUL.md, memoria y bot/tema de Telegram para no mezclar finanzas, proyectos y homelab.'
+  },
+  homelab: {
+    channel: 'App Hermes / Cron 08:00 · CT 120',
+    prompt: 'Agregá Dune: Part Two a Jellyfin y pasame cómo están los discos del servidor.',
+    reply:
+      '<strong>Dune: Part Two</strong> ya quedó encolada en Radarr → qBittorrent (destino NFS TrueNAS). En <code>pve</code>: <code>rpool</code> al 32% y <code>ssd480</code> al 80% — conviene revisar imágenes viejas de Docker esta semana.',
+    footnote: 'Los crons nativos corren 24/7 en el LXC y combinan consultas a tus servicios locales con notas en Obsidian (/mnt/notes).'
+  }
+};
+
+function initHermesShowcase() {
+  const demoTabs = document.querySelectorAll('[data-hdemo]');
+  if (!demoTabs.length) return;
+  const channelEl = document.getElementById('hdemo-channel');
+  const promptEl = document.getElementById('hdemo-prompt');
+  const replyEl = document.getElementById('hdemo-reply');
+  const noteEl = document.getElementById('hdemo-footnote');
+  const panes = document.querySelectorAll('[data-hdemo-pane]');
+
+  function renderDemo(key) {
+    const d = HERMES_DEMOS[key] || HERMES_DEMOS.visuals;
+    demoTabs.forEach((btn) => {
+      const active = btn.dataset.hdemo === key;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    panes.forEach((p) => {
+      p.hidden = p.dataset.hdemoPane !== key;
+    });
+    if (channelEl) channelEl.textContent = d.channel;
+    if (promptEl) promptEl.textContent = d.prompt;
+    if (replyEl) replyEl.innerHTML = d.reply;
+    if (noteEl) noteEl.textContent = d.footnote;
+  }
+
+  demoTabs.forEach((btn) => {
+    btn.addEventListener('click', () => renderDemo(btn.dataset.hdemo));
+  });
+  renderDemo('visuals');
+}
+
 function initHermesProfiles() {
   const profileBtns = document.querySelectorAll('[data-profile]');
   if (!profileBtns.length) return;
@@ -1480,6 +1543,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initWorkflowGraph();
   initInventory();
   initHermesGuide();
+  initHermesShowcase();
   initCopyPrompts();
   initHermesProfiles();
   initDiyGuide();

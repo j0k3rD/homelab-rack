@@ -25,12 +25,231 @@
       <div class="container">
         <span class="page-kicker">Agentes IA y cerebro digital</span>
         <h1 class="page-title">Hermes Agent 24/7 y tu cerebro en Obsidian.</h1>
-        <p class="page-lead">Una guía interactiva para levantar tu propio agente en un LXC, elegir proveedor sin pagar de más, usarlo desde la app oficial de Android e iOS (sin necesitar Telegram sí o sí) y compartir notas Markdown con Obsidian.</p>
-        <div class="page-chips"><a class="page-chip" href="#hermes">Guía Hermes</a><a class="page-chip" href="#cerebro">Obsidian + Hermes</a><a class="page-chip" href="./entorno-g14.html">Entorno dev y móvil</a></div>
+        <p class="page-lead">Cómo usamos Hermes todos los días —skills propios, perfiles, subagentes en Telegram, gráficos y diagramas— y la guía paso a paso para levantarlo en un LXC y conectarlo con Obsidian.</p>
+        <div class="page-chips"><a class="page-chip" href="#como-lo-usamos">Cómo lo usamos</a><a class="page-chip" href="#hermes">Instalar Hermes</a><a class="page-chip" href="#cerebro">Obsidian + Hermes</a><a class="page-chip" href="./entorno-g14.html">Entorno dev y móvil</a></div>
       </div>
     </section>
 
-    <section id="hermes" class="section">
+    <section id="como-lo-usamos" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title-row">
+            <span class="logo-tile logo-tile-lg is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="44" height="44"></span>
+            <h2 class="section-title">Cómo usamos Hermes todos los días</h2>
+          </div>
+          <p class="section-lead">
+            Antes de pasar a la instalación: esto es lo que hace Hermes en el homelab. No es un chat que se apaga al cerrar la pestaña — corre 24/7 en <span class="mono">CT 120</span>, arma sus propios skills, separa tareas en perfiles y subagentes por Telegram o app móvil, y responde con acciones reales, gráficos y diagramas.
+          </p>
+        </div>
+
+        <div class="hermes-use-grid">
+          <article class="hermes-use-card">
+            <span class="hermes-use-kicker">Día a día · 24/7</span>
+            <h3>Qué hace y en qué ayuda</h3>
+            <p>Anota gastos en SQLite y controla presupuestos, busca y resume notas de Obsidian (<span class="mono">/mnt/notes</span>), pide películas para Jellyfin, revisa discos/servicios y te manda resúmenes diarios sin abrir la notebook.</p>
+          </article>
+
+          <article class="hermes-use-card">
+            <span class="hermes-use-kicker">Autoaprendizaje · ~/.hermes/skills/</span>
+            <h3>Genera sus propios skills</h3>
+            <p>No hace falta programar plugins a mano: le explicás una tarea una vez y Hermes crea su propio skill reutilizable (<span class="mono">SKILL.md</span> + scripts Python/bash) para ejecutarla de un saque la próxima vez.</p>
+          </article>
+
+          <article class="hermes-use-card">
+            <span class="hermes-use-kicker">Telegram + App · Roles aislados</span>
+            <h3>Perfiles y subagentes</h3>
+            <p>Cada área (<span class="mono">@finanzas</span>, <span class="mono">@homelab</span>, <span class="mono">@proyectos</span>) corre en su perfil con su <span class="mono">SOUL.md</span>, memoria y bot o grupo de Telegram propio. Para tareas largas lanza subagentes en paralelo sin mezclar contexto.</p>
+          </article>
+
+          <article class="hermes-use-card">
+            <span class="hermes-use-kicker">Visualización · Imágenes al chat</span>
+            <h3>Hace diagramas y gráficos</h3>
+            <p>Cuando pedís evolución de gastos, uso del servidor o cómo se conecta un servicio, Hermes genera gráficos (barras, líneas, tortas con Python) y diagramas de flujo o arquitectura (Mermaid/SVG) y te manda la imagen al chat.</p>
+          </article>
+
+          <article class="hermes-use-card">
+            <span class="hermes-use-kicker">LAN interna · APIs locales</span>
+            <h3>Opera el homelab desde adentro</h3>
+            <p>Conectado dentro de Proxmox, consulta SearxNG para investigar sin rastreo, habla directo con Radarr/Sonarr, Jellyfin, TrueNAS o Dokploy y puede derivar trabajo de código a T3 Code en tu PC Linux o VM.</p>
+          </article>
+
+          <article class="hermes-use-card">
+            <span class="hermes-use-kicker">Crons · Memoria persistente</span>
+            <h3>Rutinas automáticas y memoria</h3>
+            <p>Corre crons nativos (resumen matutino de gastos, backups a GitHub, alertas de espacio) y recuerda tus reglas y convenciones entre conversaciones sin tener que repetir contexto cada vez.</p>
+          </article>
+        </div>
+
+        <div class="hermes-showcase">
+          <div class="hermes-showcase-head">
+            <div>
+              <h3>Qué le pedimos y qué devuelve en la práctica</h3>
+              <p>Cambiá de pestaña para ver salidas reales de Hermes en el chat: gráficos, skills autogenerados, perfiles con Telegram y operación del homelab.</p>
+            </div>
+            <div class="hermes-showcase-tabs" role="tablist" aria-label="Ejemplos de uso de Hermes">
+              <button type="button" role="tab" aria-selected="true" class="flow-btn is-active" data-hdemo="visuals">Gráficos y diagramas</button>
+              <button type="button" role="tab" aria-selected="false" class="flow-btn" data-hdemo="skills">Skills que genera</button>
+              <button type="button" role="tab" aria-selected="false" class="flow-btn" data-hdemo="telegram">Perfiles y subagentes</button>
+              <button type="button" role="tab" aria-selected="false" class="flow-btn" data-hdemo="homelab">Homelab y crons</button>
+            </div>
+          </div>
+
+          <div class="hermes-showcase-body" aria-live="polite">
+            <div class="hermes-showcase-chat">
+              <span id="hdemo-channel" class="chat-meta">App Hermes / Telegram · perfil @finanzas</span>
+              <div id="hdemo-prompt" class="chat-bubble chat-user"></div>
+              <div id="hdemo-reply" class="chat-bubble chat-bot"></div>
+              <p id="hdemo-footnote" class="hermes-showcase-note"></p>
+            </div>
+
+            <div class="hermes-showcase-output">
+              <div class="hermes-demo-pane" data-hdemo-pane="visuals">
+                <div class="hdemo-card">
+                  <div class="hdemo-card-head">
+                    <span class="mono">gastos-mes.png</span>
+                    <span>Python · matplotlib</span>
+                  </div>
+                  <svg class="hdemo-chart-svg" viewBox="0 0 420 138" role="img" aria-label="Ejemplo de gráfico de barras de gastos por categoría generado por Hermes">
+                    <text class="hdemo-svg-label" x="4" y="22">Comida</text>
+                    <rect class="hdemo-bar-track" x="92" y="10" width="236" height="16" rx="4" />
+                    <rect class="hdemo-bar-fill is-signal" x="92" y="10" width="218" height="16" rx="4" />
+                    <text class="hdemo-svg-val" x="416" y="22" text-anchor="end">$142.900</text>
+
+                    <text class="hdemo-svg-label" x="4" y="54">Servicios</text>
+                    <rect class="hdemo-bar-track" x="92" y="42" width="236" height="16" rx="4" />
+                    <rect class="hdemo-bar-fill is-net" x="92" y="42" width="126" height="16" rx="4" />
+                    <text class="hdemo-svg-val" x="416" y="54" text-anchor="end">$68.500</text>
+
+                    <text class="hdemo-svg-label" x="4" y="86">Transporte</text>
+                    <rect class="hdemo-bar-track" x="92" y="74" width="236" height="16" rx="4" />
+                    <rect class="hdemo-bar-fill is-compute" x="92" y="74" width="84" height="16" rx="4" />
+                    <text class="hdemo-svg-val" x="416" y="86" text-anchor="end">$41.200</text>
+
+                    <text class="hdemo-svg-label" x="4" y="118">Tech / Apps</text>
+                    <rect class="hdemo-bar-track" x="92" y="106" width="236" height="16" rx="4" />
+                    <rect class="hdemo-bar-fill is-warn" x="92" y="106" width="60" height="16" rx="4" />
+                    <text class="hdemo-svg-val" x="416" y="118" text-anchor="end">$29.800</text>
+                  </svg>
+                </div>
+
+                <div class="hdemo-card">
+                  <div class="hdemo-card-head">
+                    <span class="mono">backup-flow.svg</span>
+                    <span>Mermaid / SVG</span>
+                  </div>
+                  <svg class="hdemo-diag-svg" viewBox="0 0 420 74" role="img" aria-label="Ejemplo de diagrama de flujo de backup generado por Hermes">
+                    <defs>
+                      <marker id="hdemo-arr" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                        <polygon class="hdemo-arr-poly" points="0 0, 7 2.5, 0 5" />
+                      </marker>
+                    </defs>
+                    <line class="hdemo-edge" x1="112" y1="37" x2="148" y2="37" marker-end="url(#hdemo-arr)" />
+                    <line class="hdemo-edge" x1="258" y1="37" x2="294" y2="37" marker-end="url(#hdemo-arr)" />
+                    <rect class="hdemo-node" x="4" y="13" width="108" height="48" rx="7" />
+                    <text class="hdemo-node-title" x="58" y="34" text-anchor="middle">TrueNAS ZFS</text>
+                    <text class="hdemo-node-sub" x="58" y="50" text-anchor="middle">2×1 TB Mirror</text>
+
+                    <rect class="hdemo-node is-accent" x="154" y="13" width="104" height="48" rx="7" />
+                    <text class="hdemo-node-title" x="206" y="34" text-anchor="middle">Cloud Sync</text>
+                    <text class="hdemo-node-sub" x="206" y="50" text-anchor="middle">Cron diario</text>
+
+                    <rect class="hdemo-node is-ok" x="300" y="13" width="116" height="48" rx="7" />
+                    <text class="hdemo-node-title" x="358" y="34" text-anchor="middle">Cloudflare R2</text>
+                    <text class="hdemo-node-sub" x="358" y="50" text-anchor="middle">Copia externa</text>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="hermes-demo-pane" data-hdemo-pane="skills" hidden>
+                <div class="hdemo-card">
+                  <div class="hdemo-card-head">
+                    <span class="mono">~/.hermes/skills/radarr-jellyfin/</span>
+                    <span>Skill autogenerado</span>
+                  </div>
+                  <pre class="hdemo-pre"><code>radarr-jellyfin/
+├── SKILL.md       # cuándo activarlo y cómo confirmar
+└── enqueue.py     # consulta Radarr API y verifica descarga
+
+--- SKILL.md ---
+name: radarr-jellyfin
+trigger: "agregá &lt;película&gt; a jellyfin"
+steps:
+  1. Buscar título en Radarr (192.168.100.110:7878)
+  2. Elegir perfil 1080p/4K y disparar descarga
+  3. Avisar por chat cuando qBit la mueva al NFS</code></pre>
+                </div>
+              </div>
+
+              <div class="hermes-demo-pane" data-hdemo-pane="telegram" hidden>
+                <div class="hdemo-card">
+                  <div class="hdemo-card-head">
+                    <span class="mono">Perfiles activos · Telegram + App</span>
+                    <span>Contexto aislado</span>
+                  </div>
+                  <div class="hdemo-lanes">
+                    <div class="hdemo-lane">
+                      <div>
+                        <strong>@finanzas</strong>
+                        <span>Bot Telegram propio · <span class="mono">gastos.db</span> + gráficos</span>
+                      </div>
+                      <span class="kind-pill kind-lxc">Aislado</span>
+                    </div>
+                    <div class="hdemo-lane">
+                      <div>
+                        <strong>@homelab</strong>
+                        <span>App Hermes / Telegram · *arr, Jellyfin y alertas</span>
+                      </div>
+                      <span class="kind-pill kind-vm">24/7</span>
+                    </div>
+                    <div class="hdemo-lane">
+                      <div>
+                        <strong>@proyectos → 3 subagentes</strong>
+                        <span>Paralelo: tests · auditoría deps · resumen de PRs</span>
+                      </div>
+                      <span class="kind-pill kind-lxc">Paralelo</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hermes-demo-pane" data-hdemo-pane="homelab" hidden>
+                <div class="hdemo-card">
+                  <div class="hdemo-card-head">
+                    <span class="mono">Resumen 08:00 · CT 120</span>
+                    <span>Crons + APIs LAN</span>
+                  </div>
+                  <div class="hdemo-lanes">
+                    <div class="hdemo-lane">
+                      <div>
+                        <strong>Jellyfin / Radarr</strong>
+                        <span>Dune: Part Two agregada y bajando en qBittorrent</span>
+                      </div>
+                      <span class="kind-pill kind-lxc">OK</span>
+                    </div>
+                    <div class="hdemo-lane">
+                      <div>
+                        <strong>Obsidian · /mnt/notes</strong>
+                        <span>Resumen diario guardado en <span class="mono">20-finanzas/</span></span>
+                      </div>
+                      <span class="kind-pill kind-vm">Cron</span>
+                    </div>
+                    <div class="hdemo-lane">
+                      <div>
+                        <strong>Proxmox · ssd480</strong>
+                        <span>334 / 440 GB usados (80%) · aviso preventivo</span>
+                      </div>
+                      <span class="kind-pill kind-node2">Alerta</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="hermes" class="section section-alt">
       <div class="container">
         <div class="section-header">
           <div class="section-title-row">
