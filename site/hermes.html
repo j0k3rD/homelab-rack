@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hermes Agent 24/7 y cerebro digital · Homelab</title>
-  <meta name="description" content="Cómo usamos Hermes Agent 24/7 todos los días, guía paso a paso para instalarlo en un LXC, comparativa frente a Grok Bot y OpenClaw/CrawBot, por qué combinamos Hermes + Grok Bot y cómo conectarlo con Obsidian sobre /mnt/notes.">
+  <meta name="description" content="Cómo usamos Hermes Agent 24/7 todos los días, guía paso a paso para instalarlo en un LXC, comparativa frente a Grok Bot, Claude Duet y OpenClaw/CrawBot, cómo crear agentes especializados por tarea y cómo conectarlo con Obsidian sobre /mnt/notes.">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%23f5f5f5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%23a1a1a1'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%235c5c5c'/%3E%3C/svg%3E">
   <script src="./theme-init.js"></script>
@@ -26,7 +26,7 @@
         <span class="page-kicker">Agentes IA y cerebro digital</span>
         <h1 class="page-title">Hermes Agent 24/7 y tu cerebro en Obsidian.</h1>
         <p class="page-lead">Cómo usamos Hermes todos los días —skills propios, perfiles, subagentes en Telegram, gráficos y diagramas— y la guía paso a paso para levantarlo en un LXC y conectarlo con Obsidian.</p>
-        <div class="page-chips"><a class="page-chip" href="#como-lo-usamos">Cómo lo usamos</a><a class="page-chip" href="#hermes">Instalar Hermes</a><a class="page-chip" href="#cerebro">Obsidian + Hermes</a><a class="page-chip" href="#comparativa">Hermes vs otros</a><a class="page-chip" href="#hermes-grokbot">Hermes + Grok Bot</a><a class="page-chip" href="./entorno-g14.html">Entorno dev y móvil</a></div>
+        <div class="page-chips"><a class="page-chip" href="#como-lo-usamos">Cómo lo usamos</a><a class="page-chip" href="#hermes">Instalar Hermes</a><a class="page-chip" href="#cerebro">Obsidian + Hermes</a><a class="page-chip" href="#comparativa">Hermes vs otros</a><a class="page-chip" href="#hermes-grokbot">Hermes + Grok Bot</a><a class="page-chip" href="#equipo-agentes">Agentes por tarea</a><a class="page-chip" href="./entorno-g14.html">Entorno dev y móvil</a></div>
       </div>
     </section>
 
@@ -530,7 +530,7 @@ steps:
             <h2 class="section-title">Hermes Agent vs otros agentes (y por qué usamos Hermes + Grok Bot)</h2>
           </div>
           <p class="section-lead">
-            Hoy existen varias familias de agentes de IA —runtimes self-hosted como OpenClaw/CrawBot, agentes cloud como Grok Bot o agentes de código como T3 Code—. Cada uno destaca en un terreno distinto; por eso acá no forzamos una sola herramienta para todo, sino que combinamos <strong>Hermes Agent</strong> y <strong>Grok Bot</strong> según quién ejecuta qué.
+            Hoy existen varias familias de agentes de IA —runtimes self-hosted como OpenClaw/CrawBot, agentes cloud como Grok Bot o Claude Duet, y agentes de código como T3 Code—. Cada uno destaca en un terreno distinto; por eso acá no forzamos una sola herramienta para todo, sino que combinamos <strong>Hermes Agent</strong> y <strong>Grok Bot</strong> según quién ejecuta qué.
           </p>
         </div>
 
@@ -577,9 +577,21 @@ steps:
                     </div>
                   </td>
                   <td><span class="kind-pill kind-vm">Cloud · xAI</span></td>
-                  <td>Ecosistema gestionado en la nube con apps nativas y entorno propio. Muy fuerte para <strong>investigar, planificar y orquestar</strong> tareas complejas de punta a punta desde el celular.</td>
+                  <td>Ecosistema gestionado en la nube con apps nativas, entorno virtual propio y flota de bots especializados. Muy fuerte para <strong>investigar, planificar y orquestar</strong> tareas complejas de punta a punta desde el celular.</td>
                   <td>No vive dentro de tu LAN ni lee discos/NFS directo (necesita Tailscale/SSH para tocar máquinas locales), depende del ecosistema de xAI y no reemplaza crons locales con credenciales privadas.</td>
                   <td><strong>La cabeza orquestadora</strong> para features grandes: coordina T3 Code, audita seguridad y abre PRs.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="service-cell">
+                      <span class="service-logo"><img src="./assets/logos/claude.svg" alt="" width="17" height="17" loading="lazy"></span>
+                      <a href="https://claude.ai" target="_blank" rel="noopener noreferrer"><strong>Claude Duet (Anthropic)</strong></a>
+                    </div>
+                  </td>
+                  <td><span class="kind-pill kind-vm">Cloud · Anthropic</span></td>
+                  <td>Agente siempre activo integrado al ecosistema de Claude (web, escritorio y móvil), con resúmenes proactivos, tareas en segundo plano sobre apps/documentos y controles de aprobación estrictos sin mantener servidores.</td>
+                  <td>Atado a la nube y a los modelos de Anthropic: no corre dentro de tu LAN, no monta <span class="mono">/mnt/notes</span> ni habla directo con Proxmox, TrueNAS o <span class="mono">*arr</span>, ni usa modelos locales en tu GPU.</td>
+                  <td><strong>Gran opción si buscás cero servidor</strong>; acá preferimos Hermes para operar la LAN y Grok Bot para orquestar código por Tailscale.</td>
                 </tr>
                 <tr>
                   <td>
@@ -621,7 +633,7 @@ steps:
             </table>
           </div>
           <p class="providers-foot">
-            <strong>Por qué descartamos depender de un solo enfoque:</strong> un agente 100% cloud como Grok Bot no tiene acceso nativo a tu LAN ni a tus archivos locales sin puentes; un runtime self-hosted como Hermes o OpenClaw brilla operando tu red y tus crons, pero no necesita cargar con toda la orquestación de desarrollo cuando ya tenés herramientas dedicadas para eso.
+            <strong>Por qué descartamos depender de un solo enfoque:</strong> los agentes 100% cloud como Grok Bot o Claude Duet son comodísimos para trabajar sin mantener infraestructura, pero no tienen acceso nativo a tu LAN ni a tus archivos locales sin puentes; un runtime self-hosted como Hermes o OpenClaw brilla operando tu red y tus crons, pero no necesita cargar con toda la orquestación de desarrollo cuando ya tenés herramientas dedicadas para eso.
           </p>
         </div>
 
@@ -712,6 +724,95 @@ steps:
           <p class="providers-foot">
             <strong>Cómo se conectan en la práctica:</strong> podés recorrer los tres caminos paso a paso (Grok Bot → T3 Code → PR, Hermes → Radarr → Jellyfin y T3 Code móvil) en el <a href="./entorno-g14.html#entorno-g14">grafo interactivo del entorno dev</a>.
           </p>
+        </div>
+
+        <!-- Specialized Multi-Agent Teams: Hermes & Grok Bot -->
+        <div id="equipo-agentes" class="duo-panel reveal">
+          <div class="duo-head">
+            <span class="logo-tile logo-tile-lg is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="44" height="44"></span>
+            <span class="brain-plus" aria-hidden="true">+</span>
+            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/grokbot.svg" alt="" width="24" height="24"></span>
+            <div>
+              <h3>Varios agentes especializados en Hermes y Grok Bot: cómo funcionan y cómo se crean</h3>
+              <p>
+                En lugar de meter finanzas, código, servidores y películas en un solo chat gigante que se confunde de contexto, tanto <strong>Hermes</strong> como <strong>Grok Bot</strong> permiten armar equipos de agentes separados: cada uno tiene su rol, sus límites, su memoria y sus propias herramientas.
+              </p>
+            </div>
+          </div>
+
+          <div class="duo-grid">
+            <div class="duo-col">
+              <div class="duo-col-head">
+                <h4>En Hermes Agent · Perfiles aislados y subagentes</h4>
+                <span class="kind-pill kind-lxc">~/.hermes/profiles/</span>
+              </div>
+              <ul class="duo-agent-chips" aria-label="Ejemplos de perfiles en Hermes">
+                <li>@homelab · Proxmox y *arr</li>
+                <li>@finanzas · gastos y gráficos</li>
+                <li>@proyectos · tests y PRs</li>
+                <li>@notas · Obsidian /mnt/notes</li>
+              </ul>
+              <ul class="reason-list">
+                <li>
+                  <strong>Cómo funciona el aislamiento</strong>
+                  <span>Cada agente es un <strong>perfil propio</strong> con su carpeta (<span class="mono">SOUL.md</span>, <span class="mono">config.yaml</span>, memoria, skills y crons). No mezcla contexto entre áreas, puede usar un modelo distinto por tarea y conectarse a su propio bot o grupo de Telegram (o elegirse desde la app oficial).</span>
+                </li>
+                <li>
+                  <strong>Subagentes en paralelo</strong>
+                  <span>Cuando le pedís algo pesado (por ejemplo revisar tests, auditar dependencias y resumir PRs), un perfil puede disparar subagentes en paralelo, juntar las salidas y devolverte un único resumen limpio.</span>
+                </li>
+                <li>
+                  <strong>Cómo se crean (hablando o por CLI)</strong>
+                  <span>La forma más rápida es pedírselo por chat: <em>“Creá un perfil llamado homelab con su SOUL.md, acceso de lectura a discos y regla de confirmar antes de reiniciar servicios”</em>. También podés inicializarlo desde terminal con <span class="mono">hermes -p &lt;nombre&gt; setup</span>, elegir su modelo con <span class="mono">hermes -p &lt;nombre&gt; model</span> y agregar crons con <span class="mono">hermes -p &lt;nombre&gt; cron add</span>.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="duo-col duo-col-alt">
+              <div class="duo-col-head">
+                <h4>En Grok Bot · Flota de bots con roles y handoffs</h4>
+                <span class="kind-pill kind-vm">App / Web · Cloud</span>
+              </div>
+              <ul class="duo-agent-chips" aria-label="Ejemplos de bots en Grok Bot">
+                <li>Orquestador · releva y planifica</li>
+                <li>Dev · T3 Code vía SSH</li>
+                <li>Seguridad · audit y review</li>
+                <li>Research · docs y reportes</li>
+              </ul>
+              <ul class="reason-list">
+                <li>
+                  <strong>Cómo funciona la flota de bots</strong>
+                  <span>Cada bot corre en su propio entorno cloud persistente con identidad, instrucciones fijas, memoria y herramientas asignadas (navegador, integraciones, servidores MCP o acceso por Tailscale SSH). Además pueden pasarse trabajo entre sí (<em>handoffs</em>): el orquestador recibe un pedido amplio y delega partes a bots especialistas.</span>
+                </li>
+                <li>
+                  <strong>Controles de aprobación (human-in-the-loop)</strong>
+                  <span>Cada bot tiene límites explícitos de qué puede ejecutar solo y en qué punto frena a pedir tu OK (por ejemplo: preparar rama, tests y PR en autonomía, pero nunca mergear ni desplegar a producción sin tu confirmación).</span>
+                </li>
+                <li>
+                  <strong>Cómo se crean</strong>
+                  <span>Desde la app o web de Grok Bot creás un bot nuevo (desde cero o plantilla), le definís <strong>nombre, objetivo, reglas y prohibiciones</strong>, vinculás las herramientas que va a usar y elegís si corre a pedido o como rutina programada. Si algo no sale como querés, refinás sus instrucciones o skills charlando, sin tocar servidores.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="duo-routing">
+            <div class="duo-route">
+              <span class="duo-route-kicker">Regla 01 · Un rol, un alcance</span>
+              <strong>Contexto chico y preciso</strong>
+              <span>Separar finanzas, infra y código evita alucinaciones y deja usar modelos más rápidos y baratos en tareas repetitivas.</span>
+            </div>
+            <div class="duo-route">
+              <span class="duo-route-kicker">Regla 02 · Límites claros</span>
+              <strong>Confirmación en acciones críticas</strong>
+              <span>Todo agente puede investigar y preparar cambios solo, pero acciones destructivas, merges o deploys siempre piden tu OK.</span>
+            </div>
+            <div class="duo-route">
+              <span class="duo-route-kicker">Regla 03 · Extender, no clonar</span>
+              <strong>Un skill antes que otro bot</strong>
+              <span>Si ya existe un agente para esa área, sumale un skill o rutina nueva en vez de crear bots duplicados que compitan entre sí.</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

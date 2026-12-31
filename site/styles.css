@@ -3025,6 +3025,30 @@ img.is-rounded {
   margin-top: 12px;
 }
 
+.duo-agent-chips {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.duo-agent-chips li {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-head);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  line-height: 1.4;
+}
+
+.duo-col-alt .duo-agent-chips li {
+  background: var(--surface);
+}
+
 .duo-routing {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
