@@ -119,12 +119,12 @@ const HARDWARE = {
     status: 'Online · Tailscale 100.82.58.68',
     title: 'ASUS ROG Zephyrus G14 (Programación)',
     summary:
-      'Tu máquina diaria de desarrollo corriendo Omarchy Linux. Acá programás, corrés agentes de código (T3 Code, Claude Code) y operás el servidor por SSH sobre Tailscale desde cualquier lugar.',
+      'Tu máquina diaria de desarrollo corriendo Omarchy Linux. Acá programás, corrés agentes de código (T3 Code, OpenCode, agy y cursor-agent) y operás el servidor por SSH sobre Tailscale desde cualquier lugar.',
     specs: [
       { label: 'Procesador', value: 'Ryzen 7 5800HS (8C / 16T)' },
-      { label: 'Memoria RAM', value: '16 GB (+ 7.5 GB zram)' },
+      { label: 'Memoria RAM', value: '16 GB (+ 15 GB swap / 7.5 GB zram)' },
       { label: 'Almacenamiento', value: 'NVMe 1 TB' },
-      { label: 'Sistema', value: 'Omarchy Linux' }
+      { label: 'Sistema', value: 'Omarchy 4.6.1 · Hyprland 0.57.2' }
     ],
     detailsTitle: 'Cómo trabaja junto al servidor pve',
     details: [
@@ -133,7 +133,7 @@ const HARDWARE = {
       'El código se edita y prueba en la G14; los agentes 24/7, bases de datos y apps web viven en pve.'
     ],
     why:
-      'Dividir roles es clave: la notebook te da potencia interactiva y movilidad para programar; el servidor en casa queda encendido 24/7 ejecutando crons, servicios y bots.'
+      'Dividir roles es clave: la notebook te da potencia interactiva y movilidad para programar; el servidor en casa queda encendido 24/7 ejecutando crons, servicios y bots. <a href="#entorno-g14">Ver entorno G14 y flujo con T3 Code →</a>'
   },
   router: {
     slot: 'Red · Gateway',
