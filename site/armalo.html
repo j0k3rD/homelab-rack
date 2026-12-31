@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Armalo en tu PC: guía DIY y presupuesto · Homelab</title>
-  <meta name="description" content="Checklist interactivo de 7 fases para armar tu propio homelab con Proxmox, Tailscale, Cloudflare, Dokploy, Hermes y backups, más presupuesto de arranque y roadmap.">
+  <meta name="description" content="Checklist interactivo de 7 fases más un paso súper secreto con Claude Code por SSH para armar tu propio homelab con Proxmox, Tailscale, Cloudflare, Dokploy, Hermes y backups, más presupuesto y roadmap.">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%23f5f5f5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%23a1a1a1'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%235c5c5c'/%3E%3C/svg%3E">
   <script src="./theme-init.js"></script>
@@ -26,7 +26,7 @@
         <span class="page-kicker">Guía DIY y presupuesto</span>
         <h1 class="page-title">Cómo armar y levantar todo esto en tu propia PC.</h1>
         <p class="page-lead">Recorrido de cero a producción en una sola tarde (~2 horas). Usá el checklist interactivo para marcar lo que ya hiciste: tu progreso queda guardado en este navegador.</p>
-        <div class="page-chips"><a class="page-chip" href="#armalo">Checklist de 7 fases</a><a class="page-chip" href="#empezar">Paso 1 hoy vs roadmap</a></div>
+        <div class="page-chips"><a class="page-chip" href="#armalo">Checklist + paso súper secreto</a><a class="page-chip" href="#empezar">Paso 1 hoy vs roadmap</a></div>
       </div>
     </section>
 
@@ -60,7 +60,10 @@
         <div class="diy-progress-bar">
           <div class="diy-progress-head">
             <strong>Tu avance armando el homelab</strong>
-            <span id="diy-progress-label" class="mono">0 / 7 pasos completados</span>
+            <div class="diy-progress-meta">
+              <span id="diy-progress-label" class="mono">0 / 8 pasos completados</span>
+              <button type="button" id="diy-copy-agent-steps" class="copy-btn diy-secret-copy">Copiar pasos para el agente</button>
+            </div>
           </div>
           <div class="power-meter" style="margin-bottom:0" aria-hidden="true">
             <div id="diy-progress-fill" class="power-seg" style="width:0%;background:var(--accent-signal)"></div>

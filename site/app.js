@@ -639,6 +639,38 @@ cron:
 };
 
 // ---------- 8. Guía DIY paso a paso: armar todo en tu propia PC ----------
+const AGENT_DIY_PROMPT = `Acabo de instalar Proxmox VE en mi homelab (IP: <IP-DE-TU-PROXMOX>, ej. 192.168.100.100) y ya tengo acceso por SSH como root. Quiero que me ayudes a armar todo el homelab paso a paso desde acá.
+
+Reglas de trabajo:
+- Vamos de a UN paso por vez. Antes de tocar red, discos o firewall, explicame qué vas a hacer y esperá mi confirmación.
+- Al terminar cada paso, verificá que funcione con un comando real (estado del servicio, IP o respuesta) antes de pasar al siguiente.
+- Si necesitás un dato mío (IP de la LAN, subred, dominio, tokens o proveedor de IA), preguntámelo en ese paso. No expongas puertos en el router ni inventes credenciales.
+
+Plan paso a paso:
+1. SSH sin contraseña y relevamiento:
+   - Guiame en mi PC para generar una clave SSH (ssh-keygen -t ed25519), copiarla con ssh-copy-id y crear el alias "pve" en ~/.ssh/config.
+   - Conectate con "ssh pve", relevá CPU, RAM, discos, red y versión (pveversion), y si hace falta corré el post-install de repos gratuitos de Proxmox.
+
+2. Red privada (Tailscale) + DNS local (AdGuard Home):
+   - Creá un LXC liviano para Tailscale (1 vCPU, 256 MB RAM), conectalo a mi cuenta y anunciá mi subred LAN (--advertise-routes=<SUBRED> --accept-dns=false). Avisame para aprobar la ruta.
+   - (Opcional) Levantá un LXC de AdGuard Home (2 vCPU, 1 GB RAM) para probarlo primero como DNS en mi PC.
+
+3. Acceso HTTPS sin abrir puertos (NPM + Cloudflare Tunnel):
+   - Si uso dominio propio, creá un LXC para Nginx Proxy Manager y otro mínimo (256 MB RAM) con cloudflared usando el token de Cloudflare Zero Trust que te voy a pasar.
+
+4. Apps web con Dokploy:
+   - Creá una VM Ubuntu Server 24.04 (4 vCPU, 4-6 GB RAM, 60-100 GB disco, IP fija) e instalá Dokploy. Verificá que el panel responda en el puerto 3000.
+
+5. Agente 24/7 con Hermes Agent:
+   - Creá un LXC Ubuntu 24.04 (2 vCPU, 2-6 GB RAM, 20+ GB disco, IP fija) con usuario dedicado no-root "hermes".
+   - Instalá Hermes Agent (NousResearch/hermes-agent), ayudame a conectar mi proveedor de IA (OAuth o API key), dejá el gateway activo como servicio y guiame para conectarlo a la app móvil (o Telegram opcional).
+
+6. Cerebro digital (Obsidian) y backups:
+   - Ayudame a montar o sincronizar mi carpeta de notas Markdown en /mnt/notes dentro del LXC de Hermes.
+   - Configurá backups automáticos en Proxmox (vzdump con zstd) y probemos un primer backup manual exitoso.
+
+Empecemos por el Paso 1: pedime la IP de mi Proxmox y guiame para dejar andando "ssh pve".`;
+
 const DIY_PHASES = [
   {
     num: '01',
@@ -680,6 +712,28 @@ sudo dd bs=4M if=proxmox-ve_8.x.iso of=/dev/sdX status=progress conv=fdatasync`,
     code: `bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/tools/pve/post-pve-install.sh)"`,
     verify:
       'Listo cuando entrás por navegador a https://<IP-servidor>:8006 con usuario root, ves el resumen de CPU/RAM y no aparecen errores al correr apt update.'
+  },
+  {
+    num: '★',
+    isSecret: true,
+    shortTitle: 'Paso súper secreto!',
+    shortSub: 'Conectá Claude Code por SSH y pedile el resto',
+    title: 'Paso súper secreto!: dejá que Claude Code arme el resto por vos',
+    meta: 'Atajo con IA · Apenas tenés Proxmox + SSH',
+    logos: ['claude', 'proxmox', 'terminal'],
+    summary:
+      'Una vez que ya tenés el servidor con Proxmox y SSH andando (al terminar la Fase 2), no hace falta seguir pegando cada comando a mano. Abrís Claude Code en tu PC diaria, le pedís que te ayude a conectarte por SSH al servidor y a partir de ahí le vas pidiendo todo lo demás en lenguaje natural.',
+    actions: [
+      '<strong>Abrí Claude Code en tu PC</strong> (también funciona igual con OpenCode, Codex o T3 Code desde tu terminal).',
+      '<strong>Conectate por SSH con su ayuda:</strong> pasale la IP fija de tu Proxmox (ej. <code>192.168.100.100</code>) y pedile que te guíe para generar tu clave con <code>ssh-keygen</code>, copiarla con <code>ssh-copy-id</code> y guardar un alias en <code>~/.ssh/config</code> (como <code>ssh pve</code>).',
+      '<strong>Pedile el resto del homelab paso a paso:</strong> apenas pueda conectarse por SSH, le vas pidiendo cada cosa —Tailscale, AdGuard Home, Nginx Proxy Manager, Cloudflare Tunnel, Dokploy, Hermes Agent y backups— y él revisa discos, IPs y logs en vivo.',
+      '<strong>Regla de seguridad:</strong> pedile siempre que te explique qué va a tocar antes de cambiar red, discos o firewall, y que verifique cada servicio al terminar.'
+    ],
+    copyLabel: 'Copiar pasos para el agente',
+    codeLabel: 'Pasos completos para pegar en Claude Code (u otro agente)',
+    code: AGENT_DIY_PROMPT,
+    verify:
+      'Listo cuando corrés <code>ssh pve "pveversion"</code> sin contraseña y Claude Code te devuelve el estado real de tu servidor Proxmox listo para tu próximo pedido.'
   },
   {
     num: '03',
@@ -1440,6 +1494,7 @@ function initDiyGuide() {
   const diyPrev = document.getElementById('diy-prev');
   const diyNext = document.getElementById('diy-next');
   const diyCopyBtn = document.getElementById('diy-copy-btn');
+  const diyCopyAgentSteps = document.getElementById('diy-copy-agent-steps');
   const diyProgressLabel = document.getElementById('diy-progress-label');
   const diyProgressFill = document.getElementById('diy-progress-fill');
   if (!diyTitle || !diyCode) return;
@@ -1465,7 +1520,7 @@ function initDiyGuide() {
   }
 
   diyNav.innerHTML = DIY_PHASES.map(
-    (ph, idx) => `<button type="button" role="tab" aria-selected="false" class="diy-nav-item" data-diy="${idx}">
+    (ph, idx) => `<button type="button" role="tab" aria-selected="false" class="diy-nav-item${ph.isSecret ? ' is-secret' : ''}" data-diy="${idx}">
       <span class="step-index">${ph.num}</span>
       <span><strong>${ph.shortTitle}</strong><small>${ph.shortSub}</small></span>
       <span class="diy-done-dot" aria-hidden="true">✓</span>
@@ -1504,7 +1559,7 @@ function initDiyGuide() {
     }
     if (diyPrev) diyPrev.disabled = activePhase === 0;
     if (diyNext) diyNext.disabled = activePhase === DIY_PHASES.length - 1;
-    if (diyCopyBtn) diyCopyBtn.textContent = 'Copiar comandos';
+    if (diyCopyBtn) diyCopyBtn.textContent = ph.copyLabel || 'Copiar comandos';
     updateProgress();
   }
 
@@ -1521,14 +1576,27 @@ function initDiyGuide() {
   diyPrev?.addEventListener('click', () => renderDiy(activePhase - 1));
   diyNext?.addEventListener('click', () => renderDiy(activePhase + 1));
   diyCopyBtn?.addEventListener('click', async () => {
+    const defaultLabel = DIY_PHASES[activePhase].copyLabel || 'Copiar comandos';
     try {
       await navigator.clipboard.writeText(DIY_PHASES[activePhase].code);
       diyCopyBtn.textContent = 'Copiado';
       setTimeout(() => {
-        diyCopyBtn.textContent = 'Copiar comandos';
+        diyCopyBtn.textContent = defaultLabel;
       }, 1800);
     } catch (_) {
       diyCopyBtn.textContent = 'Seleccioná y copiá';
+    }
+  });
+  diyCopyAgentSteps?.addEventListener('click', async () => {
+    const original = diyCopyAgentSteps.textContent;
+    try {
+      await navigator.clipboard.writeText(AGENT_DIY_PROMPT);
+      diyCopyAgentSteps.textContent = 'Pasos copiados ✓';
+      setTimeout(() => {
+        diyCopyAgentSteps.textContent = original;
+      }, 1800);
+    } catch (_) {
+      diyCopyAgentSteps.textContent = 'Abrí Paso súper secreto';
     }
   });
   renderDiy(0);
