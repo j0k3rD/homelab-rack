@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hermes Agent 24/7 y cerebro digital · Homelab</title>
-  <meta name="description" content="Guía paso a paso para instalar Hermes Agent en un LXC, comparar proveedores y suscripciones, usar la app oficial de Android e iOS sin depender de Telegram, copiar prompts y conectar Obsidian sobre /mnt/notes.">
+  <meta name="description" content="Cómo usamos Hermes Agent 24/7 todos los días, guía paso a paso para instalarlo en un LXC, comparativa frente a Grok Bot y OpenClaw/CrawBot, por qué combinamos Hermes + Grok Bot y cómo conectarlo con Obsidian sobre /mnt/notes.">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Crect x='6' y='7' width='20' height='4' rx='1' fill='%23f5f5f5'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%23a1a1a1'/%3E%3Crect x='6' y='21' width='20' height='4' rx='1' fill='%235c5c5c'/%3E%3C/svg%3E">
   <script src="./theme-init.js"></script>
@@ -26,7 +26,7 @@
         <span class="page-kicker">Agentes IA y cerebro digital</span>
         <h1 class="page-title">Hermes Agent 24/7 y tu cerebro en Obsidian.</h1>
         <p class="page-lead">Cómo usamos Hermes todos los días —skills propios, perfiles, subagentes en Telegram, gráficos y diagramas— y la guía paso a paso para levantarlo en un LXC y conectarlo con Obsidian.</p>
-        <div class="page-chips"><a class="page-chip" href="#como-lo-usamos">Cómo lo usamos</a><a class="page-chip" href="#hermes">Instalar Hermes</a><a class="page-chip" href="#cerebro">Obsidian + Hermes</a><a class="page-chip" href="./entorno-g14.html">Entorno dev y móvil</a></div>
+        <div class="page-chips"><a class="page-chip" href="#como-lo-usamos">Cómo lo usamos</a><a class="page-chip" href="#hermes">Instalar Hermes</a><a class="page-chip" href="#cerebro">Obsidian + Hermes</a><a class="page-chip" href="#comparativa">Hermes vs otros</a><a class="page-chip" href="#hermes-grokbot">Hermes + Grok Bot</a><a class="page-chip" href="./entorno-g14.html">Entorno dev y móvil</a></div>
       </div>
     </section>
 
@@ -518,6 +518,202 @@ steps:
         </div>
       </div>
 
+    </section>
+
+    <section id="comparativa" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title-row">
+            <span class="logo-tile logo-tile-lg is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="44" height="44"></span>
+            <span class="brain-plus" aria-hidden="true">+</span>
+            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/grokbot.svg" alt="" width="24" height="24"></span>
+            <h2 class="section-title">Hermes Agent vs otros agentes (y por qué usamos Hermes + Grok Bot)</h2>
+          </div>
+          <p class="section-lead">
+            Hoy existen varias familias de agentes de IA —runtimes self-hosted como OpenClaw/CrawBot, agentes cloud como Grok Bot o agentes de código como T3 Code—. Cada uno destaca en un terreno distinto; por eso acá no forzamos una sola herramienta para todo, sino que combinamos <strong>Hermes Agent</strong> y <strong>Grok Bot</strong> según quién ejecuta qué.
+          </p>
+        </div>
+
+        <!-- Comparison Table: Hermes vs Others -->
+        <div class="providers-panel compare-panel reveal">
+          <div class="providers-head">
+            <div>
+              <h3>Comparativa rápida: Hermes Agent frente a otras opciones</h3>
+              <p>
+                Qué cambia entre correr un agente self-hosted dentro de tu LAN, usar un agente gestionado en la nube o trabajar con herramientas pensadas específicamente para programar.
+              </p>
+            </div>
+          </div>
+
+          <div class="inventory-table-wrap providers-table-wrap">
+            <table class="inventory-table compare-table">
+              <thead>
+                <tr>
+                  <th>Agente / Enfoque</th>
+                  <th>Dónde corre</th>
+                  <th>Dónde brilla</th>
+                  <th>Limitaciones frente al resto</th>
+                  <th>Cómo encaja acá</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="service-cell">
+                      <span class="service-logo is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="28" height="28" loading="lazy"></span>
+                      <a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener noreferrer"><strong>Hermes Agent</strong></a>
+                    </div>
+                  </td>
+                  <td><span class="kind-pill kind-lxc">Self-hosted · LAN</span></td>
+                  <td>Agente 24/7 en tu red con <strong>perfiles aislados</strong>, skills que aprenden y se reutilizan, crons nativos, 25+ proveedores (OAuth, API u Ollama local), guardrails de comandos y app oficial Android/iOS.</td>
+                  <td>Requiere host propio (LXC, Mini PC o VPS) y no busca reemplazar un orquestador cloud independiente de tu infraestructura.</td>
+                  <td><strong>Las manos 24/7</strong> en <span class="mono">CT 120</span>: homelab, <span class="mono">*arr</span>/Jellyfin, Obsidian, finanzas y crons.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="service-cell">
+                      <span class="service-logo"><img src="./assets/logos/grokbot.svg" alt="" width="17" height="17" loading="lazy"></span>
+                      <a href="https://grok.com" target="_blank" rel="noopener noreferrer"><strong>Grok Bot (xAI)</strong></a>
+                    </div>
+                  </td>
+                  <td><span class="kind-pill kind-vm">Cloud · xAI</span></td>
+                  <td>Ecosistema gestionado en la nube con apps nativas y entorno propio. Muy fuerte para <strong>investigar, planificar y orquestar</strong> tareas complejas de punta a punta desde el celular.</td>
+                  <td>No vive dentro de tu LAN ni lee discos/NFS directo (necesita Tailscale/SSH para tocar máquinas locales), depende del ecosistema de xAI y no reemplaza crons locales con credenciales privadas.</td>
+                  <td><strong>La cabeza orquestadora</strong> para features grandes: coordina T3 Code, audita seguridad y abre PRs.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="service-cell">
+                      <span class="service-logo"><img src="./assets/logos/terminal.svg" alt="" width="17" height="17" loading="lazy"></span>
+                      <a href="https://openclaw.ai" target="_blank" rel="noopener noreferrer"><strong>OpenClaw (ex Clawdbot) y CrawBot</strong></a>
+                    </div>
+                  </td>
+                  <td><span class="kind-pill kind-lxc">Self-hosted · Local</span></td>
+                  <td>Runtime open-source masivo (nacido como Clawdbot, luego Moltbot y hoy OpenClaw; con wrappers de escritorio como <strong>CrawBot</strong> o ClawX). Enorme catálogo comunitario (<span class="mono">ClawHub</span>) y 50+ canales de chat.</td>
+                  <td>Configuración y endurecimiento de seguridad más pesados por defecto (mayor superficie si el gateway queda mal expuesto) y menos foco nativo en perfiles aislados limpios y aprendizaje de skills que Hermes.</td>
+                  <td><strong>Alternativa válida</strong> si priorizás 50+ canales de chat; acá preferimos Hermes por simplicidad, perfiles limpios y seguridad de base.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="service-cell">
+                      <span class="service-logo is-fullbleed"><img src="./assets/logos/t3code.svg" alt="" width="28" height="28" loading="lazy"></span>
+                      <a href="./entorno-g14.html"><strong>T3 Code · OpenCode · Claude Code</strong></a>
+                    </div>
+                  </td>
+                  <td><span class="kind-pill kind-node2">PC Linux / VM dev</span></td>
+                  <td>Especializados en desarrollo real: leen repos enteros, editan múltiples archivos en git worktrees (<span class="mono">~/wt</span>), corren tests y arman diffs limpios para PR.</td>
+                  <td>Pensados para sesiones de programación, no como asistente personal 24/7 con crons diarios, memoria de finanzas/notas ni control del rack.</td>
+                  <td><strong>Manos para el código</strong> en la PC Linux o VM dev, lanzados directo o desde Grok Bot.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="service-cell">
+                      <span class="service-logo"><img src="./assets/logos/openai.svg" alt="" width="17" height="17" loading="lazy"></span>
+                      <strong>Chats web (ChatGPT, Claude, Gemini)</strong>
+                    </div>
+                  </td>
+                  <td><span class="kind-pill kind-node2">Navegador · Cloud</span></td>
+                  <td>Cero instalación para preguntas rápidas, redacción, lluvia de ideas o análisis puntual de un documento.</td>
+                  <td>Sin acceso directo a tu LAN, SSH ni archivos locales (<span class="mono">/mnt/notes</span>); se apagan cuando cerrás la pestaña y no corren crons en tu red.</td>
+                  <td><strong>Consultas puntuales</strong>, no operan servicios ni mantienen memoria viva en disco.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="providers-foot">
+            <strong>Por qué descartamos depender de un solo enfoque:</strong> un agente 100% cloud como Grok Bot no tiene acceso nativo a tu LAN ni a tus archivos locales sin puentes; un runtime self-hosted como Hermes o OpenClaw brilla operando tu red y tus crons, pero no necesita cargar con toda la orquestación de desarrollo cuando ya tenés herramientas dedicadas para eso.
+          </p>
+        </div>
+
+        <!-- Why Hermes Agent + Grok Bot -->
+        <div id="hermes-grokbot" class="duo-panel reveal">
+          <div class="duo-head">
+            <span class="logo-tile logo-tile-lg is-fullbleed"><img src="./assets/logos/hermes.svg" alt="" width="44" height="44"></span>
+            <span class="brain-plus" aria-hidden="true">+</span>
+            <span class="logo-tile logo-tile-lg"><img src="./assets/logos/grokbot.svg" alt="" width="24" height="24"></span>
+            <div>
+              <h3>Por qué nosotros usamos Hermes Agent + Grok Bot en equipo</h3>
+              <p>
+                Separar responsabilidades nos da lo mejor de los dos mundos: <strong>Hermes</strong> vive adentro del homelab con acceso real a la red, los discos y los crons, mientras <strong>Grok Bot</strong> coordina pedidos complejos de software desde la nube y delega la implementación a T3 Code.
+              </p>
+            </div>
+          </div>
+
+          <div class="duo-grid">
+            <div class="duo-col">
+              <div class="duo-col-head">
+                <h4>Hermes Agent · Las manos locales 24/7</h4>
+                <span class="kind-pill kind-lxc">CT 120 · LAN</span>
+              </div>
+              <ul class="reason-list">
+                <li>
+                  <strong>Vive adentro de la red privada</strong>
+                  <span>Habla directo por LAN y SSH con Proxmox, TrueNAS, AdGuard, Radarr/Sonarr y Jellyfin sin exponer APIs internas a internet.</span>
+                </li>
+                <li>
+                  <strong>Crons reales y alertas proactivas</strong>
+                  <span>Ejecuta rutinas diarias con lógica condicional y credenciales locales: registro de gastos, backup de configuración a GitHub, curaduría nocturna de notas y chequeos del rack.</span>
+                </li>
+                <li>
+                  <strong>Memoria propia en Obsidian y libertad de modelos</strong>
+                  <span>Monta <span class="mono">/mnt/notes</span> por NFS y permite elegir entre 25+ proveedores o modelos locales en la RTX 3060 según cada perfil (<span class="mono">finanzas</span>, <span class="mono">proyectos</span>, <span class="mono">homelab</span>).</span>
+                </li>
+                <li>
+                  <strong>Skills que mejoran con el uso y bajo costo diario</strong>
+                  <span>Aprende procedimientos repetitivos, los guarda en texto plano respaldable en Git y usa modelos rápidos/económicos para las tareas cotidianas.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="duo-col duo-col-alt">
+              <div class="duo-col-head">
+                <h4>Grok Bot · El orquestador de features</h4>
+                <span class="kind-pill kind-vm">Cloud → Tailscale SSH</span>
+              </div>
+              <ul class="reason-list">
+                <li>
+                  <strong>Coordina pedidos amplios desde el celular</strong>
+                  <span>Le pedís una funcionalidad completa (“agregá filtro por fecha y exportación CSV”), releva el proyecto y divide el trabajo sin microgestión.</span>
+                </li>
+                <li>
+                  <strong>Delega en T3 Code, audita y abre el PR</strong>
+                  <span>Se conecta por Tailscale SSH a la PC Linux o VM dev, corre cambios en worktrees aislados (<span class="mono">~/wt</span>), verifica tests/seguridad y deja el PR listo para tu confirmación.</span>
+                </li>
+                <li>
+                  <strong>Independiente del estado de un contenedor</strong>
+                  <span>Como corre en la nube con app nativa, sigue disponible para planificar, investigar o disparar trabajo incluso si estás reiniciando servicios en Proxmox.</span>
+                </li>
+                <li>
+                  <strong>Cero superposición con el rack</strong>
+                  <span>No intenta duplicar crons ni guardar secretos del homelab afuera: todo lo operativo del día a día y del almacenamiento local queda en manos de Hermes.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="duo-routing">
+            <div class="duo-route">
+              <span class="duo-route-kicker">Homelab · Media · Finanzas · Obsidian</span>
+              <strong>Usamos Hermes Agent</strong>
+              <span>App oficial Android/iOS, web o Telegram sobre <span class="mono">CT 120</span>.</span>
+            </div>
+            <div class="duo-route">
+              <span class="duo-route-kicker">Features complejas · Seguridad · PRs</span>
+              <strong>Usamos Grok Bot</strong>
+              <span>Orquesta el repo, delega en T3 Code (<span class="mono">~/wt</span>) y revisa antes del merge.</span>
+            </div>
+            <div class="duo-route">
+              <span class="duo-route-kicker">Fixes rápidos de código en la calle</span>
+              <strong>Usamos T3 Code móvil</strong>
+              <span>Conexión directa por Tailscale a la PC Linux o VM dev sin intermediarios.</span>
+            </div>
+          </div>
+
+          <p class="providers-foot">
+            <strong>Cómo se conectan en la práctica:</strong> podés recorrer los tres caminos paso a paso (Grok Bot → T3 Code → PR, Hermes → Radarr → Jellyfin y T3 Code móvil) en el <a href="./entorno-g14.html#entorno-g14">grafo interactivo del entorno dev</a>.
+          </p>
+        </div>
+      </div>
     </section>
   </main>
 
