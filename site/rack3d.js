@@ -363,7 +363,7 @@ function createRackWorkbench(options) {
     const box = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.46, 0.16), ssdMat);
     g.add(box);
 
-    const lbl = createCanvasTexture(['KINGSTON 480G', 'ssd480 · 76%'], {
+    const lbl = createCanvasTexture(['KINGSTON 480G', 'ssd480 · 80%'], {
       width: 220,
       height: 110,
       bg: '#231e36',
@@ -465,7 +465,7 @@ function createRackWorkbench(options) {
         'CPU: Ryzen 7 5800HS 8C/16T',
         'TS:  100.82.58.68 -> hermes',
         '$ ssh hermes "hermes status"',
-        'OK · Claude + Telegram live'
+        'OK · DeepSeek + Telegram live'
       ],
       {
         width: 420,

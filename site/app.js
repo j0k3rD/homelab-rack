@@ -9,14 +9,14 @@ import { mountLayout } from './layout.js';
 const HARDWARE = {
   'pve-cpu': {
     slot: 'Servidor · pve',
-    status: 'Online · 192.168.100.100 · +100 días uptime',
+    status: 'Online · 192.168.100.100',
     title: 'Nodo único Proxmox VE (i5-7400 + 32 GB)',
     summary:
       'Toda la infraestructura corre hoy en una sola PC de escritorio reciclada con Proxmox VE 9.2.3 (kernel 7.0). Aloja 4 VMs configuradas (3 activas y 1 apagada) y 16 contenedores LXC.',
     specs: [
       { label: 'Procesador', value: 'Intel i5-7400 (4C / 4T)' },
       { label: 'Motherboard', value: 'ASRock H110M-HDV R3.0' },
-      { label: 'Memoria RAM', value: '32 GB DDR4 (~20 GB en uso)' },
+      { label: 'Memoria RAM', value: '31 GiB visibles · 20 GiB usados / 10 GiB disponibles · 32 GB DDR4 nominales' },
       { label: 'Sistema', value: 'Proxmox VE 9.2.3' }
     ],
     detailsTitle: 'Qué coordina este nodo hoy',
@@ -24,7 +24,7 @@ const HARDWARE = {
       'Bridge de red vmbr0 (192.168.100.100/24) + salida IPv6 vía CloudflareWARP para contenedores internos.',
       '3 VMs activas: truenas (101), arr (100) y dokploy (115), más 1 VM dev (123) apagada desde que llegó la G14.',
       '16 LXCs activos cubriendo DNS (AdGuard), túnel público (cloudflared), proxy (NPM), Tailscale, media, fotos y agentes IA.',
-      '32 GB es el tope físico de esta mother H110M, suficiente hoy con ~11 GB libres.'
+      '32 GB es el tope físico de esta mother H110M, suficiente hoy con 10 GiB disponibles.'
     ],
     why:
       'No hace falta comprar servidores caros de rack para arrancar: una PC de escritorio con 32 GB de RAM y Proxmox corre casi veinte servicios en simultáneo sin despeinarse.'
@@ -37,9 +37,8 @@ const HARDWARE = {
       'Placa de video dedicada instalada en el servidor pve y compartida por device passthrough (/dev/nvidia*) con los contenedores Linux de IA local y multimedia.',
     specs: [
       { label: 'Modelo', value: 'GeForce RTX 3060 (GA106)' },
-      { label: 'VRAM total', value: '12 GB GDDR6 (~8.4 GB en uso)' },
-      { label: 'Carga actual', value: 'llama-server (llama.cpp)' },
-      { label: 'Consumo reposo', value: '~11 W · 61 °C' }
+      { label: 'VRAM total', value: '12288 MiB' },
+      { label: 'Uso y consumo', value: 'No verificado en esta pasada' }
     ],
     detailsTitle: 'Quién usa la GPU en el homelab',
     details: [
@@ -97,10 +96,10 @@ const HARDWARE = {
     status: 'Passthrough a VM 101 TrueNAS',
     title: '2× 1 TB HDD en Mirror ZFS (TrueNAS)',
     summary:
-      'Dos discos mecánicos de 1 TB (Seagate ST1000VM002 + Toshiba DT01ACA100) pasados por ID directo a la VM TrueNAS en espejo (RAID-1 ZFS): si muere uno, los datos siguen intactos.',
+      'Dos discos mecánicos de 1 TB (Seagate ST1000VM002 + Toshiba DT01ACA100) pasados por ID directo a la VM TrueNAS en espejo (dato documentado; no se pudo leer zpool status en esta pasada).',
     specs: [
       { label: 'Discos', value: 'Seagate 1 TB + Toshiba 1 TB' },
-      { label: 'Redundancia', value: 'ZFS Mirror (tolera 1 fallo)' },
+      { label: 'Redundancia', value: 'ZFS Mirror (documentado, no releído en vivo)' },
       { label: 'Protocolo', value: 'NFS en red interna (.101)' },
       { label: 'Backup externo', value: 'Cloud Sync → Cloudflare R2' }
     ],
@@ -161,22 +160,22 @@ const HARDWARE = {
 // ---------- 2. Escenarios reales de operación (1 nodo + G14) ----------
 const SCENARIOS = {
   normal: {
-    text: 'Operación normal (relevamiento 31-dic-2026): un solo servidor pve sostiene los servicios activos en ~20 GB de los 31 GiB visibles de RAM, con la RTX 3060 en reposo (~11 W) manteniendo llama-server cargado en 8,4 GB de VRAM.',
+    text: 'Operación normal (relevamiento 31-dic-2026): un solo servidor pve sostiene los servicios activos con 20 GiB usados de los 31 GiB visibles de RAM (10 GiB disponibles). El uso de VRAM no se midió en esta pasada.',
     ramPct: 64,
-    vramPct: 69,
-    readout: 'RAM 20 / 31 GiB (64%) · VRAM 8.4 / 12 GB'
+    vramPct: 0,
+    readout: 'RAM 20 / 31 GiB (64%) · VRAM sin medición hoy'
   },
   dev: {
     text: 'Programando desde la G14: editás código localmente en Omarchy con tus agentes de desarrollo y te conectás por Tailscale (100.82.58.68 → 100.101.52.8) para revisar logs en Hermes, consultar pve o desplegar contenedores en Dokploy (.115).',
-    ramPct: 66,
-    vramPct: 69,
-    readout: 'G14 ↔ Tailscale ↔ pve · Latencia directa en LAN'
+    ramPct: 64,
+    vramPct: 0,
+    readout: 'Escenario ilustrativo · G14 ↔ Tailscale ↔ pve'
   },
   ai: {
-    text: 'Inferencia IA con la RTX 3060: los agentes en Hermes (.120) combinan Claude vía API para razonamiento complejo con modelos locales en Ollama (.111) y llama-server (.102) sobre la RTX 3060 12 GB sin pagar tokens extra.',
-    ramPct: 76,
-    vramPct: 86,
-    readout: 'RTX 3060 activa · Claude API + LLM local'
+    text: 'Inferencia IA con la RTX 3060: los agentes en Hermes (.120) usan la cadena opencode-go deepseek-v4.1-flash → Gemini gemini-3-flash-preview → xai-oauth grok-4-fast-non-reasoning → bonsai local, además de Ollama (.111) y llama-server (.102) sobre la RTX 3060 12 GB.',
+    ramPct: 64,
+    vramPct: 0,
+    readout: 'Escenario ilustrativo · cadena Hermes + LLM local'
   },
   reboot: {
     text: 'Punto honesto de tener 1 solo nodo: si reiniciás pve por mantenimiento o se corta la luz, se pausan todos los servicios locales (incluido AdGuard y el túnel). Por eso el paso evolutivo natural a futuro es sumar una UPS y un segundo mini nodo solo para red.',
@@ -296,7 +295,7 @@ const TOPO_NODES = {
   hermes: {
     title: 'LXC 120 · Hermes Agent + SearxNG',
     ip: '192.168.100.120 · .121',
-    desc: '2 vCPU / 6 GB RAM / 100 GB disco + /mnt/notes. Corre los agentes IA 24/7 con Claude, Telegram, crons y búsqueda web privada vía SearxNG (.121).',
+    desc: '2 vCPU / 6 GB RAM / 100 GB disco + /mnt/notes. Corre los agentes IA 24/7 con DeepSeek (opencode-go), Gemini, Grok (xai-oauth) y bonsai local, Telegram, crons y búsqueda web privada vía SearxNG (.121).',
     link: { label: 'Hermes Agent (GitHub)', url: 'https://github.com/NousResearch/hermes-agent' }
   },
   gpuapps: {
@@ -354,7 +353,7 @@ const SERVICES = [
   { id: '113', name: 'glance', kind: 'LXC', state: 'running', ip: '192.168.100.113', spec: '1c / 256 MB · 2 GB ZFS', role: 'Dashboard unificado del homelab con widgets y métricas.', logo: 'glance', links: [{ label: 'Glance', url: 'https://github.com/glanceapp/glance' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=glance' }] },
   { id: '114', name: 'speedtest-tracker', kind: 'LXC', state: 'running', ip: '192.168.100.114', spec: '1c / 512 MB · 4 GB ZFS', role: 'Mide velocidad real y latencia de la conexión a internet periódicamente.', logo: 'speedtest', links: [{ label: 'Speedtest Tracker', url: 'https://docs.speedtest-tracker.dev' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=speedtest-tracker' }] },
   { id: '116', name: 'adguard', kind: 'LXC', state: 'running', ip: '192.168.100.116', spec: '2c / 1 GB · 8 GB ZFS', role: 'DNS principal de la red: bloquea ads/trackers y resuelve dominios locales.', logo: 'adguard', links: [{ label: 'AdGuard Home', url: 'https://adguard.com/en/adguard-home/overview.html' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=adguard' }] },
-  { id: '120', name: 'hermes', kind: 'LXC', state: 'running', ip: '192.168.100.120', spec: '2c / 6 GB · 100 GB SSD', role: 'Hermes Agent 24/7 con perfiles aislados, Claude, Telegram, crons y /mnt/notes.', logo: 'hermes', links: [{ label: 'Hermes Agent', url: 'https://github.com/NousResearch/hermes-agent' }, { label: 'Claude API', url: 'https://platform.claude.com', logo: 'claude' }] },
+  { id: '120', name: 'hermes', kind: 'LXC', state: 'running', ip: '192.168.100.120', spec: '2c / 6 GB · 100 GB SSD', role: 'Hermes Agent 24/7 con perfiles aislados, cadena DeepSeek/Gemini/Grok/bonsai local, Telegram, crons y /mnt/notes.', logo: 'hermes', links: [{ label: 'Hermes Agent', url: 'https://github.com/NousResearch/hermes-agent' }, { label: 'OpenCode', url: 'https://opencode.ai', logo: 'opencode' }] },
   { id: '121', name: 'searxng', kind: 'LXC', state: 'running', ip: '192.168.100.121', spec: '1c / 512 MB · 8 GB ZFS', role: 'Metabuscador privado que consultan los agentes IA sin rastreo ni límites.', logo: 'searxng', links: [{ label: 'SearxNG', url: 'https://docs.searxng.org' }, { label: 'LXC Script', url: 'https://community-scripts.github.io/ProxmoxVE/scripts?id=searxng' }] },
   { id: '122', name: 'blog', kind: 'LXC', state: 'running', ip: '192.168.100.122', spec: '1c / 512 MB · 8 GB ZFS', role: 'Entorno local de desarrollo y preview del blog técnico.', logo: 'blog', links: [{ label: 'Astro', url: 'https://astro.build' }] }
 ];
@@ -483,14 +482,14 @@ hermes -p finanzas cron list`,
 const PROFILES = {
   finanzas: {
     tree: `~/.hermes/profiles/finanzas/
-├── config.yaml      # modelo: claude-sonnet-4-6
+├── config.yaml      # modelo: deepseek-v4.1-flash
 ├── SOUL.md          # reglas de categorización y alertas
 ├── skills/
 │   └── gastos-sync/ # script Python para leer movimientos
 └── memory/          # presupuestos y categorías recurrentes`,
     config: `model:
-  provider: anthropic
-  default: claude-sonnet-4-6
+  provider: opencode-go
+  default: deepseek-v4.1-flash
 cron:
   - name: sync-movimientos-diario
     schedule: "0 8 * * *"
@@ -501,14 +500,14 @@ cron:
   },
   proyectos: {
     tree: `~/.hermes/profiles/proyectos/
-├── config.yaml      # modelo: claude-sonnet-4-6
+├── config.yaml      # modelo: deepseek-v4.1-flash
 ├── SOUL.md          # convenciones git, tests, no pushear sin ok
 ├── skills/
 │   └── deploy-check/# verifica sitio en vivo tras deploy
 └── memory/          # mapa de repos en ~/projects`,
     config: `model:
-  provider: anthropic
-  default: claude-sonnet-4-6
+  provider: opencode-go
+  default: deepseek-v4.1-flash
 cron:
   - name: backup-config-github
     schedule: "0 10 * * *"
@@ -647,7 +646,7 @@ docker ps --format "table {{.Names}}\t{{.Status}}"`,
     summary:
       'Acá armás el corazón de tus agentes de IA: un LXC limpio con Hermes Agent conectado al proveedor que elijas (ChatGPT Plus por OAuth, OpenCode, Gemini gratis, Claude por API u Ollama local) y a tu bot privado de Telegram.',
     actions: [
-      'Creá un LXC Ubuntu 24.04 (2 vCPU, 2–4 GB RAM, 20+ GB disco) con usuario dedicado <code>hermes</code> (los comandos exactos están en la <a href="./hermes.html">Guía Hermes IA</a> arriba).',
+      'Creá un LXC Ubuntu 24.04 (2 vCPU, 2–4 GB RAM, 20+ GB disco) con usuario dedicado <code>hermes</code> (los comandos exactos están en la <a href="./hermes.html">Guía Hermes IA</a>).',
       'Ejecutá el instalador oficial de <a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener noreferrer"><strong>Hermes Agent</strong></a> y conectá tu proveedor con <code>hermes login</code> (ej. <code>openai-codex</code> con ChatGPT Plus, o <code>qwen-oauth</code> gratis) o tu API key (<a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer">Gemini</a>, <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer">OpenCode</a>, <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer">Claude</a> u <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">OpenRouter</a>).',
       'Creá un bot en Telegram con <code>@BotFather</code>, vinculalo con <code>hermes gateway setup</code> e instalalo como servicio con <code>hermes gateway install</code>.',
       'Escribile desde Telegram para que cree tus perfiles de <strong>finanzas</strong> y <strong>proyectos</strong> y programe tus crons sin editar archivos.'
@@ -719,21 +718,7 @@ async function initHardwarePage() {
   if (!inspectorTitle && !faultReadout) return;
 
   let rack3d = null;
-  const canvas = document.getElementById('rack-canvas');
-  if (canvas) {
-    try {
-      const { createRackWorkbench } = await import('./rack3d.js');
-      rack3d = createRackWorkbench({
-        canvas,
-        fallback: document.getElementById('rack-fallback'),
-        badge: document.getElementById('stage-badge'),
-        onSelect: (id) => renderInspector(id)
-      });
-    } catch (_) {
-      const fallback = document.getElementById('rack-fallback');
-      if (fallback) fallback.classList.add('is-visible');
-    }
-  }
+  let currentScenario = 'normal';
 
   const unitChips = document.querySelectorAll('.unit-chip');
   const inspectorSlot = document.getElementById('ins-slot');
@@ -771,12 +756,21 @@ async function initHardwarePage() {
     });
   }
 
+  function focusHash() {
+    if (!location.hash) return;
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id && document.getElementById(id);
+    if (!target) return;
+    const top = target.getBoundingClientRect().top + window.scrollY - 68;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+  }
+
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('unit');
+  const initialUnit = requested && HARDWARE[requested] ? requested : 'pve-cpu';
+
   if (inspectorTitle) {
-    const params = new URLSearchParams(location.search);
-    const requested = params.get('unit');
-    const initialUnit = requested && HARDWARE[requested] ? requested : 'pve-cpu';
     renderInspector(initialUnit);
-    if (rack3d && initialUnit !== 'pve-cpu') rack3d.selectUnit(initialUnit, false);
 
     unitChips.forEach((chip) => {
       chip.addEventListener('click', () => {
@@ -796,13 +790,15 @@ async function initHardwarePage() {
     });
   }
 
+  let setScenario = null;
   const faultBtns = document.querySelectorAll('.fault-btn');
   if (faultBtns.length && faultReadout) {
     const resourceTotalEl = document.getElementById('power-total');
     const segRam = document.getElementById('seg-ram');
     const segVram = document.getElementById('seg-vram');
 
-    const setScenario = (mode) => {
+    setScenario = (mode) => {
+      currentScenario = mode;
       const data = SCENARIOS[mode] || SCENARIOS.normal;
       faultBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.fault === mode));
       faultReadout.textContent = data.text;
@@ -818,6 +814,32 @@ async function initHardwarePage() {
       btn.addEventListener('click', () => setScenario(btn.dataset.fault));
     });
     setScenario('normal');
+  }
+
+  // Land external anchors (#g14, #rack-red, #specs) after the inspector is populated,
+  // before the heavy 3D module resolves and shifts the layout.
+  focusHash();
+  requestAnimationFrame(focusHash);
+
+  const canvas = document.getElementById('rack-canvas');
+  if (canvas) {
+    (async () => {
+      try {
+        const { createRackWorkbench } = await import('./rack3d.js');
+        rack3d = createRackWorkbench({
+          canvas,
+          fallback: document.getElementById('rack-fallback'),
+          badge: document.getElementById('stage-badge'),
+          onSelect: (id) => renderInspector(id)
+        });
+        if (initialUnit !== 'pve-cpu') rack3d.selectUnit(initialUnit, false);
+        if (setScenario) setScenario(currentScenario);
+        focusHash();
+      } catch (_) {
+        const fallback = document.getElementById('rack-fallback');
+        if (fallback) fallback.classList.add('is-visible');
+      }
+    })();
   }
 }
 
@@ -1026,7 +1048,7 @@ function initHermesGuide() {
 
   let currentStep = 0;
   stepNav.innerHTML = HERMES_STEPS.map(
-    (st, idx) => `<button type="button" class="step-item" data-step="${idx}">
+    (st, idx) => `<button type="button" role="tab" aria-selected="false" class="step-item" data-step="${idx}">
       <span class="step-index">${st.num}</span>
       <span><strong>${st.shortTitle}</strong><small>${st.shortSub}</small></span>
     </button>`
@@ -1036,7 +1058,10 @@ function initHermesGuide() {
   function renderStep(idx) {
     currentStep = Math.max(0, Math.min(HERMES_STEPS.length - 1, idx));
     const st = HERMES_STEPS[currentStep];
-    stepButtons.forEach((b, i) => b.classList.toggle('is-active', i === currentStep));
+    stepButtons.forEach((b, i) => {
+      b.classList.toggle('is-active', i === currentStep);
+      b.setAttribute('aria-selected', String(i === currentStep));
+    });
     stepTitle.textContent = st.title;
     if (stepMeta) stepMeta.textContent = st.meta;
     if (stepDesc) stepDesc.textContent = st.desc;
@@ -1159,7 +1184,7 @@ function initDiyGuide() {
   }
 
   diyNav.innerHTML = DIY_PHASES.map(
-    (ph, idx) => `<button type="button" class="diy-nav-item" data-diy="${idx}">
+    (ph, idx) => `<button type="button" role="tab" aria-selected="false" class="diy-nav-item" data-diy="${idx}">
       <span class="step-index">${ph.num}</span>
       <span><strong>${ph.shortTitle}</strong><small>${ph.shortSub}</small></span>
       <span class="diy-done-dot" aria-hidden="true">✓</span>
@@ -1174,6 +1199,7 @@ function initDiyGuide() {
     diyButtons.forEach((b, i) => {
       const p = DIY_PHASES[i];
       b.classList.toggle('is-active', i === activePhase);
+      b.setAttribute('aria-selected', String(i === activePhase));
       b.classList.toggle('is-done', completed.has(p.num));
     });
     if (diyLogos) {

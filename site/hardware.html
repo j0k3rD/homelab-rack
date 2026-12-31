@@ -37,7 +37,7 @@
             <span class="logo-tile logo-tile-lg"><img src="./assets/logos/proxmox.svg" alt="" width="24" height="24"></span>
             <h2 class="section-title">Maqueta 3D, inspector y escenarios</h2>
           </div>
-          <p class="section-lead">Arrastrá para rotar, hacé clic en cada pieza o usá los botones. Los valores de recursos corresponden al relevamiento del 31-dic-2026, no a métricas en tiempo real.</p>
+          <p class="section-lead">Arrastrá para rotar, hacé clic en cada pieza o usá los botones. Los valores de RAM y discos corresponden al relevamiento del 31-dic-2026; los escenarios sin medición en vivo están marcados.</p>
         </div>
 <div class="workbench" aria-label="Maqueta 3D interactiva del homelab real">
           <div class="stage-column">
@@ -96,7 +96,7 @@
               <div id="ins-specs" class="spec-grid"></div>
 
               <div class="inspector-block">
-                <h4 id="ins-list-title">Qué coordina este nodo hoy</h4>
+                <h3 id="ins-list-title">Qué coordina este nodo hoy</h3>
                 <ul id="ins-list" class="inspector-list"></ul>
               </div>
             </div>
@@ -122,20 +122,20 @@
 
           <div class="power-bar">
             <div class="strip-head">
-              <h3>Carga en pve · relevamiento 31-dic-2026</h3>
-              <span id="power-total">RAM 20 / 31 GiB (64%) · VRAM 8.4 / 12 GB</span>
+              <h3>Carga en pve · escenario seleccionado</h3>
+              <span id="power-total">RAM 20 / 31 GiB (64%) · VRAM sin medición hoy</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.65rem">
               <div class="power-meter" style="margin-bottom:0" aria-hidden="true">
                 <div id="seg-ram" class="power-seg is-ram" style="width:64%"></div>
               </div>
               <div class="power-meter" style="margin-bottom:0" aria-hidden="true">
-                <div id="seg-vram" class="power-seg is-vram" style="width:69%"></div>
+                <div id="seg-vram" class="power-seg is-vram" style="width:0%"></div>
               </div>
             </div>
             <div class="power-legend">
               <span><i class="swatch-ram"></i>RAM 32 GB DDR4</span>
-              <span><i class="swatch-vram"></i>VRAM RTX 3060 12 GB</span>
+              <span><i class="swatch-vram"></i>VRAM RTX 3060 12 GB (sin medición hoy)</span>
             </div>
           </div>
         </div>
@@ -206,7 +206,7 @@
                 <div class="spec-row"><span class="spec-k">Gráficos</span><span class="spec-v">AMD Radeon integrada (Cezanne) · supergfxctl en modo Integrated</span></div>
                 <div class="spec-row"><span class="spec-k">Batería</span><span class="spec-v">Límite de carga 80%</span></div>
               </div>
-              <p class="spec-note"><strong>No verificado hoy:</strong> la NVIDIA GeForce GTX 1650 es un dato conocido de la notebook, pero <span class="mono">nvidia-smi</span> no respondió en esta pasada y no se detectó en esta pasada. No se afirma la causa.</p>
+              <p class="spec-note"><strong>No verificado hoy:</strong> la NVIDIA GeForce GTX 1650 es un dato conocido de la notebook, pero <span class="mono">nvidia-smi</span> no respondió y no se detectó en esta pasada. No se afirma la causa.</p>
             </div>
           </article>
 
@@ -219,7 +219,7 @@
               <p>No hubo acceso al router ni al rack en esta pasada. Lo que sigue sale de la documentación del sitio y de <span class="mono">ARQUITECTURA.md</span>, que describe una arquitectura objetivo a agosto de 2026.</p>
               <div class="spec-rows">
                 <div class="spec-row"><span class="spec-k">Hoy · cómputo</span><span class="spec-v">Todo corre en una sola PC de escritorio reciclada con Proxmox VE</span></div>
-                <div class="spec-row"><span class="spec-k">Hoy · red</span><span class="spec-v">Conexión por Ethernet al router actual de la casa · sin modelo inventado ni confirmado</span></div>
+                <div class="spec-row"><span class="spec-k">Hoy · red</span><span class="spec-v">Conexión por Ethernet al router actual de la casa · modelo del router sin verificar</span></div>
                 <div class="spec-row"><span class="spec-k">Roadmap · energía</span><span class="spec-v">UPS 700–1000 VA</span></div>
                 <div class="spec-row"><span class="spec-k">Roadmap · red</span><span class="spec-v">Segundo nodo liviano para red · router MikroTik Hex S · AP WiFi 6 / Omada</span></div>
                 <div class="spec-row"><span class="spec-k">Roadmap · físico</span><span class="spec-v">Rack 10U con bandejas y pasacables</span></div>
