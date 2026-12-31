@@ -19,6 +19,8 @@ const MENU_ICON =
   '<svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 const CLOSE_ICON =
   '<svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const SEARCH_ICON =
+  '<svg class="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 
 function currentFile() {
   const path = location.pathname.split('/').pop();
@@ -32,12 +34,19 @@ function navLink(item, active) {
   return `<a href="${item.href}"${cta}${current}>${dot}${item.label}</a>`;
 }
 
+function isApplePlatform() {
+  if (typeof navigator === 'undefined') return false;
+  const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  return /mac|iphone|ipad|ipod/i.test(plat);
+}
+
 function headerHtml() {
   const active = currentFile();
   const desktopLinks = NAV_ITEMS.filter((i) => i.href !== './index.html')
     .map((i) => navLink(i, active))
     .join('');
   const mobileLinks = NAV_ITEMS.map((i) => navLink(i, active)).join('');
+  const shortcutLabel = isApplePlatform() ? '⌘K' : 'Ctrl K';
 
   return `
     <div class="container nav-inner">
@@ -49,6 +58,11 @@ function headerHtml() {
         ${desktopLinks}
       </nav>
       <div class="nav-actions">
+        <button type="button" id="search-trigger" class="search-trigger" aria-label="Buscar en la guía (${shortcutLabel})" title="Buscar en la guía (${shortcutLabel})" aria-haspopup="dialog" aria-expanded="false">
+          ${SEARCH_ICON}
+          <span class="search-trigger-label">Buscar</span>
+          <kbd class="search-kbd" aria-hidden="true">${shortcutLabel}</kbd>
+        </button>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema" title="Cambiar tema claro/oscuro">
           ${SUN_ICON}${MOON_ICON}
         </button>

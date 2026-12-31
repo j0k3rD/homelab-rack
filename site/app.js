@@ -4,6 +4,7 @@
    ========================================================================== */
 
 import { mountLayout } from './layout.js';
+import { initSearch } from './search.js';
 
 // ---------- 1. Hardware Real (verificado en vivo en pve y g14) ----------
 const HARDWARE = {
@@ -655,8 +656,8 @@ Plan paso a paso:
    - Creá un LXC liviano para Tailscale (1 vCPU, 256 MB RAM), conectalo a mi cuenta y anunciá mi subred LAN (--advertise-routes=<SUBRED> --accept-dns=false). Avisame para aprobar la ruta.
    - (Opcional) Levantá un LXC de AdGuard Home (2 vCPU, 1 GB RAM) para probarlo primero como DNS en mi PC.
 
-3. Acceso HTTPS sin abrir puertos (NPM + Cloudflare Tunnel):
-   - Si uso dominio propio, creá un LXC para Nginx Proxy Manager y otro mínimo (256 MB RAM) con cloudflared usando el token de Cloudflare Zero Trust que te voy a pasar.
+3. Acceso HTTPS sin abrir puertos (NPM + Cloudflare Tunnel con cloudflared):
+   - Si uso dominio propio, creá un LXC para Nginx Proxy Manager y otro mínimo (256 MB RAM) con el demonio cloudflared (el conector local de Cloudflare Tunnel) usando el token de Cloudflare Zero Trust que te voy a pasar.
 
 4. Apps web con Dokploy:
    - Creá una VM Ubuntu Server 24.04 (4 vCPU, 4-6 GB RAM, 60-100 GB disco, IP fija) e instalá Dokploy. Verificá que el panel responda en el puerto 3000.
@@ -764,25 +765,28 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/Proxmo
   },
   {
     num: '04',
-    shortTitle: 'Dominios con NPM + Cloudflare',
-    shortSub: 'URLs HTTPS limpias sin port-forward (~20 min)',
+    shortTitle: 'Dominios con NPM + cloudflared',
+    shortSub: 'Cloudflare Tunnel + HTTPS sin port-forward (~20 min)',
     title: 'Publicar servicios con HTTPS sin abrir puertos',
     meta: 'Fase 4 de 7 · ~20 minutos · Opcional si querés URLs públicas',
     logos: ['nginx', 'cloudflare'],
     summary:
-      'Si querés entrar con nombres prolijos como app.tudominio.com en vez de recordar IPs y puertos —y compartir apps con amigos sin exponer tu IP residencial—, combinás Nginx Proxy Manager con Cloudflare Tunnel.',
+      'Para publicar apps con URLs limpias (como app.tudominio.com) sin abrir puertos en el router, combinás Nginx Proxy Manager con Cloudflare Tunnel: el Tunnel es el servicio en Cloudflare Zero Trust, y cloudflared es el demonio local que corrés en tu propio LXC para mantener ese túnel cifrado siempre conectado.',
     actions: [
       'Creá el LXC de <a href="https://community-scripts.github.io/ProxmoxVE/scripts?id=nginxproxymanager" target="_blank" rel="noopener noreferrer"><strong>Nginx Proxy Manager (NPM)</strong></a> desde Proxmox y entrá a su panel en <code>http://&lt;IP-NPM&gt;:81</code>.',
       'En <a href="https://one.dash.cloudflare.com/" target="_blank" rel="noopener noreferrer"><strong>Cloudflare Zero Trust</strong></a> (plan gratis), creá un túnel en <code>Networks → Tunnels</code> y copiá el token de instalación.',
-      'Levantá un LXC chiquito (256 MB RAM) con <a href="https://community-scripts.github.io/ProxmoxVE/scripts?id=cloudflared" target="_blank" rel="noopener noreferrer"><code>cloudflared</code></a> corriendo ese token.',
+      'Levantá un LXC mínimo (1 vCPU / 256 MB RAM) con <a href="https://community-scripts.github.io/ProxmoxVE/scripts?id=cloudflared" target="_blank" rel="noopener noreferrer"><code>cloudflared</code></a> (el cliente/demonio que conecta tu LAN al Cloudflare Tunnel) y pegá ese token como servicio.',
       'Cada vez que quieras exponer un servicio, agregás un <strong>Public Hostname</strong> en Cloudflare apuntando a NPM (o directo a la IP:puerto del servicio).'
     ],
-    codeLabel: 'Shell de Proxmox (crear LXC Nginx Proxy Manager)',
-    code: `# Crear LXC de Nginx Proxy Manager
+    codeLabel: 'Shell de Proxmox (crear LXCs de NPM y cloudflared)',
+    code: `# 1. Crear LXC de Nginx Proxy Manager
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/nginxproxymanager.sh)"
 
-# Para cloudflared, creá un LXC Debian 12 (1 vCPU / 256 MB) y pegá
-# el comando oficial de Cloudflare Zero Trust con tu token`,
+# 2. Crear LXC de cloudflared (conector local de Cloudflare Tunnel)
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/cloudflared.sh)"
+
+# 3. Dentro del LXC de cloudflared, instalar el servicio con tu token de Zero Trust:
+# cloudflared service install <TU_TOKEN_DE_CLOUDFLARE_ZERO_TRUST>`,
     verify:
       'Listo cuando el túnel figura "Healthy" en Cloudflare Zero Trust y tu subdominio responde con candado HTTPS válido desde el celular sin Tailscale.'
   },
@@ -987,8 +991,23 @@ async function initHardwarePage() {
     faultBtns.forEach((btn) => {
       btn.addEventListener('click', () => setScenario(btn.dataset.fault));
     });
-    setScenario('normal');
+    const initialScenario = params.get('scenario');
+    setScenario(initialScenario && SCENARIOS[initialScenario] ? initialScenario : 'normal');
   }
+
+  window.addEventListener('homelab:search-jump', (e) => {
+    const p = e.detail && e.detail.params;
+    if (!p) return;
+    const unit = p.get('unit');
+    if (unit && HARDWARE[unit] && inspectorTitle) {
+      renderInspector(unit);
+      if (rack3d) rack3d.selectUnit(unit, false);
+    }
+    const sc = p.get('scenario');
+    if (sc && SCENARIOS[sc] && setScenario) {
+      setScenario(sc);
+    }
+  });
 
   // Land external anchors (#g14, #rack-red, #specs) after the inspector is populated,
   // before the heavy 3D module resolves and shifts the layout.
@@ -1052,7 +1071,12 @@ function initStackExplorer() {
   stackTabs.forEach((tab) => {
     tab.addEventListener('click', () => renderStack(tab.dataset.stack));
   });
-  renderStack('lxc');
+  const stackParam = new URLSearchParams(location.search).get('stack');
+  renderStack(stackParam && STACKS[stackParam] ? stackParam : 'lxc');
+  window.addEventListener('homelab:search-jump', (e) => {
+    const st = e.detail && e.detail.params && e.detail.params.get('stack');
+    if (st && STACKS[st]) renderStack(st);
+  });
 }
 
 function initTopology() {
@@ -1123,9 +1147,19 @@ function initTopology() {
     });
   });
 
-  const flowParam = new URLSearchParams(location.search).get('flow');
+  const topoParams = new URLSearchParams(location.search);
+  const flowParam = topoParams.get('flow');
+  const nodeParam = topoParams.get('node');
   applyFlow(flowParam && FLOWS[flowParam] ? flowParam : 'all');
-  showTopoDetail('hermes');
+  showTopoDetail(nodeParam && TOPO_NODES[nodeParam] ? nodeParam : 'hermes');
+  window.addEventListener('homelab:search-jump', (e) => {
+    const p = e.detail && e.detail.params;
+    if (!p) return;
+    const fl = p.get('flow');
+    const nd = p.get('node');
+    if (fl && FLOWS[fl]) applyFlow(fl);
+    if (nd && TOPO_NODES[nd]) showTopoDetail(nd);
+  });
 }
 
 function initWorkflowGraph() {
@@ -1222,8 +1256,19 @@ function initWorkflowGraph() {
     });
   });
 
-  const wfParam = new URLSearchParams(location.search).get('ejemplo');
+  const wfParams = new URLSearchParams(location.search);
+  const wfParam = wfParams.get('ejemplo');
+  const wfNodeParam = wfParams.get('wfnode');
   applyScenario(wfParam && WORKFLOW_SCENARIOS[wfParam] ? wfParam : 'all');
+  if (wfNodeParam && WORKFLOW_NODES[wfNodeParam]) selectNode(wfNodeParam);
+  window.addEventListener('homelab:search-jump', (e) => {
+    const p = e.detail && e.detail.params;
+    if (!p) return;
+    const ej = p.get('ejemplo');
+    const nd = p.get('wfnode');
+    if (ej && WORKFLOW_SCENARIOS[ej]) applyScenario(ej);
+    if (nd && WORKFLOW_NODES[nd]) selectNode(nd);
+  });
 }
 
 function initInventory() {
@@ -1300,7 +1345,24 @@ function initInventory() {
     });
   });
   invSearch?.addEventListener('input', renderInventory);
+  const svcParam = params.get('svc');
+  if (svcParam && invSearch) {
+    invFilter = 'all';
+    invFilterBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.inv === 'all'));
+    invSearch.value = svcParam;
+  }
   renderInventory();
+  window.addEventListener('homelab:search-jump', (e) => {
+    const p = e.detail && e.detail.params;
+    if (!p) return;
+    const svc = p.get('svc');
+    if (svc && invSearch) {
+      invFilter = 'all';
+      invFilterBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.inv === 'all'));
+      invSearch.value = svc;
+      renderInventory();
+    }
+  });
 }
 
 function initHermesGuide() {
@@ -1369,7 +1431,13 @@ function initHermesGuide() {
       copyStepBtn.textContent = 'Seleccioná y copiá';
     }
   });
-  renderStep(0);
+  const stepParam = new URLSearchParams(location.search).get('step');
+  const initialStep = stepParam !== null && !Number.isNaN(Number(stepParam)) ? Number(stepParam) : 0;
+  renderStep(initialStep);
+  window.addEventListener('homelab:search-jump', (e) => {
+    const st = e.detail && e.detail.params && e.detail.params.get('step');
+    if (st !== null && !Number.isNaN(Number(st))) renderStep(Number(st));
+  });
 }
 
 function initCopyPrompts() {
@@ -1450,7 +1518,12 @@ function initHermesShowcase() {
   demoTabs.forEach((btn) => {
     btn.addEventListener('click', () => renderDemo(btn.dataset.hdemo));
   });
-  renderDemo('visuals');
+  const demoParam = new URLSearchParams(location.search).get('demo');
+  renderDemo(demoParam && HERMES_DEMOS[demoParam] ? demoParam : 'visuals');
+  window.addEventListener('homelab:search-jump', (e) => {
+    const dm = e.detail && e.detail.params && e.detail.params.get('demo');
+    if (dm && HERMES_DEMOS[dm]) renderDemo(dm);
+  });
 }
 
 function initHermesProfiles() {
@@ -1476,7 +1549,12 @@ function initHermesProfiles() {
   profileBtns.forEach((btn) => {
     btn.addEventListener('click', () => renderProfile(btn.dataset.profile));
   });
-  renderProfile('finanzas');
+  const perfilParam = new URLSearchParams(location.search).get('perfil');
+  renderProfile(perfilParam && PROFILES[perfilParam] ? perfilParam : 'finanzas');
+  window.addEventListener('homelab:search-jump', (e) => {
+    const pf = e.detail && e.detail.params && e.detail.params.get('perfil');
+    if (pf && PROFILES[pf]) renderProfile(pf);
+  });
 }
 
 function initDiyGuide() {
@@ -1599,11 +1677,31 @@ function initDiyGuide() {
       diyCopyAgentSteps.textContent = 'Abrí Paso súper secreto';
     }
   });
-  renderDiy(0);
+  const faseParam = new URLSearchParams(location.search).get('fase');
+  const initialFase = faseParam !== null && !Number.isNaN(Number(faseParam)) ? Number(faseParam) : 0;
+  renderDiy(initialFase);
+  window.addEventListener('homelab:search-jump', (e) => {
+    const fa = e.detail && e.detail.params && e.detail.params.get('fase');
+    if (fa !== null && !Number.isNaN(Number(fa))) renderDiy(Number(fa));
+  });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   mountLayout();
+  initSearch({
+    HARDWARE,
+    SCENARIOS,
+    STACKS,
+    TOPO_NODES,
+    FLOWS,
+    WORKFLOW_NODES,
+    WORKFLOW_SCENARIOS,
+    SERVICES,
+    HERMES_STEPS,
+    HERMES_DEMOS,
+    PROFILES,
+    DIY_PHASES
+  });
   initReveal();
   initHardwarePage();
   initStackExplorer();
